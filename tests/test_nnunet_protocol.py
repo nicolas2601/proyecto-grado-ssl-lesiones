@@ -294,3 +294,22 @@ def test_cli_prepare_and_evaluate_end_to_end_on_synthetic_data(tmp_path):
         assert len(got) == 2 and all(float(r["dice"]) > 0.97 for r in got)
         if domain == "clinical":
             assert {r["patient_id"] for r in got} == {"P3"} and "is_hard_region" in got[0]
+
+
+def test_cli_contrast_takes_clusters_from_whichever_side_has_them(tmp_path):
+    import subprocess
+    import sys
+    pats = {f"i{k}": f"P{k // 2}" for k in range(10)}
+    a = tmp_path / "a.csv"
+    with a.open("w", newline="") as fh:  # side A without patient_id (e.g. the 026 export)
+        wr = csv.DictWriter(fh, fieldnames=["img_id", "dice"])
+        wr.writeheader()
+        wr.writerows({"img_id": i, "dice": 0.6} for i in pats)
+    b = _write_pred(tmp_path / "b.csv", {i: 0.7 for i in pats}, pats)
+    spec = {"contrasts": {"S5": {"a": [str(a)], "b": [str(b)], "cluster_col": "patient_id"}}}
+    (tmp_path / "spec.json").write_text(json.dumps(spec))
+    out = tmp_path / "out.json"
+    subprocess.run([sys.executable, str(REPO / "scripts" / "nnunet_baseline.py"), "contrast",
+                    "--spec", str(tmp_path / "spec.json"), "--out", str(out)], check=True)
+    res = json.loads(out.read_text())["contrasts"]["S5"]
+    assert res["n_clusters"] == 5 and res["delta"] == pytest.approx(-0.1)

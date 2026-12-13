@@ -28,6 +28,11 @@ y no uno opcional.
 | U-1/8-UM | UniMatch-V2 50/50 | 156 PH2 + 189 PAD + no etiquetadas | Drive, brazo `unimatch_50_50` (no versionado) |
 | U-1/8-TS | TiSage-DermLIP 50/50 | 156 PH2 + 189 PAD + no etiquetadas | Drive, brazo `tisage_dermlip_50_50` (no versionado) |
 
+La arquitectura DINOv2-DPT y el marco semisupervisado de U-1/8-TS provienen del repositorio oficial
+de TiSage (`carlosh93/TiSage`, licencia MIT; Sanchez, Hinojosa et al. 2026), que el lanzador clona
+y usa sin modificar el modelo. Las predicciones por imagen de los tres brazos 1/8 están en Drive en
+`unified_50_50_semisup_1_8/<brazo>/seed_{42,43,44}/`, verificadas el 2026-12-12.
+
 Las cifras resumen de estas corridas están en `docs/tablas_latex/tab_segmentacion_benchmarks.tex`
 y en `resultados/segmentacion/v8/unified_50_50_semisup_1_8/unified_semisup_all_arms_summary.json`.
 Este protocolo **no las corrige ni las recalcula**: las usa como lado A de cada contraste.
@@ -146,8 +151,10 @@ es `Δ = Dice(lado A) − Dice(nnU-Net)` por imagen.
 - **C2:** U-1/8-UM contra N-1/8.
 
 Todo lo demás es secundario o exploratorio y se reporta sin corrección, marcado como tal: U-1/8-C y
-U-1/8-TS contra N-1/8, todos los contrastes en ISIC 2018, los estratos clínicos y las métricas
-secundarias.
+U-1/8-TS contra N-1/8, todos los contrastes en ISIC 2018, los estratos clínicos, las métricas
+secundarias, y el teacher 026 (un solo checkpoint, predicciones en
+`eval_baselines/teacher026_v10_4_1_pad_test313.csv`) contra N-FULL, como contexto del segmentador
+que estuvo en VERA.
 
 **Reglas de lectura, fijadas antes de ver resultados:**
 
@@ -209,6 +216,10 @@ disponibilidad del código (sección 9).
 - Pedersen et al. *Robustness and sex differences in skin cancer detection: logistic regression vs
   CNNs.* arXiv:2504.11415, 2025. Máscaras: Cheplygina V. *Segmentations of lesions from the
   PAD-UFES-20 dataset.* Zenodo 16535327, 2025, CC BY 4.0.
+- Sanchez K, Hinojosa C, Ávila Álvarez AA, et al. *LUTSeg: A Longitudinal Multi-Expert Dataset for
+  Ulcer Tissue Segmentation.* Eleventh ISIC Skin Image Analysis Workshop at MICCAI, 2026
+  (Spotlight). Código TiSage: https://github.com/carlosh93/TiSage. Referencia provisional según el
+  repositorio; el DOI todavía no es público.
 - Tejani AS, Klontzas ME, Gatti AA, et al. *Checklist for Artificial Intelligence in Medical Imaging
   (CLAIM): 2024 Update.* Radiology: Artificial Intelligence 6(4):e240300, 2024.
   doi:10.1148/ryai.240300.

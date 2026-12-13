@@ -100,8 +100,14 @@ def cmd_contrast(a: argparse.Namespace) -> None:
         side_b = npr.per_image_mean([Path(p) for p in c["b"]], a.metric)
         clusters = None
         if c.get("cluster_col"):
-            first = npr.read_csv_rows(Path(c["a"][0]))
-            clusters = {r["img_id"]: r[c["cluster_col"]] for r in first}
+            col = c["cluster_col"]
+            for src in list(c["a"]) + list(c["b"]):
+                rows = npr.read_csv_rows(Path(src))
+                if rows and col in rows[0]:
+                    clusters = {r["img_id"]: r[col] for r in rows}
+                    break
+            if clusters is None:
+                raise RuntimeError(f"{name}: no input file carries the cluster column {col!r}")
         res = npr.paired_cluster_bootstrap(side_a, side_b, clusters)
         res.update({"label": c.get("label", name), "domain": c.get("domain"),
                     "mean_a": sum(side_a.values()) / len(side_a),
