@@ -1,0 +1,220 @@
+# 66 — Protocolo preregistrado: baseline nnU-Net para la segmentación dual (dermatoscopia + foto clínica)
+
+**Estado:** preregistro, versión 1, 2026-12-12. Congelado **antes** de cualquier entrenamiento o
+evaluación de nnU-Net. Cualquier cambio posterior se registra en la sección 12 (desviaciones) con
+fecha y motivo, sin reescribir este texto.
+
+**Propósito.** El artículo candidato (revista *Computers in Biology and Medicine*, ver memoria del
+proyecto) rechaza de entrada los trabajos de segmentación que carecen de una comparación contra
+métodos reales del estado del arte o que tienen una división de datos poco clara. Este protocolo
+agrega el baseline que falta, nnU-Net, bajo **el mismo presupuesto de etiquetas, las mismas
+particiones congeladas y la misma métrica por imagen** que los métodos propios ya medidos.
+
+## 1. Pregunta
+
+¿Los segmentadores propios (DINOv2-DPT unificado 50/50 y sus variantes semisupervisadas) superan,
+igualan o quedan por debajo de nnU-Net v2 entrenado con exactamente las mismas imágenes etiquetadas?
+
+Fundamento: Isensee et al. (2024) mostraron que la mayoría de los métodos nuevos no supera a un
+nnU-Net bien configurado cuando la validación es rigurosa; por eso nnU-Net es el baseline exigible
+y no uno opcional.
+
+## 2. Corridas de comparación (ya existentes, no se reentrenan)
+
+| Id | Método | Etiquetas | Fuente de predicciones por imagen |
+|---|---|---|---|
+| U-FULL | DINOv2-DPT unificado 50/50, supervisado | 156 PH2 + 1.485 PAD | `resultados/segmentacion/v8/unified_50_50_protocol_a/seed_{42,43,44}/` (versionado) |
+| U-1/8-C | Control 1/8, supervisado | 156 PH2 + 189 PAD | Drive `tisage_clinical_v8_results`, brazo `sup_1_8_control` (no versionado) |
+| U-1/8-UM | UniMatch-V2 50/50 | 156 PH2 + 189 PAD + no etiquetadas | Drive, brazo `unimatch_50_50` (no versionado) |
+| U-1/8-TS | TiSage-DermLIP 50/50 | 156 PH2 + 189 PAD + no etiquetadas | Drive, brazo `tisage_dermlip_50_50` (no versionado) |
+
+Las cifras resumen de estas corridas están en `docs/tablas_latex/tab_segmentacion_benchmarks.tex`
+y en `resultados/segmentacion/v8/unified_50_50_semisup_1_8/unified_semisup_all_arms_summary.json`.
+Este protocolo **no las corrige ni las recalcula**: las usa como lado A de cada contraste.
+
+## 3. Datos y particiones (congeladas, reutilizadas)
+
+| Conjunto | Uso | n | Agrupamiento | Referencia |
+|---|---|---:|---|---|
+| PH2, partición `train` | entrenamiento | 156 | `case_group_id` | Mendonça et al. 2013; `ph2_156_39_manifest.json` |
+| PH2, partición `val` | **no se usa** en nnU-Net | 39 | — | idem |
+| PAD-UFES-20, `train`, régimen `full` | entrenamiento N-FULL | 1.485 imágenes / 919 pacientes | `patient_id` | `regimes.json["full"]` |
+| PAD-UFES-20, `train`, régimen `1_8` | entrenamiento N-1/8 | 189 imágenes / 116 pacientes | `patient_id` | `regimes.json["1_8"]` |
+| PAD-UFES-20, `test` | **evaluación primaria** | 313 imágenes / 184 pacientes | `patient_id` | `pad_ufes_valid_splits.csv` |
+| ISIC 2018 Task 1 (training oficial) | evaluación secundaria, cero-shot | 2.594 | imagen | Codella et al. 2019 |
+
+**Integridad verificada el 2026-12-12 sobre los artefactos versionados** (`regimes.json` y los CSV
+de predicciones de U-FULL): en los cuatro regímenes, cero imágenes y cero pacientes compartidos
+entre etiquetadas y test; las etiquetadas de cada régimen son subconjunto de las de `full`. Los 313 casos de
+test son idénticos en las tres semillas de U-FULL.
+
+Controles que el notebook ejecuta antes de entrenar, y que detienen la corrida si fallan:
+
+1. SHA-256 de `pad_ufes_valid_splits.csv` igual a
+   `2fd695b7735b19ec212b04730b6746a19f277e2122398ed3a152fd413d0dd880` (el mismo valor que exige el
+   lanzador de las corridas de comparación).
+2. SHA-256 de los ZIP oficiales de ISIC 2018 (entrada `80f98572…`, máscaras `99f8b2bb…`).
+3. SHA-256 de cada imagen y máscara de PH2 contra su manifiesto.
+4. MD5 del ZIP de máscaras de Zenodo 16535327 contra el publicado (`d7b5458e…`).
+5. Cero solapamiento de `patient_id` entre entrenamiento y test, recalculado.
+6. Los 313 `img_id` de test coinciden exactamente con los de los CSV del lado A.
+
+**Limitaciones de los datos que se declaran en el artículo:**
+
+- **Las máscaras de PAD-UFES-20 no son de expertos.** El registro de Zenodo 16535327 indica que las
+  trazaron estudiantes de primer año de ciencia de datos bajo supervisión docente (Pedersen et al.
+  2025). La métrica clínica mide acuerdo con esa referencia, no con un dermatólogo.
+- Las imágenes de PAD provienen del espejo de Hugging Face `SalmaneExploring/pad-ufes-20`. La
+  equivalencia byte a byte con el depósito oficial de Mendeley no está verificada.
+- En ISIC 2018 la independencia por paciente no está acreditada
+  (`patient_independence_accredited=false`); allí la unidad de remuestreo es la imagen.
+
+## 4. Brazos nnU-Net (nuevos)
+
+| Id | Entrenamiento | Se compara con |
+|---|---|---|
+| N-FULL | 156 PH2 `train` + 1.485 PAD `full` | U-FULL |
+| N-1/8 | 156 PH2 `train` + 189 PAD `1_8` | U-1/8-C, U-1/8-UM, U-1/8-TS |
+
+Configuración fija:
+
+- nnU-Net v2 (Isensee et al. 2021), configuración `2d`, entrenador por defecto, **fold `all`**
+  (entrena con todas las etiquetadas del régimen, sin validación interna). Justificación: el lado A
+  usa las 39 de PH2 y la validación clínica solo para elegir checkpoint, no como gradiente; nnU-Net
+  usa el último checkpoint y no ve ninguna partición de evaluación.
+- Entrada RGB como imagen natural (`NaturalImage2DIO`, `.png`). Etiquetas 0 = fondo, 1 = lesión,
+  máscara binarizada con umbral `> 127`, igual que el evaluador del lado A.
+- **Redimensionado previo:** cada imagen y máscara se lleva a lado mayor 512 px conservando el
+  aspecto (bilineal para imagen, vecino más próximo para máscara). El lado A infiere a lado mayor
+  448. Se declara como diferencia de diseño, no se iguala porque nnU-Net planifica su propio
+  tamaño de parche.
+- **Sin TTA** en la predicción (`--disable_tta`), porque el lado A no la usa.
+- La predicción guarda probabilidades; la probabilidad de lesión se lleva a la resolución original
+  con interpolación bilineal y se umbraliza en `>= 0.5`, exactamente como `predict_native_aspect`
+  del lado A.
+- **Tres repeticiones independientes** por brazo. nnU-Net v2 no expone una semilla; cada repetición
+  se entrena en un directorio de resultados propio y se reporta por separado.
+
+**Regla de épocas, fijada ahora:** se corre primero un piloto de 5 épocas en N-1/8 y se mide el
+tiempo mediano por época (épocas 2–5). Si la proyección de las 6 corridas con 1.000 épocas (valor
+por defecto de nnU-Net) cabe en el 85 % del presupuesto de unidades de cómputo disponible, se usan
+1.000 épocas; si no, se usan **250 épocas para todas** (`nnUNetTrainer_250epochs`). La decisión se
+toma con el tiempo del piloto, nunca con una métrica de evaluación, y se registra en la sección 12.
+
+## 5. Métricas
+
+Por imagen, con la misma función que el lado A (`seg_metrics` de
+`scripts/train_unified_dpt_segmenter.py`; la paridad está cubierta por un test):
+
+- **Primaria:** Dice. Si la predicción y la referencia están vacías, Dice = 1.
+- Secundarias: IoU, sensibilidad, especificidad, precisión, porcentaje de imágenes con Dice < 0,20
+  y conteo de imágenes sin solapamiento.
+- Estratos clínicos preespecificados: anatomía difícil (`is_hard_region == 1`, n = 113) y piel plana
+  (n = 200), con la misma definición que el lado A.
+
+**Costo de despliegue (secundario, descriptivo).** El DPT unificado no se desplegó en VERA por
+latencia: según su manifiesto de release, 704,8 ms por imagen en CPU (ONNX Runtime, Xeon de Colab)
+y 39,7 ms en una GPU L4, con 97,2 M de parámetros. Para nnU-Net se reporta el número de parámetros
+y el tiempo de pared por imagen de `nnUNetv2_predict -device cpu` sobre las primeras 50 imágenes del
+test clínico, en el mismo tipo de máquina. Son runtimes distintos (PyTorch contra ONNX Runtime) y el
+tiempo de nnU-Net incluye la carga del modelo; la comparación es orientativa y no entra en los
+contrastes.
+
+**El 026 no es el lado A.** El teacher 026 fue el segmentador de VERA, pero su Dice clínico es 0,584
+contra 0,741 del DPT unificado. Los resultados medidos solo sobre el 026, como la abstención por
+fragmentación, no se trasladan al artículo sin volver a medirlos sobre el DPT unificado.
+
+Siguiendo a Maier-Hein et al. (2024), una métrica de solapamiento sola no captura el error de
+contorno. Las predicciones del lado A no conservan sus máscaras, así que una métrica de contorno no
+se puede parear; se declara como limitación.
+
+## 6. Contrastes y estadística
+
+Para cada brazo y cada imagen se promedia el Dice de las tres repeticiones o semillas. El contraste
+es `Δ = Dice(lado A) − Dice(nnU-Net)` por imagen.
+
+- **Test clínico:** bootstrap pareado **agrupado por `patient_id`** (184 grupos), 10.000 remuestreos,
+  semilla 20261212, IC95 por percentiles. Se remuestrean pacientes completos, porque varias imágenes
+  de un mismo paciente no son observaciones independientes. El lado A reportó IC por imagen; aquí
+  se corrige.
+- **ISIC 2018:** bootstrap pareado por imagen, mismos parámetros, con la limitación de la sección 3.
+- Valor p bilateral del bootstrap: `2·min(P(Δ* ≤ 0), P(Δ* ≥ 0))`.
+
+**Contrastes primarios (dos), sobre el test clínico, con corrección de Holm:**
+
+- **C1:** U-FULL contra N-FULL.
+- **C2:** U-1/8-UM contra N-1/8.
+
+Todo lo demás es secundario o exploratorio y se reporta sin corrección, marcado como tal: U-1/8-C y
+U-1/8-TS contra N-1/8, todos los contrastes en ISIC 2018, los estratos clínicos y las métricas
+secundarias.
+
+**Reglas de lectura, fijadas antes de ver resultados:**
+
+- Superioridad del lado A: el límite inferior del IC95 de Δ es mayor que 0 y C sobrevive a Holm.
+- Inferioridad del lado A: el límite superior del IC95 es menor que 0.
+- Equivalencia práctica: el IC95 completo cae dentro de ±0,02 de Dice.
+- Cualquier otro caso: no concluyente, y se reporta así.
+
+## 7. Presupuesto y control de ejecución
+
+- Plataforma: Google Colab con el plan de la usuaria (200 unidades de cómputo al mes, según la
+  captura del 2026-12-12). Las unidades por hora dependen de la GPU y se leen del panel de recursos
+  de Colab; el notebook las pide como dato y no las supone.
+- Orden de corrida: piloto → N-1/8 (3 repeticiones) → N-FULL (3 repeticiones). Si el presupuesto no
+  alcanza para N-FULL, se reporta N-1/8 completo y N-FULL queda pendiente; no se mezclan brazos con
+  distinto número de repeticiones en un mismo contraste.
+- Cada repetición terminada se copia a Drive con su recibo antes de lanzar la siguiente.
+
+## 8. Lo que este protocolo no hace
+
+- No reentrena ni reevalúa el lado A.
+- No usa la partición de validación clínica ni la de PH2 en nnU-Net.
+- No toca el clasificador ni la línea de tono.
+- No evalúa SAM/MedSAM, excluidos por una regla previa del proyecto.
+
+## 9. Trazabilidad
+
+Cada repetición escribe un `receipt.json` con: commit del repositorio, versión de `nnunetv2` y de
+PyTorch, GPU, entrenador y épocas, hashes de las particiones, lista de identificadores de
+entrenamiento, duración y estado. Los CSV de predicciones por imagen usan las mismas columnas que
+los del lado A.
+
+Código: `src/dermssl/segmentation_baselines/nnunet_protocol.py` (lógica probada),
+`scripts/nnunet_baseline.py` (CLI) y `notebooks/colab/nnunet_baseline_segmentacion.ipynb`
+(orquestación). Tests: `tests/test_nnunet_protocol.py`.
+
+## 10. Lista de verificación de reporte
+
+El artículo se redacta contra CLAIM 2024 (Tejani et al. 2024): datos y particiones (secciones 3–4),
+referencia y su calidad (sección 3), métricas e intervalos (secciones 5–6), baseline (sección 4) y
+disponibilidad del código (sección 9).
+
+## 11. Referencias
+
+- Codella N, Rotemberg V, Tschandl P, et al. *Skin Lesion Analysis Toward Melanoma Detection 2018:
+  A Challenge Hosted by the International Skin Imaging Collaboration (ISIC).* arXiv:1902.03368, 2019.
+- Isensee F, Jaeger PF, Kohl SAA, Petersen J, Maier-Hein KH. *nnU-Net: a self-configuring method
+  for deep learning-based biomedical image segmentation.* Nature Methods 18(2):203–211, 2021.
+  doi:10.1038/s41592-020-01008-z.
+- Isensee F, Wald T, Ulrich C, et al. *nnU-Net Revisited: A Call for Rigorous Validation in 3D
+  Medical Image Segmentation.* MICCAI 2024, LNCS 15009:488–498. doi:10.1007/978-3-031-72114-4_47.
+- Maier-Hein L, Reinke A, Godau P, et al. *Metrics reloaded: recommendations for image analysis
+  validation.* Nature Methods 21(2):195–212, 2024. doi:10.1038/s41592-023-02151-z.
+- Mendonça T, Ferreira PM, Marques JS, Marçal ARS, Rozeira J. *PH² — A dermoscopic image database
+  for research and benchmarking.* IEEE EMBC 2013:5437–5440. doi:10.1109/EMBC.2013.6610779.
+- Pacheco AGC, Lima GR, Salomão AS, et al. *PAD-UFES-20: A skin lesion dataset composed of patient
+  data and clinical images collected from smartphones.* Data in Brief 32:106221, 2020.
+  doi:10.1016/j.dib.2020.106221.
+- Pedersen et al. *Robustness and sex differences in skin cancer detection: logistic regression vs
+  CNNs.* arXiv:2504.11415, 2025. Máscaras: Cheplygina V. *Segmentations of lesions from the
+  PAD-UFES-20 dataset.* Zenodo 16535327, 2025, CC BY 4.0.
+- Tejani AS, Klontzas ME, Gatti AA, et al. *Checklist for Artificial Intelligence in Medical Imaging
+  (CLAIM): 2024 Update.* Radiology: Artificial Intelligence 6(4):e240300, 2024.
+  doi:10.1148/ryai.240300.
+- Yang L, Zhao Z, Zhao H. *UniMatch V2: Pushing the Limit of Semi-Supervised Semantic
+  Segmentation.* IEEE TPAMI 47(4):3031–3048, 2025. doi:10.1109/TPAMI.2025.3528453.
+
+## 12. Desviaciones registradas
+
+Ninguna a la fecha de congelamiento.
