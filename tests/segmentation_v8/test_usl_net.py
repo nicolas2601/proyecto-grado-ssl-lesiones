@@ -53,6 +53,35 @@ class USLTest(unittest.TestCase):
         loss=dino(torch.rand(2,3,16,16),torch.rand(2,3,16,16));loss.backward()
         self.assertTrue(torch.isfinite(loss));self.assertEqual(vit(torch.rand(2,3,16,16)).shape,(2,8,4,4))
         self.assertTrue(all(p.grad is None for p in dino.teacher_backbone.parameters()))
+    def test_contrastive_fusion_and_generator_profiles(self):
+        encoders = {name: TinyEncoder() for name in ('simclr', 'mocov1', 'mocov2')}
+        with self.assertRaises(ValueError):
+            ContrastiveFusion(encoders, profile='unknown_profile')
+        fus_legacy = ContrastiveFusion(encoders, profile='legacy_v8')
+        gen_legacy = USLSeedGenerator(fus_legacy, channels=3*(16+32), profile='legacy_v8')
+        self.assertFalse(gen_legacy.ccam.normalize_logits)
+        fus_stab = ContrastiveFusion(encoders, profile='ccam_stabilized_v1')
+        gen_stab = USLSeedGenerator(fus_stab, channels=3*(16+32), profile='ccam_stabilized_v1')
+        self.assertTrue(gen_stab.ccam.normalize_logits)
+        fus_direct = ContrastiveFusion(encoders, profile='ccam_direct_v1')
+        gen_direct = USLSeedGenerator(fus_direct, channels=3*(16+32), profile='ccam_direct_v1')
+        self.assertFalse(gen_direct.ccam.normalize_logits)
+        with self.assertRaises(ValueError):
+            USLSeedGenerator(fus_direct, channels=3*(16+32), profile='ccam_stabilized_v1')
+    def test_direct_profile_allows_asymmetric_saliency_distribution(self):
+        encoders = {name: TinyEncoder() for name in ('simclr', 'mocov1', 'mocov2')}
+        gen_stab = USLSeedGenerator(ContrastiveFusion(encoders, profile='ccam_stabilized_v1'),
+                                    channels=3*(16+32), profile='ccam_stabilized_v1')
+        gen_direct = USLSeedGenerator(ContrastiveFusion(encoders, profile='ccam_direct_v1'),
+                                      channels=3*(16+32), profile='ccam_direct_v1')
+        with torch.no_grad():
+            gen_stab.ccam.background.bias.fill_(5.0)
+            gen_direct.ccam.background.bias.fill_(5.0)
+        x = torch.rand(2, 3, 16, 16)
+        saliency_stab = gen_stab(x)
+        saliency_direct = gen_direct(x)
+        self.assertAlmostEqual(float(saliency_stab.detach().mean()), 0.50, delta=0.08)
+        self.assertLess(float(saliency_direct.detach().mean()), 0.10)
 
 
 if __name__=='__main__':unittest.main()

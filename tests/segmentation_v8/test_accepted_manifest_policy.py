@@ -8,8 +8,9 @@ from unittest.mock import patch
 import pytest
 
 from dermssl.segmentation_methods.common.data import validate_manifest_document
+from dermssl.segmentation_methods.common import protocol as protocol_module
 from dermssl.segmentation_methods.common.protocol import (
-    CHECKS, cohort_digest, file_digest, object_digest, validate_accepted_policy, validate_binding,
+    CHECKS, cohort_digest, file_digest, is_accepted_abstention_subset, object_digest, validate_accepted_policy, validate_binding,
 )
 
 
@@ -237,3 +238,70 @@ def test_mask_field_cannot_enter_accepted_original_manifest(accepted):
     with pytest.raises(ValueError):
         validate_manifest_document({'schema_version': 1, 'partition': 'evaluation', 'count': 1,
             'records': rows, 'eligibility': proof, 'evaluation_protocol': bind()}, purpose='predict')
+
+
+def test_is_accepted_abstention_subset_requires_documented_abstentions(accepted):
+    policy, protocol, bind, rows, proof = accepted
+    application = json.loads(Path(protocol['source_evidence']['application']['path']).read_text())
+    pool_data = [json.loads(line) for line in Path(application['outputs']['filtered_pool']['path']).read_text().splitlines()]
+
+    # Full pool matches
+    assert is_accepted_abstention_subset(pool_data, protocol, max_abstention_fraction=0.5) is True
+
+    # Subset omitting ISIC_0000003 without documented abstentions must be rejected
+    subset = [pool_data[0]]
+    assert is_accepted_abstention_subset(subset, protocol, max_abstention_fraction=0.5) is False
+
+    # Subset with exact matching documented abstentions is accepted
+    assert is_accepted_abstention_subset(subset, protocol, max_abstention_fraction=0.5, documented_abstentions=['ISIC_0000003']) is True
+
+    # Subset with mismatched documented abstentions is rejected
+    assert is_accepted_abstention_subset(subset, protocol, max_abstention_fraction=0.5, documented_abstentions=['ISIC_DIFFERENT']) is False
+
+
+def _fresh_contract_protocol(tmp_path, monkeypatch):
+    pool_rows = [
+        {'image_id': 'pool-a', 'image_sha256': 'a' * 64},
+        {'image_id': 'pool-b', 'image_sha256': 'b' * 64},
+    ]
+    path = tmp_path / 'pinned-pool.json'
+    path.write_text(json.dumps({'count': 2, 'records': pool_rows}), encoding='utf-8')
+    contract = {
+        'row_count': 2,
+        'source_pool_manifest_sha256': file_digest(path),
+    }
+    monkeypatch.setattr(protocol_module, 'FRESH_POOL_CONTRACT', contract)
+    return {
+        'learning_pool_contract': contract,
+        'learning_pool_manifest': {'path': str(path), 'sha256': file_digest(path)},
+    }, pool_rows
+
+
+def test_fresh_abstention_subset_rejects_identity_not_in_pinned_pool(tmp_path, monkeypatch):
+    protocol, pool_rows = _fresh_contract_protocol(tmp_path, monkeypatch)
+    rows = [pool_rows[0], {'image_id': 'foreign', 'image_sha256': 'f' * 64}]
+
+    assert is_accepted_abstention_subset(
+        rows, protocol, max_abstention_fraction=0.5,
+        documented_abstentions=['pool-b'],
+    ) is False
+
+
+def test_fresh_abstention_subset_rejects_undocumented_omission(tmp_path, monkeypatch):
+    protocol, pool_rows = _fresh_contract_protocol(tmp_path, monkeypatch)
+
+    assert is_accepted_abstention_subset(
+        pool_rows[:1], protocol, max_abstention_fraction=0.5,
+    ) is False
+
+
+def test_fresh_abstention_subset_accepts_exact_pinned_pool_and_documented_subset(
+    tmp_path, monkeypatch,
+):
+    protocol, pool_rows = _fresh_contract_protocol(tmp_path, monkeypatch)
+
+    assert is_accepted_abstention_subset(pool_rows, protocol, max_abstention_fraction=0.5)
+    assert is_accepted_abstention_subset(
+        pool_rows[:1], protocol, max_abstention_fraction=0.5,
+        documented_abstentions=['pool-b'],
+    )

@@ -77,7 +77,7 @@ def _export_head(path,state,*,identity,epoch,lineage,status,adaptation_profile='
 
 
 def fit_ccam(manifest_path,bank_path,out,config,gate_path,*,revision,sink=None,resume=False,tracking_run_id=None,source_hashes=None):
-    if config.get('ccam_variant') == 'ccam_stabilized_v1':
+    if config.get('ccam_variant') in ('ccam_stabilized_v1', 'ccam_direct_v1', 'ccam_principled_v1'):
         return _fit_ccam_stabilized(manifest_path,bank_path,out,config,gate_path,revision=revision,
                                     sink=sink,resume=resume,tracking_run_id=tracking_run_id,
                                     source_hashes=source_hashes)
@@ -87,7 +87,8 @@ def fit_ccam(manifest_path,bank_path,out,config,gate_path,*,revision,sink=None,r
     if resume:
         if not out.is_dir() or not resume_path.is_file():raise ValueError('--resume requires an existing CCAM directory and intact resume.pt')
     elif out.exists():raise ValueError('New CCAM output directory required')
-    size=config.get('resolution',224);batch=config.get('batch_size');epochs=config.get('epochs')
+    size=config.get('resolution',224);hair_removal=config.get('hair_removal',False)
+    batch=config.get('batch_size');epochs=config.get('epochs')
     if type(batch)is not int or batch<2 or type(epochs)is not int or epochs<1:raise ValueError('Explicit CCAM budget and batch >=2 required')
     if len(document['records'])<2 or len(document['records'])%batch==1:raise ValueError('Avoid singleton final CCAM batch without dropping inputs')
     selection=config.get('ccam_selection',{'rule':'first_stability_threshold','threshold':.98})
@@ -104,17 +105,22 @@ def fit_ccam(manifest_path,bank_path,out,config,gate_path,*,revision,sink=None,r
     model=USLSeedGenerator(fusion=ContrastiveFusion(encoders)).to(device)
     class Originals(Dataset):
         def __len__(self):return len(document['records'])
-        def __getitem__(self,i):return torch.from_numpy(rgb_tensor_array(document['records'][i],size))
+        def __getitem__(self,i):
+            return torch.from_numpy(rgb_tensor_array(document['records'][i],size,
+                                                     hair_removal=hair_removal))
     loader_generator=torch.Generator().manual_seed(seed)
     loader=DataLoader(Originals(),batch_size=batch,shuffle=True,num_workers=0,generator=loader_generator)
     optimizer=torch.optim.AdamW(model.ccam.parameters(),lr=config.get('learning_rate',1e-3),
                                weight_decay=config.get('weight_decay',.01))
     identity={'method':'usl_ccam','revision':revision,'config_sha256':_json_hash(config),
               'manifest_sha256':digest(manifest_path),'gate_sha256':digest(gate_path),'tracking_run_id':tracking_run_id,
-              'source_hashes':dict(source_hashes or {}),'source_bank_identity':bank_identity}
+              'source_hashes':dict(source_hashes or {}),'source_bank_identity':bank_identity,
+              'preprocessing':{'hair_removal':hair_removal,
+                               'hair_profile':'black_hat_inpaint_raw' if hair_removal else 'none'}}
     probe_count=min(8,len(document['records']))
     with torch.no_grad():
-        probe_images=torch.stack([torch.from_numpy(rgb_tensor_array(document['records'][i],size))
+        probe_images=torch.stack([torch.from_numpy(rgb_tensor_array(document['records'][i],size,
+                                                                     hair_removal=hair_removal))
                                   for i in range(probe_count)]).to(device)
     if resume:
         # RNG states must remain CPU ByteTensors; loaders move model/optimizer state.
@@ -150,6 +156,7 @@ def fit_ccam(manifest_path,bank_path,out,config,gate_path,*,revision,sink=None,r
         record={'epoch':epoch+1,'mean_ccam_loss':mean_loss,'sample_count':len(document['records']),
                 'saliency_stability':stability}
         records.append(record)
+        _atomic_json(out/'metrics.jsonl',records,jsonl=True)
         candidate_epoch=select_candidate_epoch(stability_history,threshold)
         if selected is None and candidate_epoch==epoch+1:
             selected={'epoch':epoch+1,'ccam':{name:value.detach().cpu().clone()
@@ -158,7 +165,6 @@ def fit_ccam(manifest_path,bank_path,out,config,gate_path,*,revision,sink=None,r
             'epoch':epoch+1,'loss_history':loss_history,'stability_history':stability_history,
             'epoch_records':records,'selected_candidate':selected,
             'previous_saliency':previous_saliency,'rng':rng_state(loader_generator)})
-        _atomic_json(out/'metrics.jsonl',records,jsonl=True)
         # Logical epoch is explicit. External tracking is not an exactly-once transaction.
         if sink is not None:sink.log(record)
     lineage=training_lineage(document,manifest_path,gate_path)
@@ -221,16 +227,25 @@ def _fit_ccam_stabilized(manifest_path,bank_path,out,config,gate_path,*,revision
     from dermssl.w3_components import USLTextPolicy
     from .ccam_loss import ccam_loss_components
     gate_report(gate_path,'usl_ccam',manifest_path,config=config,stage='ccam')
+    profile = config.get('ccam_variant', 'ccam_stabilized_v1')
+    if profile == 'ccam_direct_v1':
+        valid_head = config.get('head_profile') == {'kind': 'raw_spatial_logits',
+                                                    'head': 'existing_1x1_convolution'}
+    elif profile == 'ccam_principled_v1':
+        valid_head = config.get('head_profile', {}).get('kind') == 'batchnorm_head'
+    else:
+        valid_head = config.get('head_profile') == {'kind': 'per_image_spatial_logit_standardization',
+                                                    'axes': [2, 3], 'variance_unbiased': False, 'epsilon': 1e-6,
+                                                    'affine': False, 'running_statistics': False,
+                                                    'head': 'existing_1x1_convolution'}
     if (config.get('fusion_profile') != {'kind':'per_image_block_rms',
             'blocks':'simclr_stage3,simclr_stage4,mocov1_stage3,mocov1_stage4,mocov2_stage3,mocov2_stage4',
             'axes':[1,2,3],'epsilon':1e-6}
-            or config.get('head_profile') != {'kind':'per_image_spatial_logit_standardization',
-            'axes':[2,3],'variance_unbiased':False,'epsilon':1e-6,'affine':False,
-            'running_statistics':False,'head':'existing_1x1_convolution'}
+            or not valid_head
             or config.get('effective_batch_size') != 64
             or config.get('encoder_micro_batch_size') != 2
             or config.get('fusion_rms_epsilon') != 1e-6):
-        raise ValueError('Stabilized CCAM profile, effective batch, or encoder micro-batch differs from the reviewed design')
+        raise ValueError('Stabilized/Direct CCAM profile, effective batch, or encoder micro-batch differs from the reviewed design')
     manifest_pin=config.get('training_manifest',{})
     if (Path(manifest_pin.get('path','')).resolve()!=Path(manifest_path).resolve()
             or manifest_pin.get('sha256')!=digest(manifest_path)):
@@ -248,7 +263,8 @@ def _fit_ccam_stabilized(manifest_path,bank_path,out,config,gate_path,*,revision
     if resume:
         if not out.is_dir() or not resume_path.is_file():raise ValueError('--resume requires an existing stabilized CCAM resume.pt')
     elif out.exists():raise ValueError('New stabilized CCAM output directory required')
-    size=config.get('resolution',224);effective=config.get('effective_batch_size');micro=config.get('encoder_micro_batch_size')
+    size=config.get('resolution',224);hair_removal=config.get('hair_removal',False)
+    effective=config.get('effective_batch_size');micro=config.get('encoder_micro_batch_size')
     epochs=config.get('epochs');
     if (type(effective)is not int or effective<2 or type(micro)is not int or micro<1
             or type(epochs)is not int or epochs<1):raise ValueError('Explicit effective/micro batch and epoch budget required')
@@ -259,13 +275,15 @@ def _fit_ccam_stabilized(manifest_path,bank_path,out,config,gate_path,*,revision
             or selection.get('required_consecutive_epochs')!=3):
         raise ValueError('Stabilized CCAM selection rule is not the predeclared rule')
     seed=config.get('seed',42);seed_all(seed);device=prepare_device(config)
-    profile='ccam_stabilized_v1';epsilon=config.get('fusion_rms_epsilon',1e-6)
+    profile=config.get('ccam_variant', 'ccam_stabilized_v1');epsilon=config.get('fusion_rms_epsilon',1e-6)
     bank_identity=_source_bank_identity(bank_path);encoders=source_bank(bank_path,('simclr','mocov1','mocov2'))
     if _source_bank_identity(bank_path)!=bank_identity:raise ValueError('Source bank changed during loading')
     model=USLSeedGenerator(fusion=ContrastiveFusion(encoders,profile=profile,rms_epsilon=epsilon),profile=profile).to(device)
     class Originals(Dataset):
         def __len__(self):return len(document['records'])
-        def __getitem__(self,i):return torch.from_numpy(rgb_tensor_array(document['records'][i],size))
+        def __getitem__(self,i):
+            return torch.from_numpy(rgb_tensor_array(document['records'][i],size,
+                                                     hair_removal=hair_removal))
     loader_generator=torch.Generator().manual_seed(seed)
     loader=DataLoader(Originals(),batch_size=effective,shuffle=True,num_workers=0,generator=loader_generator)
     optimizer=torch.optim.AdamW(model.ccam.parameters(),lr=config.get('learning_rate',1e-3),
@@ -273,10 +291,13 @@ def _fit_ccam_stabilized(manifest_path,bank_path,out,config,gate_path,*,revision
     identity={'method':'usl_ccam','adaptation_profile':profile,'fusion_rms_epsilon':epsilon,'revision':revision,
               'config_sha256':_json_hash(config),'manifest_sha256':digest(manifest_path),
               'gate_sha256':digest(gate_path),'tracking_run_id':tracking_run_id,
-              'source_hashes':dict(source_hashes or {}),'source_bank_identity':bank_identity}
+              'source_hashes':dict(source_hashes or {}),'source_bank_identity':bank_identity,
+              'preprocessing':{'hair_removal':hair_removal,
+                               'hair_profile':'black_hat_inpaint_raw' if hair_removal else 'none'}}
     probe_count=min(8,len(document['records']))
     if probe_count < 8:raise ValueError('Stabilized CCAM requires the fixed eight-image learning monitor')
-    probe_images=torch.stack([torch.from_numpy(rgb_tensor_array(document['records'][i],size))
+    probe_images=torch.stack([torch.from_numpy(rgb_tensor_array(document['records'][i],size,
+                                                                 hair_removal=hair_removal))
                               for i in range(probe_count)])
     policy=USLTextPolicy(**config.get('usl_policy',{}))
     if resume:
@@ -314,6 +335,12 @@ def _fit_ccam_stabilized(manifest_path,bank_path,out,config,gate_path,*,revision
             foreground=1-torch.sigmoid(logits)
             loss_parts=ccam_loss_components(features,foreground,config.get('ccam_alpha',.25))
             loss=loss_parts['total']
+            area_weight = float(config.get('area_loss_weight', 0.0))
+            if area_weight > 0.0:
+                target_cov = float(config.get('target_coverage', 0.20))
+                area_loss = area_weight * (foreground.mean() - target_cov).pow(2)
+                loss = loss + area_loss
+                loss_parts['area_loss'] = area_loss
             if not torch.isfinite(loss):raise ValueError('Nonfinite stabilized CCAM objective')
             optimizer.zero_grad(set_to_none=True);loss.backward()
             gradients=[p.grad.detach().double() for p in model.ccam.parameters() if p.grad is not None]
@@ -329,7 +356,9 @@ def _fit_ccam_stabilized(manifest_path,bank_path,out,config,gate_path,*,revision
                     'sample_count':len(images),'adaptation_profile':profile,
                     'config_sha256':identity['config_sha256'],'manifest_sha256':identity['manifest_sha256']})
             epoch_loss.append(float(loss.detach().cpu()))
-            for name in components:components[name].append(float(loss_parts[name].detach().cpu()))
+            for name, val in loss_parts.items():
+                if name != 'total':
+                    components.setdefault(name, []).append(float(val.detach().cpu()))
             epoch_samples+=len(images)
         model.eval();current=_stabilized_monitor(model,probe_images,device,policy)
         per_image_corr=[]

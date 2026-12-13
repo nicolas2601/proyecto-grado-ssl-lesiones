@@ -11,7 +11,8 @@ from __future__ import annotations
 import logging
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Optional, Tuple, Union
+from typing import Any, Optional, Tuple, Union
+
 
 import numpy as np
 import torch
@@ -26,8 +27,10 @@ from dermssl.circle import (
 )
 from dermssl.field_roi import field_validity_mask
 from dermssl.fitzpatrick import srgb_to_lab
-from dermssl.segmentation_methods.common.hair import remove_hair
+from dermssl.segmentation_methods.common.hair import remove_hair, remove_hair_directional
+from dermssl.segmentation_methods.common.rescue import rescue_micro_lesion_candidate
 from dermssl.segmentation_methods.dermlip_slic.trainer import DermLIPSegmentationUNet
+
 from skimage.color import rgb2lab
 from skimage.segmentation import slic
 
@@ -100,11 +103,11 @@ def select_bio_admissible_component(
             mean_s = comp_hsv[:, 1].mean()
             mean_v = comp_hsv[:, 2].mean()
 
-            # Synthetic blue/cyan/teal/green stickers or ruler ink
-            if mean_b > mean_r or mean_g > (mean_r * 1.05):
+            # Multi-space color penalty: only penalize truly artificial calibration stickers
+            # (saturated blue/cyan/green or bright neon markers), NOT pale/cool-lit real lesions.
+            if (mean_b > mean_r * 1.15 or mean_g > mean_r * 1.15) and mean_s > 60:
                 color_penalty *= 0.0001
-            # Neon saturated stickers (bright orange, yellow, magenta)
-            elif mean_v > 190 and mean_s > 150:
+            elif mean_v > 200 and mean_s > 160:
                 color_penalty *= 0.001
 
         mean_p = float(prob_map[comp_mask_i].mean())
@@ -114,6 +117,7 @@ def select_bio_admissible_component(
 
         score = size_factor * center_factor * prob_factor * color_penalty
         scores.append(score)
+
 
     best_label = int(np.argmax(scores)) + 1
     return labeled_mask == best_label
@@ -255,19 +259,22 @@ class DermLIPCirclePipeline:
         if self.model is None:
             raise RuntimeError("Model weights must be loaded before segmenting")
 
-        # 1. Hair removal pre-processing
+        # 1. Hair removal pre-processing (adaptive: standard or directional for dense hair)
         prep_img = image_rgb
         if apply_hair_removal:
             img_224 = np.array(
                 Image.fromarray(image_rgb).resize((224, 224), Image.Resampling.BILINEAR)
             )
-            clean_224, _ = remove_hair(img_224, shaped=False)
+            clean_224, hair_frac = remove_hair(img_224, shaped=False)
+            if hair_frac > 0.18:
+                clean_224, _ = remove_hair_directional(img_224)
             norm_224 = clean_224.astype(np.float32) / 255.0
         else:
             img_224 = np.array(
                 Image.fromarray(image_rgb).resize((224, 224), Image.Resampling.BILINEAR)
             )
             norm_224 = img_224.astype(np.float32) / 255.0
+
 
         # 2. U-Net inference
         tensor_in = (
@@ -309,7 +316,14 @@ class DermLIPCirclePipeline:
             pred_binary, prob_orig, image_rgb, center_prior=True
         )
 
+        # 5b. Micro-lesion rescue fallback if main component collapsed
+        if pred_binary.mean() < 0.002:
+            micro = rescue_micro_lesion_candidate(prob_orig, valid_fov, min_prob_peak=0.35)
+            if micro is not None:
+                pred_binary = micro
+
         # 6. Fill specular/crust holes
+
         if pred_binary.any():
             pred_binary = ndimage.binary_fill_holes(pred_binary)
 

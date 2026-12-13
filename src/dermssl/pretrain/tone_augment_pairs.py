@@ -6,15 +6,18 @@ and is not modified here; this one writes the same manifest shape with a
 different transform, so ``--transformed-image-root`` consumes either without the
 training loop knowing the difference.
 
-Why a second transform exists at all: every inference-time tone intervention
-measured on the frozen encoder degraded classification (fixed L* perturbation
--1,92 pp, data-driven tone normalization -2,49 pp, background suppression
--7,75 pp on PAD macro-F1), with the damage growing monotonically in how much of
-the image was altered. Corbin & Marques (IEEE Access 11:78339, 2023) obtain
-their gains by training on the transformed distribution, and their transform
-moves **both** L* and b*, with b* carrying four times the displacement. The
-L*-only version lands the image at an (L*, b*) pair no real skin tone occupies.
-
+Why a second transform exists at all: observed frozen-encoder evaluations of
+several inference-time interventions showed lower PAD macro-F1 (fixed L*
+perturbation -1,92 pp, data-driven tone normalization -2,49 pp, background
+suppression -7,75 pp). These comparisons do not identify why performance changed
+or validate this transform. Corbin & Marques (IEEE Access 11:78339, 2023) report
+gains when training with their transformed distribution; that motivates testing
+a training-time variant here, but does not establish the cause of earlier results.
+Their transform moves **both** L* and b*, with b* carrying four times the
+parametric displacement. An L*-only shift can move the image away from the colour
+locus assumed by this transformation model. This is not a claim that no real skin
+colour can occupy the resulting (L*, b*) coordinates; empirical plausibility and
+task validity require separate assessment.
 One transformed copy per image per seed, not one per training step. That is the
 materialization model the frozen loop already expects: ``SimSiamPairDataset``
 reads ``(original, transformed)`` and takes one view from each. ``ita_delta`` is
@@ -113,15 +116,9 @@ def _one(
         # two views of the same unmodified image - exactly what the control arm
         # does for every frame - and keeps the row.
         #
-        # The reason is carried through from the record instead of being
-        # hardcoded. A pool mask that collapsed to 0.3% of the frame and an
-        # image that has no mask at all both land here, and both must be
-        # declared with the delta, but they are not the same finding: the first
-        # is a failure of our own semi-supervised teacher 026, which we can
-        # measure and improve, and the second is an image the teacher was never
-        # run on. Collapsing them under one label would make the dilution
-        # impossible to attribute, which is the mistake this whole contrast
-        # exists to avoid.
+        # Preserve the record's ineligibility reason rather than collapsing
+        # distinct quarantine categories. The eligibility flag controls this
+        # generic identity path; no cohort-level mask availability is inferred.
         _write(pixels, destination)
         return {
             "applied": False,
@@ -303,24 +300,14 @@ def generate_tone_augmentations_from_records(
 def _lesion_mask_if_used(
     record: dict, records_root: Path, image_id: str
 ) -> np.ndarray | None:
-    """Load the lesion mask, or return ``None`` when the record will not use it.
+    """Load the lesion mask only for an eligible record.
 
-    An ineligible record takes the identity branch of ``_one``, which never
-    touches the mask. Demanding the file anyway made it impossible to carry a
-    frame that has no mask at all - which is the case for the 1,134 clinical
-    photographs of the ``pad_adapt`` role: the dermoscopy teacher 026 was never
-    run on them, so there is nothing on disk to load.
-
-    Those frames still have to be in the treated arm. The control draws 25% of
-    every batch from the clinical role, so leaving them out would make the two
-    arms train on different data - the second factor this whole contrast exists
-    to exclude. The alternative, running a dermoscopy segmenter over smartphone
-    clinical photographs, would invent out-of-domain masks of unknown quality
-    inside the treated arm, which is worse than declaring an untransformed
-    frame.
-
-    For an eligible record the file is still mandatory and still verified: that
-    is the case where the mask decides which pixels are protected.
+    Ineligible records take the identity branch of ``_one``; the record's
+    ``eligible`` flag and ``quarantine_reason`` govern this behavior. No mask
+    file is required on that path. Eligible records must declare an existing
+    mask file, which determines which pixels the transform protects. This
+    helper is generic and makes no claim about mask availability for any
+    particular cohort, role, or dataset.
     """
     if not record.get("eligible"):
         return None

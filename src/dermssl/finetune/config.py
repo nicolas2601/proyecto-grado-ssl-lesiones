@@ -6,6 +6,8 @@ in the SLURM queue. Everything here is plain Python.
 
 from __future__ import annotations
 
+import csv
+import hashlib
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -40,7 +42,8 @@ class FinetuneConfig:
 
     @property
     def job_name(self) -> str:
-        return f"ft-{self.model}-{self.dataset}-s{self.seed}"
+        protocol_tag = "-grouped" if self.dataset == "isic2019" else ""
+        return f"ft-{self.model}-{self.dataset}{protocol_tag}-s{self.seed}"
 
     @property
     def dataset_spec(self) -> protocol.DatasetSpec:
@@ -102,7 +105,41 @@ def validate(cfg: FinetuneConfig, check_paths: bool = True) -> FinetuneConfig:
             raise ConfigError(
                 f"dataset folder not found: {cfg.dataset_dir} "
                 f"(expected <data-root>/{spec.subdir}/ with {spec.metadata_csv})")
-        if not any(cfg.dataset_dir.rglob(spec.metadata_csv)):
+        metadata_files = list(cfg.dataset_dir.rglob(spec.metadata_csv))
+        if not metadata_files:
             raise ConfigError(
                 f"{spec.metadata_csv} not found under {cfg.dataset_dir}")
+        if cfg.dataset == "ham10000":
+            if len(metadata_files) != 1:
+                raise ConfigError(
+                    f"HAM10000 requires exactly one official metadata CSV; found {len(metadata_files)}")
+            with metadata_files[0].open(encoding="utf-8-sig", newline="") as stream:
+                columns = set(next(csv.reader(stream), []))
+            required = {"image_id", "dx", "lesion_id"}
+            if not required.issubset(columns):
+                raise ConfigError(
+                    f"HAM10000 metadata requires official columns {sorted(required)}; "
+                    f"missing {sorted(required - columns)}")
+        if spec.group_metadata_csv:
+            sidecar_files = list(cfg.dataset_dir.rglob(spec.group_metadata_csv))
+            gallery_files = list(cfg.dataset_dir.rglob(spec.gallery_metadata_csv))
+            if (len(metadata_files) != 1 or len(sidecar_files) != 1
+                    or len(gallery_files) != 1):
+                raise ConfigError(
+                    "ISIC2019 requires exactly one ground-truth CSV, one official "
+                    "Challenge metadata sidecar and one official Gallery metadata "
+                    f"sidecar; found {len(metadata_files)}, {len(sidecar_files)} and "
+                    f"{len(gallery_files)}")
+            for path, expected_size, expected_sha in (
+                (sidecar_files[0], protocol.ISIC2019_CHALLENGE_METADATA_SIZE,
+                 protocol.ISIC2019_CHALLENGE_METADATA_SHA256),
+                (gallery_files[0], protocol.ISIC2019_GALLERY_METADATA_SIZE,
+                 protocol.ISIC2019_GALLERY_METADATA_SHA256),
+            ):
+                actual_size = path.stat().st_size
+                actual_sha = hashlib.sha256(path.read_bytes()).hexdigest()
+                if actual_size != expected_size or actual_sha != expected_sha:
+                    raise ConfigError(
+                        f"official ISIC2019 metadata failed integrity check: {path.name} "
+                        f"(size={actual_size}, sha256={actual_sha})")
     return cfg

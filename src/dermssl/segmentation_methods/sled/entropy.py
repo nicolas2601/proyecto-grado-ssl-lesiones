@@ -48,13 +48,23 @@ def merge_and_refine(adjacency, *, max_refinement_passes=30, tolerance=1e-10):
     if type(max_refinement_passes) is not int or max_refinement_passes < 0 or tolerance < 0:
         raise ValueError('Nonnegative refinement budget and tolerance required')
     degree = a.sum(1); volumes = degree.copy(); inside = np.zeros(n)
-    edges = [{int(j): float(a[i, j]) for j in np.flatnonzero(a[i])} for i in range(n)]
+    nbr_idx = [np.flatnonzero(a[i]) for i in range(n)]
+    nbr_w = [a[i, idx] for i, idx in enumerate(nbr_idx)]
+    edges = [{int(j): float(w) for j, w in zip(nbr_idx[i], nbr_w[i])} for i in range(n)]
     active = set(range(n)); versions = np.zeros(n, dtype=int); members = [{i} for i in range(n)]
     labels = np.arange(n); queue = []
+    inv_vol = 1.0 / volume
+    tiny = np.finfo(float).tiny
+    def _b_scalar(deg, intr):
+        if intr == 0.: return 0.
+        r = deg * inv_vol
+        if r < tiny: r = tiny
+        return -intr * inv_vol * np.log2(r)
     def push(i, j):
-        i, j = sorted((i, j)); w = edges[i].get(j, 0.)
-        gain = float(_benefit(volumes[i]+volumes[j], inside[i]+inside[j]+2*w, volume)
-                     - _benefit(volumes[i], inside[i], volume) - _benefit(volumes[j], inside[j], volume))
+        if i > j: i, j = j, i
+        w = edges[i].get(j, 0.)
+        gain = (_b_scalar(volumes[i]+volumes[j], inside[i]+inside[j]+2*w)
+                - _b_scalar(volumes[i], inside[i]) - _b_scalar(volumes[j], inside[j]))
         if gain > tolerance:
             heapq.heappush(queue, (-gain, i, j, int(versions[i]), int(versions[j])))
     for i in range(n):
@@ -78,27 +88,31 @@ def merge_and_refine(adjacency, *, max_refinement_passes=30, tolerance=1e-10):
             if k in active: push(i, k)
         merges += 1
     _, labels = np.unique(labels, return_inverse=True)
-    trace = [structural_entropy(a, labels)]
+    positive = degree > 0
+    h1 = float(-(degree[positive] * inv_vol * np.log2(degree[positive] * inv_vol)).sum())
     k = int(labels.max()) + 1
     vols = np.bincount(labels, weights=degree, minlength=k)
     internals = np.array([a[np.ix_(labels == c, labels == c)].sum() for c in range(k)])
+    base = _benefit(vols, internals, volume)
+    trace = [float(h1 - base.sum())]
     for _ in range(max_refinement_passes):
         moves = 0
         for node in range(n):
-            old = labels[node]; d = degree[node]
-            if d == 0: continue
-            links = np.bincount(labels, weights=a[node], minlength=k)
-            base = _benefit(vols, internals, volume)
-            removed = float(_benefit(max(0., vols[old]-d), max(0., internals[old]-2*links[old]), volume))
+            old = labels[node]; d = float(degree[node])
+            if d == 0.: continue
+            links = np.bincount(labels[nbr_idx[node]], weights=nbr_w[node], minlength=k)
+            removed = _b_scalar(max(0., vols[old]-d), max(0., internals[old]-2*links[old]))
             gains = (_benefit(vols+d, internals+2*links, volume) - base) + removed - base[old]
             gains[old] = 0.
             best = int(np.argmax(gains))
             if gains[best] > tolerance:
                 vols[old] -= d; vols[best] += d
-                internals[old] -= 2*links[old]; internals[best] += 2*links[best]
-                internals = np.maximum(internals, 0.)
+                internals[old] = max(0., internals[old] - 2*links[old])
+                internals[best] = max(0., internals[best] + 2*links[best])
+                base[old] = _b_scalar(vols[old], internals[old])
+                base[best] = _b_scalar(vols[best], internals[best])
                 labels[node] = best; moves += 1
-        current = structural_entropy(a, labels)
+        current = float(h1 - base.sum())
         if current > trace[-1] + 1e-8:
             raise RuntimeError('Structural entropy increased unexpectedly')
         trace.append(current)

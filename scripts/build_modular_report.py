@@ -1,6 +1,6 @@
 """Build/check the numeric report and verify persisted masks. No data selection."""
 from pathlib import Path
-import sys,json,argparse,shutil,tempfile
+import sys,json,argparse,shutil
 from collections import Counter
 import numpy as np
 from PIL import Image,ImageDraw

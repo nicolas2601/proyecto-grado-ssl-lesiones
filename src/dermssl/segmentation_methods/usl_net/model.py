@@ -9,12 +9,14 @@ from ..common.losses import masked_bce
 
 
 CCAM_STABILIZED_PROFILE = 'ccam_stabilized_v1'
+CCAM_DIRECT_PROFILE = 'ccam_direct_v1'
+CCAM_PRINCIPLED_PROFILE = 'ccam_principled_v1'
 
 
 class ContrastiveFusion(nn.Module):
     def __init__(self, encoders=None, *, profile='legacy_v8', rms_epsilon=1e-6):
         super().__init__()
-        if profile not in {'legacy_v8', CCAM_STABILIZED_PROFILE}:
+        if profile not in {'legacy_v8', CCAM_STABILIZED_PROFILE, CCAM_DIRECT_PROFILE, CCAM_PRINCIPLED_PROFILE}:
             raise ValueError(f'Unknown USL fusion profile: {profile}')
         if rms_epsilon <= 0:
             raise ValueError('Fusion RMS epsilon must be positive')
@@ -30,13 +32,13 @@ class ContrastiveFusion(nn.Module):
         return self
     def forward(self, images):
         maps = []
-        encoders=(self.encoders[origin] for origin in ('simclr','mocov1','mocov2')) if self.profile == CCAM_STABILIZED_PROFILE else self.encoders.values()
+        encoders=(self.encoders[origin] for origin in ('simclr','mocov1','mocov2')) if self.profile in {CCAM_STABILIZED_PROFILE, CCAM_DIRECT_PROFILE, CCAM_PRINCIPLED_PROFILE} else self.encoders.values()
         for encoder in encoders:
             encoder.eval()
             with torch.no_grad(): stages = encoder(images)
             size = stages[-2].shape[-2:]
             maps.extend((stages[-2], F.interpolate(stages[-1],size=size,mode='bilinear',align_corners=False)))
-        if self.profile == CCAM_STABILIZED_PROFILE:
+        if self.profile in {CCAM_STABILIZED_PROFILE, CCAM_DIRECT_PROFILE, CCAM_PRINCIPLED_PROFILE}:
             normalized = []
             for feature_map in maps:
                 value = feature_map.float()
@@ -53,7 +55,9 @@ class USLSeedGenerator(nn.Module):
         self.fusion = fusion or ContrastiveFusion(profile=profile)
         if self.fusion.profile != profile:
             raise ValueError('USL seed and fusion profiles must match')
-        self.ccam = USLTextCCAM(channels, normalize_logits=profile == CCAM_STABILIZED_PROFILE)
+        self.ccam = USLTextCCAM(channels,
+                                normalize_logits=profile == CCAM_STABILIZED_PROFILE,
+                                use_batchnorm=profile == CCAM_PRINCIPLED_PROFILE)
     def forward(self, images):
         image_batch(images); return self.ccam(self.fusion(images), images.shape[-2:])
     def pseudo(self, images, policy=USLTextPolicy()):

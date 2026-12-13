@@ -11,7 +11,7 @@ import sys
 import tempfile
 import zipfile
 
-from PIL import Image
+from PIL import Image, ImageChops
 
 
 def digest(path):
@@ -58,15 +58,50 @@ def inspect_member(archive, member, mask):
             if image.format != ('PNG' if mask else 'JPEG'):
                 raise ValueError(f'Unexpected image format: {image.format}')
             if mask:
-                if image.mode not in ('L', '1'):
-                    raise ValueError(f'Mask must be monochrome L/1: {image.mode}')
+                if image.mode not in ('L', '1', 'P'):
+                    raise ValueError(f'Mask must be monochrome L/1 or validated P: {image.mode}')
                 histogram = image.convert('L').histogram()
-                values = [value for value, count in enumerate(histogram) if count]
-                if not (set(values).issubset({0, 1}) or set(values).issubset({0, 255})):
-                    raise ValueError(f'Nonbinary mask values: {values}')
+                if image.mode == 'P':
+                    raw_histogram = image.histogram()
+                    values = [value for value, count in enumerate(raw_histogram) if count]
+                    if not (set(values).issubset({0, 1}) or set(values).issubset({0, 255})):
+                        raise ValueError(f'Nonbinary palette mask indices: {values}')
+                    palette = image.getpalette()
+                    if palette is None or len(palette) < 768:
+                        raise ValueError('Palette mask does not contain a complete RGB palette')
+
+                    def color_at(index):
+                        offset = index * 3
+                        return tuple(palette[offset:offset + 3])
+
+                    if color_at(0) != (0, 0, 0):
+                        raise ValueError(f'Palette index 0 must be black: {color_at(0)}')
+                    foreground_indices = {value for value in values if value > 0}
+                    for index in foreground_indices:
+                        if index not in (1, 255) or color_at(index) != (255, 255, 255):
+                            raise ValueError(
+                                f'Unexpected foreground palette entry {index}: {color_at(index)}'
+                            )
+                    raw_foreground = image.point(
+                        lambda index: 255 if index in foreground_indices else 0, mode='L'
+                    )
+                    converted_foreground = image.convert('L').point(
+                        lambda value: 255 if value > 0 else 0, mode='L'
+                    )
+                    conversion_identical = (
+                        ImageChops.difference(raw_foreground, converted_foreground).getbbox() is None
+                    )
+                    if not conversion_identical:
+                        raise ValueError('Palette-to-L conversion changes binary foreground geometry')
+                    foreground = sum(raw_histogram[index] for index in foreground_indices)
+                else:
+                    values = [value for value, count in enumerate(histogram) if count]
+                    if not (set(values).issubset({0, 1}) or set(values).issubset({0, 255})):
+                        raise ValueError(f'Nonbinary mask values: {values}')
+                    foreground = sum(histogram[1:])
                 result['values'] = values
-                foreground = sum(histogram[1:])
                 result['foreground_pixels'] = foreground
+                result['foreground_conversion_identical'] = True
                 result['review_findings'] = (
                     ['empty_mask'] if foreground == 0 else
                     ['full_mask'] if foreground == image.width * image.height else [])

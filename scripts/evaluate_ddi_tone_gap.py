@@ -25,13 +25,15 @@ Protocol, fixed before looking at any number
   For a screening aid, missing a malignant lesion is the costly error, and the
   published fairness concern in dermatology AI is precisely that sensitivity
   degrades on darker skin.
-* The gap is ``FST I-II minus FST V-VI``. A treatment that works makes it
-  smaller. Bootstrap over images, 2000 resamples; DDI has no duplicate groups,
-  each image is its own identity.
+* The signed gap is ``FST I-II minus FST V-VI``; disparity is its absolute
+  value. Inspect both sensitivities to distinguish improvement from leveling
+  down. Bootstrap uses images as units, 2000 resamples. Unique image IDs do
+  not establish patient independence; patient grouping has not been verified.
 """
 
 from __future__ import annotations
 
+import argparse
 import json
 from pathlib import Path
 
@@ -102,7 +104,42 @@ def rates(truth: np.ndarray, predicted: np.ndarray) -> dict:
     }
 
 
+def summarize_gap_changes(control, treated) -> dict:
+    """Separate direction of signed gap from change in absolute disparity.
+
+    Inputs are paired bootstrap draws, not independent samples. A reduction
+    in absolute disparity alone is not a claim of improved group outcomes.
+    """
+    left, right = np.asarray(control, dtype=float), np.asarray(treated, dtype=float)
+    if (left.ndim != 1 or left.size == 0 or left.shape != right.shape
+            or not np.isfinite(left).all() or not np.isfinite(right).all()):
+        raise ValueError("Expected nonempty finite paired one-dimensional gap samples")
+
+    def summary(values):
+        return {"n_boot": int(values.size), "mean": float(values.mean()),
+                "ci95_low": float(np.percentile(values, 2.5)),
+                "ci95_high": float(np.percentile(values, 97.5))}
+
+    signed = right - left
+    absolute = np.abs(right) - np.abs(left)
+    return {
+        "signed_change": {**summary(signed),
+                          "fraction_signed_change_negative": float((signed < 0).mean()),
+                          "reading": "Signed change: treated minus control; not disparity reduction"},
+        "absolute_disparity_change": {
+            **summary(absolute),
+            "fraction_narrowing_absolute_gap": float((absolute < 0).mean()),
+            "reading": "Negative reduces absolute disparity; inspect both group sensitivities for harm",
+        },
+    }
+
+
 def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--output", type=Path, default=BASE / "ddi_tone_gap.v2.json")
+    args = parser.parse_args()
+    if args.output.exists():
+        raise FileExistsError(f"Refusing to overwrite evidence: {args.output}")
     import sys
     sys.path.insert(0, "/home/jovyan/work/clf1_clinical_reference_20261024/scripts")
     from evaluate_overlay_readout import load_labels
@@ -183,7 +220,7 @@ def main() -> None:
 
         # Paired bootstrap over images: both arms predict the same frames, so
         # the difference of gaps is paired and the resample must be shared.
-        diffs, gaps = [], {"control": [], "tono_w1": []}
+        gaps = {"control": [], "tono_w1": []}
         for _ in range(BOOT):
             pick = rng.integers(0, ddi_truth.size, ddi_truth.size)
             tone, truth = ddi_tone[pick], ddi_truth[pick]
@@ -200,8 +237,8 @@ def main() -> None:
                 continue
             for arm in current:
                 gaps[arm].append(current[arm])
-            diffs.append(current["tono_w1"] - current["control"])
 
+        changes = summarize_gap_changes(gaps["control"], gaps["tono_w1"])
         usable = arms["control"]["overall"]["balanced_accuracy"] > 0.60
         out["trained_on"][role] = {
             "n_train": int(data["truth"].size),
@@ -211,11 +248,10 @@ def main() -> None:
             "bootstrap": {
                 "gap_control": interval(gaps["control"]),
                 "gap_tono_w1": interval(gaps["tono_w1"]),
-                "gap_change_treated_minus_control": {
-                    **interval(diffs),
-                    "fraction_narrowing_the_gap": float((np.asarray(diffs) < 0).mean()),
-                    "reading": "negative means the treatment NARROWED the phototype gap",
-                },
+                "gap_change_treated_minus_control":
+                    changes["signed_change"],
+                "absolute_gap_change_treated_minus_control":
+                    changes["absolute_disparity_change"],
             },
             "transfer_usable": bool(usable),
             "transfer_note": None if usable else (
@@ -225,9 +261,8 @@ def main() -> None:
             ),
         }
 
-    destination = BASE / "ddi_tone_gap.json"
-    destination.write_text(json.dumps(out, indent=2, ensure_ascii=False, sort_keys=True) + "\n",
-                           encoding="utf-8")
+    with args.output.open("x", encoding="utf-8") as stream:
+        stream.write(json.dumps(out, indent=2, ensure_ascii=False, sort_keys=True) + "\n")
     print(json.dumps(out, indent=2, ensure_ascii=False))
 
 

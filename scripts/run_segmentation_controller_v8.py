@@ -45,7 +45,13 @@ def inventory(path):
     path = Path(path)
     if not path.is_dir():
         return {}
-    return {str(p.relative_to(path)): file_sha(p) for p in sorted(path.rglob("*")) if p.is_file()}
+    files = [p for p in sorted(path.rglob("*")) if p.is_file()]
+    if not files:
+        return {}
+    from concurrent.futures import ThreadPoolExecutor
+    with ThreadPoolExecutor(max_workers=16) as pool:
+        hashes = list(pool.map(file_sha, files))
+    return {str(p.relative_to(path)): h for p, h in zip(files, hashes, strict=True)}
 
 
 def sample_resources(out, phase, pid=None):
@@ -231,7 +237,11 @@ def main():
                 continue
             recovering_fit = bool(record and record.get("status") in {"running", "interrupted", "failed"}
                                   and step["stage"] == "fit" and out.is_dir() and (out / "resume.pt").is_file())
-            if out.exists() and not recovering_fit:
+            recovering_generate = bool(record and record.get("status") in {"running", "interrupted", "failed"}
+                                       and step["stage"] == "generate" and out.is_dir()
+                                       and (out / "cases.jsonl").is_file() and (out / "config.json").is_file())
+            recovering_step = recovering_fit or recovering_generate
+            if out.exists() and not recovering_step:
                 raise ValueError(f"Unrecorded/partial output exists for {sid}; preserve and review it before a new output")
             if not record and out.exists():
                 raise ValueError(f"Output already exists for new step {sid}")
@@ -240,8 +250,8 @@ def main():
             atomic_json(ledger_path, ledger)
             out.parent.mkdir(parents=True, exist_ok=True)
             sample_resources(out.parent, "before")
-            cmd = command_for(plan, step, resume=recovering_fit)
-            if recovering_fit:
+            cmd = command_for(plan, step, resume=recovering_step)
+            if recovering_step:
                 cmd[cmd.index("--_worker")] = "--_worker"
             config = json.loads(Path(step["config"]).read_text())
             limits = config.get("resources", {})

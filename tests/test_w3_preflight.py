@@ -1,4 +1,3 @@
-from pathlib import Path
 import pytest
 from dermssl.w3_preflight import original_manifest, readiness, sha256
 

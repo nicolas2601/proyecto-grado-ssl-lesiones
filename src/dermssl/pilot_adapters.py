@@ -7,6 +7,7 @@ legacy SLIC, component selection, hole filling or micro-lesion rescue.
 from __future__ import annotations
 
 import hashlib
+from contextlib import nullcontext
 import inspect
 import json
 from pathlib import Path
@@ -106,6 +107,37 @@ def shift_healthy_skin(image, mask_result, *, shift_buckets):
     return DermLIPCirclePipeline().apply_circle_shift(image, checked, shift_buckets)
 
 
+def protected_encoder_view(image, mask_result, *, shift_buckets):
+    """Prepare a NEW experimental view with restoration at encoder resolution.
+
+    Protection is a geometric contract relative to a predicted mask, never a
+    claim that all real lesion pixels are identified. BOX projection retains
+    nonzero area occupancy; a fixed two-pixel rim is an engineering safeguard,
+    not a clinically calibrated margin. Old experiments remain unchanged.
+    """
+    from scipy.ndimage import binary_dilation
+
+    validate_rgb(image)
+    checked = reference_free_qa(image, mask_result.lesion_mask, mask_result.valid_fov_mask)
+    baseline = np.asarray(Image.fromarray(image).resize((224, 224), Image.Resampling.BICUBIC)).copy()
+    native_protection = checked.lesion_mask | ~checked.valid_fov_mask
+    projected = np.asarray(Image.fromarray(native_protection.astype(np.float32)).resize(
+        (224, 224), Image.Resampling.BOX)) > 0
+    protected = binary_dilation(projected, iterations=2)
+    altered, transformed = shift_healthy_skin(image, mask_result, shift_buckets=shift_buckets)
+    result = np.asarray(Image.fromarray(altered).resize((224, 224), Image.Resampling.BICUBIC)).copy()
+    result[protected] = baseline[protected]
+    changed = np.any(result != baseline, axis=2)
+    info = {"profile": "encoder224_restore_predicted_mask_box_rim2_v1",
+            "transformed": bool(transformed and changed.any()), "size": [224, 224],
+            "rim_pixels": 2, "protected_fraction": float(protected.mean()),
+            "changed_fraction": float(changed.mean()),
+            "protected_pixels_changed": int((changed & protected).sum()),
+            "clinical_lesion_preservation_verified": False,
+            "fallback_reason": checked.fallback_reason}
+    return result, protected, info
+
+
 class FrozenResNetSegmenter:
     """Explicit ResNet34 teacher, pinned to a known checkpoint and run ID."""
 
@@ -165,19 +197,28 @@ class FrozenResNetSegmenter:
 class FrozenCLSAdapter:
     """Nicolás' no-TTA DINOv2 CLS export, with strict plain-state loading."""
 
-    def __init__(self, model, checkpoint, expected_sha256, *, device="cpu"):
+    def __init__(self, model, checkpoint, expected_sha256, *, device="cpu", profile="legacy_center224_fp32"):
+        if profile not in {"legacy_center224_fp32", "campaign_squash224_bf16"}:
+            raise ValueError("Unknown encoder preprocessing profile")
+        if profile == "campaign_squash224_bf16" and torch.device(device).type != "cuda":
+            raise ValueError("Campaign BF16 parity requires the reviewed CUDA execution profile")
         state = load_verified_weights(checkpoint, expected_sha256)
         if not isinstance(state, dict) or not state or not all(torch.is_tensor(x) for x in state.values()):
             raise ValueError("Expected a plain tensor state_dict for the SSL encoder")
         model.load_state_dict(state, strict=True)
         self.model = model.to(device).eval().requires_grad_(False)
         self.device = torch.device(device)
+        self.profile = profile
         self.provenance = {"checkpoint_sha256": expected_sha256, "features": "x_norm_clstoken",
                            "dimensions": 768, "resize_shorter": 256, "interpolation": "bicubic",
                            "center_crop": 224, "tta": False}
+        self.provenance["profile"] = profile
+        if profile == "campaign_squash224_bf16":
+            self.provenance.update({"resize_shorter": None, "resize_square": 224,
+                                    "center_crop": None, "autocast_dtype": "bfloat16"})
 
     @classmethod
-    def from_local_hub(cls, hub_directory, checkpoint, expected_sha256, *, expected_source_sha256, device="cpu"):
+    def from_local_hub(cls, hub_directory, checkpoint, expected_sha256, *, expected_source_sha256, device="cpu", profile="legacy_center224_fp32"):
         hub = Path(hub_directory).resolve()
         if not (hub / "hubconf.py").is_file():
             raise ValueError("An existing offline DINOv2 hub checkout is required")
@@ -185,19 +226,22 @@ class FrozenCLSAdapter:
         if actual_source != expected_source_sha256:
             raise ValueError("Offline encoder source SHA differs from the reviewed checkout")
         model = torch.hub.load(str(hub), "dinov2_vitb14", source="local", pretrained=False)
-        adapter = cls(model, checkpoint, expected_sha256, device=device)
+        adapter = cls(model, checkpoint, expected_sha256, device=device, profile=profile)
         if hub_source_hash(hub) != actual_source:
             raise ValueError("Offline encoder source changed while loading")
         adapter.provenance.update({"implementation_sha256": actual_source, "torch_version": str(torch.__version__)})
         return adapter
 
     @staticmethod
-    def preprocess(images):
+    def preprocess(images, *, profile="legacy_center224_fp32"):
+        if profile not in {"legacy_center224_fp32", "campaign_squash224_bf16"}:
+            raise ValueError("Unknown encoder preprocessing profile")
         tensors = []
         for image in images:
             validate_rgb(image)
             height, width = image.shape[:2]
-            size = (256, int(256 * height / width)) if width <= height else (int(256 * width / height), 256)
+            size = ((224, 224) if profile == "campaign_squash224_bf16" else
+                    ((256, int(256 * height / width)) if width <= height else (int(256 * width / height), 256)))
             resized = Image.fromarray(image).resize(size, Image.Resampling.BICUBIC)
             left, top = int(round((resized.width - 224) / 2)), int(round((resized.height - 224) / 2))
             crop = np.asarray(resized.crop((left, top, left + 224, top + 224))).copy()
@@ -210,8 +254,10 @@ class FrozenCLSAdapter:
 
     @torch.inference_mode()
     def encode(self, images):
-        batch = self.preprocess(images).to(self.device)
-        features = self.model.forward_features(batch)["x_norm_clstoken"]
+        batch = self.preprocess(images, profile=self.profile).to(self.device)
+        context = torch.autocast("cuda", dtype=torch.bfloat16) if self.profile == "campaign_squash224_bf16" else nullcontext()
+        with context:
+            features = self.model.forward_features(batch)["x_norm_clstoken"].float()
         if features.shape != (len(images), 768) or not torch.isfinite(features).all():
             raise ValueError("Expected finite CLS features [N, 768]")
         return features.cpu()

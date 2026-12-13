@@ -2203,6 +2203,12 @@ def run_training(args: argparse.Namespace) -> Dict[str, Any]:
         copy_paste_prob=getattr(args, "copy_paste_prob", 0.0),
         use_fp_dropout=getattr(args, "fp_dropout", False),
     )
+    if getattr(args, "copy_paste_prob", 0.0) > 0.0:
+        LOGGER.info("Constructing clean PH2 background bank for controlled Copy-Paste...")
+        from dermssl.segmentation_methods.dermlip_slic.copy_paste import build_ph2_clean_background_bank
+        bg_bank = build_ph2_clean_background_bank(ds_train_l, target_size=(224, 224))
+        trainer.set_clean_background_bank(bg_bank)
+        LOGGER.info("Registered %d verified clean PH2 train background canvases", len(bg_bank))
     if hasattr(trainer.student, "get_parameter_groups") and not getattr(args, "flat_lr", False):
         optimizer = torch.optim.AdamW(
             trainer.student.get_parameter_groups(args.lr, weight_decay=1e-4)

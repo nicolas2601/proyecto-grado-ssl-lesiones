@@ -14,6 +14,7 @@ accepted the configuration: it imports torch at module load.
 from __future__ import annotations
 
 import copy
+import hashlib
 import json
 import platform
 import subprocess
@@ -44,7 +45,7 @@ from dermssl.finetune.tracking import CompositeTracker
 # --------------------------------------------------------------------------
 class SplitData:
     def __init__(self, classes, paths, id2label, tr_ids, va_ids, split_desc,
-                 id2group=None):
+                 id2group=None, split_fingerprints=None):
         self.classes = classes
         self.paths = paths
         self.id2label = id2label
@@ -52,6 +53,7 @@ class SplitData:
         self.va_ids = va_ids
         self.split_desc = split_desc
         self.id2group = id2group or {}
+        self.split_fingerprints = split_fingerprints or {}
         self.y_tr = np.array([id2label[i] for i in tr_ids])
         self.y_va = np.array([id2label[i] for i in va_ids])
 
@@ -61,15 +63,33 @@ class SplitData:
 
 
 def _load_ham(dataset_dir: Path):
-    meta = pd.read_csv(find_files([dataset_dir], "HAM10000_metadata.csv")[0])
+    metadata_files = find_files([dataset_dir], "HAM10000_metadata.csv")
+    if len(metadata_files) != 1:
+        raise ValueError(
+            f"HAM10000 requires exactly one official metadata CSV; found {len(metadata_files)}")
+    meta = pd.read_csv(metadata_files[0])
+    required = {"image_id", "dx", "lesion_id"}
+    if not required.issubset(meta.columns):
+        raise ValueError(f"HAM10000 metadata lacks required columns: {sorted(required - set(meta.columns))}")
     paths = index_images([dataset_dir])
-    meta = meta[meta.image_id.isin(paths)].reset_index(drop=True)
+    meta = meta[meta.image_id.astype(str).isin(paths)].reset_index(drop=True)
+    if meta.image_id.astype(str).duplicated(keep=False).any():
+        raise ValueError("HAM10000 metadata contains duplicate image IDs")
     classes = sorted(meta.dx.unique())
     cls2idx = {c: i for i, c in enumerate(classes)}
-    id2label = {r.image_id: cls2idx[r.dx] for r in meta.itertuples()}
     ids = meta.image_id.astype(str).tolist()
-    groups = meta.lesion_id.astype(str).values
-    desc = "StratifiedGroupKFold por lesion_id (0 lesiones compartidas)"
+    id2label = {str(row.image_id): cls2idx[row.dx] for row in meta.itertuples()}
+    lesion_ids = meta.lesion_id
+    missing_lesion = lesion_ids.isna() | lesion_ids.astype(str).str.strip().eq("")
+    groups = np.asarray([
+        f"ham10000:image:{image_id}" if missing else f"ham10000:lesion:{lesion_id}"
+        for image_id, lesion_id, missing in zip(ids, lesion_ids, missing_lesion)
+    ])
+    missing_count = int(missing_lesion.sum())
+    desc = (
+        f"StratifiedGroupKFold por lesion_id oficial cuando está presente; {missing_count} "
+        "filas sin lesion_id usan grupo único ham10000:image:<image_id>. El metadata "
+        "oficial no aporta patient_id: no se afirma independencia a nivel de paciente.")
     return classes, paths, id2label, ids, groups, desc
 
 
@@ -84,58 +104,271 @@ def _load_isic(dataset_dir: Path, spec: protocol.DatasetSpec):
     id2label = {str(r): int(t) for r, t in zip(meta[id_col], meta.target)}
     ids = meta[id_col].astype(str).tolist()
     if spec.group_column and spec.group_column in meta.columns:
-        groups = meta[spec.group_column].astype(str).values
-        desc = f"StratifiedGroupKFold por {spec.group_column} (0 grupos compartidos)"
+        raw_groups = meta[spec.group_column]
+        missing = raw_groups.isna() | raw_groups.astype(str).str.strip().eq("")
+        if missing.any():
+            raise ValueError(
+                f"{spec.name}: {int(missing.sum())} filas sin {spec.group_column} real; "
+                "el protocolo requiere grupos de paciente observados")
+        groups = raw_groups.astype(str).values
+        desc = (f"StratifiedGroupKFold por {spec.group_column} real de {spec.name} "
+                "(sin grupos compartidos; garantía de paciente solo dentro de ISIC2020)")
     else:
         groups = np.array(ids)
         desc = "estratificado simple (sin grupo real disponible en RESIZED)"
     return classes, paths, id2label, ids, groups, desc
 
 
+def _normalize_isic2019_id(value: object) -> str:
+    """Normalize only the documented Gallery suffix used by challenge exports."""
+    image_id = str(value)
+    suffix = "_downsampled"
+    return image_id[:-len(suffix)] if image_id.endswith(suffix) else image_id
+
+
+def _add_normalized_isic_ids(frame: pd.DataFrame, id_column: str, source: str) -> pd.DataFrame:
+    if id_column not in frame:
+        raise ValueError(f"ISIC2019 {source} lacks image ID column {id_column!r}")
+    if frame[id_column].isna().any() or frame[id_column].astype(str).str.strip().eq("").any():
+        raise ValueError(f"ISIC2019 {source} contains blank image IDs")
+    if frame[id_column].astype(str).duplicated(keep=False).any():
+        raise ValueError(f"ISIC2019 {source} contains duplicate image IDs")
+    result = frame.copy()
+    result["_image_id_norm"] = result[id_column].map(_normalize_isic2019_id)
+    duplicated = result["_image_id_norm"].duplicated(keep=False)
+    if duplicated.any():
+        examples = result.loc[duplicated, id_column].astype(str).head(5).tolist()
+        raise ValueError(
+            f"ISIC2019 {source} image IDs collide after documented normalization: {examples}")
+    return result
+
+
 def _load_isic2019(dataset_dir: Path, spec: protocol.DatasetSpec):
-    """ISIC 2019 official ground truth: one-hot columns, no grouping column.
+    """Crosswalk official labels and source-namespaced identities by normalized ID."""
+    gt_files = find_files([dataset_dir], spec.metadata_csv)
+    sidecar_files = find_files([dataset_dir], spec.group_metadata_csv)
+    gallery_files = find_files([dataset_dir], spec.gallery_metadata_csv)
+    if len(gt_files) != 1 or len(sidecar_files) != 1 or len(gallery_files) != 1:
+        raise ValueError(
+            "ISIC2019 requires exactly one ground truth, Challenge metadata and "
+            f"Gallery metadata CSV; found {len(gt_files)}, {len(sidecar_files)} "
+            f"and {len(gallery_files)}")
+    gt = pd.read_csv(gt_files[0], dtype={"image": str})
+    official = pd.read_csv(sidecar_files[0], dtype={"image": str})
+    gallery = pd.read_csv(gallery_files[0], dtype={"isic_id": str})
+    gt = _add_normalized_isic_ids(gt, "image", "ground truth")
+    official = _add_normalized_isic_ids(official, "image", "Challenge metadata")
+    gallery = _add_normalized_isic_ids(gallery, "isic_id", "Gallery metadata")
+    if spec.group_column not in official or not {"lesion_id", "patient_id"}.issubset(gallery.columns):
+        raise ValueError("ISIC2019 metadata requires Challenge lesion_id and Gallery lesion_id/patient_id")
+    if len(gt) != 25331 or len(official) != 25331 or len(gallery) != 25331:
+        raise ValueError(
+            "ISIC2019 metadata row counts changed: expected 25,331 in GroundTruth, "
+            f"Challenge and Gallery; got {len(gt)}, {len(official)} and {len(gallery)}")
 
-    Mirrors ``DATA_CODE_ISIC2019MC`` in ``scripts/build_finetune_tests.py`` so
-    the cluster and the Kaggle notebooks read the labels identically.
-
-    Two limits travel with this dataset and are surfaced in ``split_desc`` so
-    they reach the results JSON instead of living only in a comment:
-    the release ships no real patient/lesion column (the RESIZED variant's
-    patient_id is synthetic), so the split is stratified only; and its training
-    set contains HAM10000, so the two datasets of the bank overlap.
-    """
-    meta = pd.read_csv(find_files([dataset_dir], spec.metadata_csv)[0])
-    id_col = meta.columns[0]                      # "image"
-    dropped = [c for c in protocol.ISIC2019_DROPPED_COLUMNS if c in meta.columns]
-    onehot = meta.drop(columns=[id_col, *dropped])
+    dropped = [c for c in protocol.ISIC2019_DROPPED_COLUMNS if c in gt.columns]
+    onehot = gt.drop(columns=["image", "_image_id_norm", *dropped])
+    if not all(c in gt.columns for c in protocol.ISIC2019_CLASSES):
+        raise ValueError(f"ISIC2019 ground truth lacks expected classes: {list(gt.columns)}")
     classes = list(onehot.columns)
     assert tuple(classes) == protocol.ISIC2019_CLASSES, (
         f"columnas {tuple(classes)} != protocolo {protocol.ISIC2019_CLASSES}; "
         "el ground truth cambio y la corrida NO es comparable con el banco.")
+    if not onehot.sum(axis=1).eq(1).all():
+        raise ValueError("ISIC2019 ground truth has rows without exactly one active class")
     cls2idx = {c: i for i, c in enumerate(classes)}
     labels = onehot.idxmax(axis=1)                # one-hot -> class name
-    paths = index_images([dataset_dir])
-    meta = meta.assign(_label=labels)
-    meta = meta[meta[id_col].astype(str).isin(paths)].reset_index(drop=True)
-    id2label = {str(r): cls2idx[lab]
-                for r, lab in zip(meta[id_col], meta._label)}
-    ids = meta[id_col].astype(str).tolist()
-    # One group per image degenerates StratifiedGroupKFold into a plain
-    # stratified split, which is exactly what this release allows.
-    groups = np.array(ids)
-    desc = ("estratificado simple SIN grupo de paciente (el release no lo trae) "
-            "- riesgo de fuga entre imagenes del mismo paciente y solape con "
-            "HAM10000, metricas con sesgo optimista")
-    return classes, paths, id2label, ids, groups, desc
+    paths = {}
+    for image_path in dataset_dir.rglob("*.jpg"):
+        if image_path.is_file():
+            normalized_id = _normalize_isic2019_id(image_path.stem)
+            if normalized_id in paths:
+                raise ValueError(
+                    f"ambiguous ISIC2019 image ID after normalization: {normalized_id}")
+            paths[normalized_id] = image_path
+    gt = gt.assign(_label=labels)
+    joined = gt.merge(
+        official[["_image_id_norm", spec.group_column]], on="_image_id_norm", how="left",
+        validate="one_to_one", indicator=True)
+    missing_metadata = joined["_merge"].ne("both")
+    if missing_metadata.any():
+        examples = joined.loc[missing_metadata, "_image_id_norm"].astype(str).head(5).tolist()
+        raise ValueError(
+            f"ISIC2019 has {int(missing_metadata.sum())} ground-truth rows "
+            f"without Challenge metadata after ID normalization: {examples}")
+    joined = joined.drop(columns="_merge")
+    joined = joined.merge(
+        gallery[["_image_id_norm", "lesion_id", "patient_id"]].rename(columns={
+            "lesion_id": "_gallery_lesion_id", "patient_id": "_gallery_patient_id"}),
+        on="_image_id_norm", how="left", validate="one_to_one", indicator=True)
+    missing_gallery = joined["_merge"].ne("both")
+    if missing_gallery.any():
+        examples = joined.loc[missing_gallery, "_image_id_norm"].astype(str).head(5).tolist()
+        raise ValueError(
+            f"ISIC2019 has {int(missing_gallery.sum())} ground-truth rows "
+            f"without Gallery metadata after ID normalization: {examples}")
+    joined = joined.drop(columns="_merge").reset_index(drop=True)
+    if len(joined) != 25331 or len(gallery) != 25331 or len(official) != 25331:
+        raise ValueError(
+            "ISIC2019 verified metadata coverage changed: expected 25,331 challenge, "
+            f"Challenge sidecar and Gallery rows; got {len(gt)}, {len(official)} and "
+            f"{len(gallery)}")
+    joined = joined[joined["_image_id_norm"].isin(paths)].reset_index(drop=True)
+    id2label = {str(image_id): cls2idx[label]
+                for image_id, label in zip(joined["_image_id_norm"], joined["_label"])}
+    ids = joined["_image_id_norm"].astype(str).tolist()
+
+    def nonempty(series):
+        return series.notna() & series.astype(str).str.strip().ne("")
+
+    source_patient = nonempty(gallery["patient_id"])
+    source_gallery_lesion = nonempty(gallery["lesion_id"])
+    source_challenge_lesion = nonempty(official[spec.group_column])
+    source_patient_rows = int(source_patient.sum())
+    source_patient_distinct = int(gallery.loc[source_patient, "patient_id"].astype(str).nunique())
+    source_gallery_lesion_rows = int(source_gallery_lesion.sum())
+    source_gallery_lesion_distinct = int(
+        gallery.loc[source_gallery_lesion, "lesion_id"].astype(str).nunique())
+    source_challenge_lesion_missing = int((~source_challenge_lesion).sum())
+    source_patient_with_gallery_lesion = int((source_patient & source_gallery_lesion).sum())
+    if (source_patient_rows, source_patient_distinct,
+            source_gallery_lesion_rows, source_gallery_lesion_distinct,
+            source_patient_with_gallery_lesion, source_challenge_lesion_missing) != (
+                417, 369, 23664, 12264, 417, 2084):
+        raise ValueError(
+            "ISIC2019 Gallery identity coverage changed: expected 417 patient rows/369 IDs "
+            "with all patient rows attached to lesion IDs, 23,664 lesion rows/12,264 IDs, "
+            "and 2,084 blank Challenge lesion IDs; got "
+            f"{source_patient_rows}/{source_patient_distinct}, "
+            f"{source_gallery_lesion_rows}/{source_gallery_lesion_distinct}, "
+            f"{source_patient_with_gallery_lesion} patient rows with a lesion and "
+            f"{source_challenge_lesion_missing} Challenge lesion IDs blank")
+
+    challenge_lesion = joined[spec.group_column]
+    gallery_lesion = joined["_gallery_lesion_id"]
+    gallery_patient = joined["_gallery_patient_id"]
+    has_challenge_lesion = nonempty(challenge_lesion)
+    has_gallery_lesion = nonempty(gallery_lesion)
+    has_gallery_patient = nonempty(gallery_patient)
+
+    # Union image nodes through source-namespaced lesion and patient identity nodes.
+    parent = {}
+
+    def find(node):
+        parent.setdefault(node, node)
+        while parent[node] != node:
+            parent[node] = parent[parent[node]]
+            node = parent[node]
+        return node
+
+    def union(left, right):
+        left_root, right_root = find(left), find(right)
+        if left_root != right_root:
+            parent[max(left_root, right_root)] = min(left_root, right_root)
+
+    identities_by_image = {}
+    for index, image_id in enumerate(ids):
+        identities = []
+        if has_challenge_lesion.iloc[index]:
+            identities.append(f"challenge_lesion:{challenge_lesion.iloc[index]}")
+        if has_gallery_lesion.iloc[index]:
+            identities.append(f"gallery_lesion:{gallery_lesion.iloc[index]}")
+        if has_gallery_patient.iloc[index]:
+            identities.append(f"gallery_patient:{gallery_patient.iloc[index]}")
+        image_node = f"image:{image_id}"
+        find(image_node)
+        for identity in identities:
+            union(image_node, identity)
+        identities_by_image[image_id] = identities
+
+    component_nodes = {}
+    for node in parent:
+        component_nodes.setdefault(find(node), []).append(node)
+    component_ids = {
+        root: f"isic2019:component:{_canonical_sha256(sorted(nodes))}"
+        for root, nodes in component_nodes.items()
+    }
+    fallback_count = 0
+    groups = []
+    for image_id in ids:
+        if not identities_by_image[image_id]:
+            fallback_count += 1
+            groups.append(f"isic2019:image:{image_id}")
+        else:
+            groups.append(component_ids[find(f"image:{image_id}")])
+    groups = np.asarray(groups)
+
+    patient_rows = int(has_gallery_patient.sum())
+    patient_distinct = int(gallery_patient[has_gallery_patient].astype(str).nunique())
+    gallery_lesion_rows = int(has_gallery_lesion.sum())
+    gallery_lesion_distinct = int(gallery_lesion[has_gallery_lesion].astype(str).nunique())
+    challenge_lesion_rows = int(has_challenge_lesion.sum())
+    input_metadata = {
+        "ground_truth_csv_sha256": hashlib.sha256(gt_files[0].read_bytes()).hexdigest(),
+        "official_metadata_csv_sha256": hashlib.sha256(sidecar_files[0].read_bytes()).hexdigest(),
+        "gallery_metadata_csv_sha256": hashlib.sha256(gallery_files[0].read_bytes()).hexdigest(),
+        "gallery_patient_id_rows": source_patient_rows,
+        "gallery_patient_id_distinct": source_patient_distinct,
+        "gallery_patient_id_total_rows": len(gallery),
+        "gallery_patient_id_with_lesion_rows": source_patient_with_gallery_lesion,
+        "gallery_lesion_id_rows": source_gallery_lesion_rows,
+        "gallery_lesion_id_distinct": source_gallery_lesion_distinct,
+        "challenge_lesion_id_missing_rows": source_challenge_lesion_missing,
+        "split_gallery_patient_id_rows": patient_rows,
+        "split_gallery_lesion_id_rows": gallery_lesion_rows,
+        "challenge_lesion_id_rows": challenge_lesion_rows,
+        "rows_without_known_identity": fallback_count,
+        "identity_namespace_policy": (
+            "Challenge lesion_id, Gallery lesion_id and Gallery patient_id are separate "
+            "namespaces; cross-dataset patient-ID equivalence is unverified"),
+    }
+    desc = (
+        "StratifiedGroupKFold por componentes de Challenge lesion_id, Gallery lesion_id y "
+        "Gallery patient_id. Gallery collection 65: 417/25,331 filas tienen patient_id "
+        "(369 distintos) y 23,664/25,331 tienen lesion_id (12,264 distintos). "
+        f"{source_challenge_lesion_missing} Challenge lesion_id están vacíos; otras "
+        "identidades Gallery pueden cubrir algunas de esas filas. "
+        f"{patient_rows}/{len(joined)} filas del split tienen patient_id, "
+        f"{gallery_lesion_rows}/{len(joined)} tienen Gallery lesion_id, y {fallback_count} "
+        "filas sin identidad conocida usan grupo único por imagen. Independencia por "
+        "paciente solo verificada para IDs representados; identidades desconocidas y "
+        "equivalencia entre datasets no están verificadas.")
+    return classes, paths, id2label, ids, groups, desc, input_metadata
+
+
+def _canonical_sha256(value) -> str:
+    payload = json.dumps(value, ensure_ascii=False, separators=(",", ":"))
+    return hashlib.sha256(payload.encode("utf-8")).hexdigest()
+
+
+def _isic2019_fingerprints(paths: dict[str, Path], tr_ids: list[str], va_ids: list[str],
+                           groups_by_id: dict[str, str], input_metadata: dict) -> dict:
+    assignments = sorted(
+        [[image_id, str(groups_by_id[image_id]), split]
+         for split, split_ids in (("train", tr_ids), ("validation", va_ids))
+         for image_id in split_ids],
+        key=lambda row: row[0],
+    )
+    inventory = sorted(str(image_id) for image_id in paths)
+    return {
+        **input_metadata,
+        "train_image_ids_sha256": _canonical_sha256(sorted(tr_ids)),
+        "validation_image_ids_sha256": _canonical_sha256(sorted(va_ids)),
+        "split_assignment_sha256": _canonical_sha256(assignments),
+        "image_id_inventory_sha256": _canonical_sha256(inventory),
+        "image_id_inventory_count": len(inventory),
+        "image_inventory_hash_scope": "sorted normalized JPG filename stems; raw image bytes not hashed",
+    }
 
 
 def load_split(cfg: FinetuneConfig) -> SplitData:
     spec = cfg.dataset_spec
+    input_metadata = {}
     expected = split_guard.expectation_for(cfg.dataset)
     if expected is not None:
         split_guard.require_sklearn()
     if spec.name == "isic2019":
-        classes, paths, id2label, ids, groups, desc = _load_isic2019(
+        classes, paths, id2label, ids, groups, desc, input_metadata = _load_isic2019(
             cfg.dataset_dir, spec)
     elif spec.task == "multiclass":
         classes, paths, id2label, ids, groups, desc = _load_ham(cfg.dataset_dir)
@@ -168,7 +401,10 @@ def load_split(cfg: FinetuneConfig) -> SplitData:
             return [id_list[i] for i in sorted(keep)]
 
         tr_ids, va_ids = subsample(tr_ids, min_tr), subsample(va_ids, min_va)
-    return SplitData(classes, paths, id2label, tr_ids, va_ids, desc, id2group=g)
+    fingerprints = (_isic2019_fingerprints(paths, tr_ids, va_ids, g, input_metadata)
+                    if cfg.dataset == "isic2019" else {})
+    return SplitData(classes, paths, id2label, tr_ids, va_ids, desc,
+                     id2group=g, split_fingerprints=fingerprints)
 
 
 # --------------------------------------------------------------------------
@@ -407,6 +643,7 @@ def run(cfg: FinetuneConfig, tracker: CompositeTracker) -> Path:
               "n_val": len(data.va_ids), "split": data.split_desc, "git_sha": git_sha(),
               "host": platform.node(),
               "gpu": torch.cuda.get_device_name(0) if device.type == "cuda" else "cpu"}
+    params.update(data.split_fingerprints)
     tracker.start(params)
 
     best_ba, best_sd, best_epoch = -1.0, None, -1
@@ -458,6 +695,7 @@ def run(cfg: FinetuneConfig, tracker: CompositeTracker) -> Path:
         "n_train": len(data.tr_ids), "n_val": len(data.va_ids),
         "dim_features": int(dim), "resolucion": protocol.RESOLUTION,
         "semilla": cfg.seed, "split": data.split_desc,
+        "split_fingerprints": data.split_fingerprints,
         "protocolo": {k: params[k] for k in ("epocas", "batch", "lr_backbone",
                                                "lr_head", "weight_decay", "precision")},
         "fuente_pesos": params["fuente_pesos"], "git_sha": params["git_sha"],
@@ -470,7 +708,9 @@ def run(cfg: FinetuneConfig, tracker: CompositeTracker) -> Path:
     json_path.write_text(json.dumps(results, indent=2))
     ckpt = out_dir / job.checkpoint_file
     torch.save({"modelo": cfg.model, "dataset": cfg.dataset, "smoke": cfg.smoke,
-                "clases": data.classes, "state_dict": net.state_dict()}, ckpt)
+                "clases": data.classes, "split": data.split_desc,
+                "split_fingerprints": data.split_fingerprints,
+                "state_dict": net.state_dict()}, ckpt)
 
     tracker.log_metrics({f"final/{k}": v for k, v in metrics.items()})
     tracker.log_artifact(str(json_path))

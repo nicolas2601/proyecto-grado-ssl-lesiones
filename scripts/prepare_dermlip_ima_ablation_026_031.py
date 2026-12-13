@@ -67,7 +67,7 @@ PYTHON_ENV = "/home/jovyan/work/proyectonp/.venv/bin/python"
 # The pins live in a versioned JSON passed with --pins, and every value in it is
 # re-checked against the files on disk before anything is written.
 DEFAULT_PINS = Path(__file__).resolve().parents[1] / (
-    "plan-segmentacion/metodos-v8/launch-preparation/pins/v3-pool-20261101-002.pins.json"
+    "plan-segmentacion/metodos-v8/launch-preparation/pins/v3-pool-20261101-003.pins.json"
 )
 
 
@@ -85,8 +85,9 @@ class Pins:
     pool_receipt: Path
     pool_receipt_sha256: str
     exclusion_receipt: Path
-    exclusion_receipt_sha256: str
+    exclusion_receipt_sha256: str | None
     cohort_attribution: Path
+    cohort_attribution_sha256: str | None
     attestation: Path
     attestation_sha256: str
     train_script: Path
@@ -99,6 +100,10 @@ class Pins:
         sel, receipt = raw["selection_manifest"], raw["pool_receipt"]
         excl, attr = raw["exclusion_receipt"], raw["cohort_attribution"]
         att, trainer = raw["pool_use_attestation"], raw["train_script"]
+        # A pins file may legitimately omit a hash for a secondary artifact. Treat
+        # it as optional and skip that one check rather than crashing with a
+        # KeyError, which would read as "the pool is broken" instead of "this pin
+        # is absent". The checks that gate a launch are not optional.
         return cls(
             pins_id=raw["pins_id"],
             pool_root=pool_root,
@@ -110,8 +115,9 @@ class Pins:
             pool_receipt=pool_root / receipt["name"],
             pool_receipt_sha256=receipt["sha256"],
             exclusion_receipt=pool_root / excl["name"],
-            exclusion_receipt_sha256=excl["sha256"],
+            exclusion_receipt_sha256=excl.get("sha256"),
             cohort_attribution=pool_root / attr["name"],
+            cohort_attribution_sha256=attr.get("sha256"),
             attestation=Path(att["path"]),
             attestation_sha256=att["sha256"],
             train_script=Path(trainer["path"]),
@@ -168,13 +174,22 @@ def preflight(pins: Pins) -> None:
         ("v3 selection manifest", pins.selection_manifest, pins.selection_sha256),
         ("v3 pool receipt", pins.pool_receipt, pins.pool_receipt_sha256),
         ("v3 exclusion receipt", pins.exclusion_receipt, pins.exclusion_receipt_sha256),
+        ("v3 cohort attribution", pins.cohort_attribution, pins.cohort_attribution_sha256),
         ("v3 pool-use attestation", pins.attestation, pins.attestation_sha256),
         ("026 trainer", pins.train_script, pins.train_script_sha256),
     ]
+    unpinned: list[str] = []
     for label, path, expected in checks:
+        if expected is None:
+            unpinned.append(label)
+            continue
         actual = sha256_file(path)
         if actual != expected:
             problems.append(f"{label} sha256 mismatch\n      expected {expected}\n      actual   {actual}")
+    if unpinned:
+        # Reported, not silent: an artifact present but unpinned is a weaker
+        # guarantee than a pinned one, and the operator should know which.
+        print("WARNING: present but not pinned by hash: " + ", ".join(unpinned))
 
     # The library validator requires the manifest to live under the pool root and
     # to be named exactly selection.manifest.json.

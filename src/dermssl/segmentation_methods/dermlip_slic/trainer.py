@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import copy
 import logging
+import math
 from typing import Any, Dict, Optional, Tuple, Union
 
 import numpy as np
@@ -408,6 +409,7 @@ class TeacherStudentTrainer:
         use_log_linear_fusion: bool = False,
         copy_paste_prob: float = 0.0,
         use_fp_dropout: bool = False,
+        clean_background_bank: Optional[torch.Tensor] = None,
     ) -> None:
         self.device = device
         self.student = student.to(device)
@@ -434,6 +436,16 @@ class TeacherStudentTrainer:
         self.use_log_linear_fusion = bool(use_log_linear_fusion)
         self.copy_paste_prob = float(np.clip(copy_paste_prob, 0.0, 1.0))
         self.use_fp_dropout = bool(use_fp_dropout)
+        self.clean_background_bank: Optional[torch.Tensor] = (
+            clean_background_bank.to(device) if clean_background_bank is not None else None
+        )
+
+    def set_clean_background_bank(self, bank: Optional[torch.Tensor]) -> None:
+        """Register verified clean dermoscopic skin backgrounds from PH2 train split."""
+        if bank is not None:
+            self.clean_background_bank = bank.to(self.device)
+        else:
+            self.clean_background_bank = None
 
     def update_teacher(self, step: Optional[int] = None) -> None:
         """Update teacher model parameters and BatchNorm running statistics via EMA.
@@ -488,6 +500,76 @@ class TeacherStudentTrainer:
         out_imgs = images_l.clone()
         out_masks = masks_l.clone()
         with torch.no_grad():
+            # 1. Preferred mode: Controlled PH2-only Copy-Paste with verified background bank
+            if self.clean_background_bank is not None and len(self.clean_background_bank) > 0:
+                n_bank = len(self.clean_background_bank)
+                target_bins = [
+                    (0.005, 0.010),  # Bin 1 (Micro): 0.5% - 1.0%
+                    (0.010, 0.020),  # Bin 2 (Small): 1.0% - 2.0%
+                    (0.020, 0.050),  # Bin 3 (Medium-Small): 2.0% - 5.0%
+                ]
+                for b in range(b_size):
+                    if float(torch.rand(1).item()) >= self.copy_paste_prob:
+                        continue
+                    fg_mask = masks_l[b, 0] > 0.5
+                    orig_fg_count = int(fg_mask.sum().item())
+                    if orig_fg_count < 20:
+                        continue
+
+                    ys, xs = torch.where(fg_mask)
+                    y0, y1 = int(ys.min().item()), int(ys.max().item()) + 1
+                    x0, x1 = int(xs.min().item()), int(xs.max().item()) + 1
+                    box_h, box_w = y1 - y0, x1 - x0
+                    if box_h < 6 or box_w < 6:
+                        continue
+
+                    # Sample target area uniformly from the 3 clinical bins
+                    bin_idx = int(torch.randint(0, len(target_bins), (1,)).item())
+                    min_f, max_f = target_bins[bin_idx]
+                    target_f = float(torch.empty(1).uniform_(min_f, max_f).item())
+                    target_px = target_f * (h * w)
+
+                    scale = math.sqrt(target_px / max(orig_fg_count, 1))
+                    new_h = max(6, min(int(round(h * 0.50)), int(round(box_h * scale))))
+                    new_w = max(6, min(int(round(w * 0.50)), int(round(box_w * scale))))
+
+                    crop_img = images_l[b : b + 1, :, y0:y1, x0:x1]
+                    crop_mask = masks_l[b : b + 1, :, y0:y1, x0:x1].float()
+
+                    resized_img = F.interpolate(
+                        crop_img, size=(new_h, new_w), mode="bilinear", align_corners=False
+                    )
+                    resized_mask = F.interpolate(
+                        crop_mask, size=(new_h, new_w), mode="bilinear", align_corners=False
+                    )
+                    alpha_paste = F.avg_pool2d(resized_mask, kernel_size=3, stride=1, padding=1).clamp(0.0, 1.0)
+                    hard_paste_mask = (resized_mask >= 0.5).float()
+
+                    # Pick a random clean background canvas from verified PH2 train bank
+                    bg_idx = int(torch.randint(0, n_bank, (1,)).item())
+                    canvas_img = self.clean_background_bank[bg_idx].clone()
+
+                    margin_y = max(4, int(0.10 * h))
+                    margin_x = max(4, int(0.10 * w))
+                    max_py = max(margin_y + 1, h - new_h - margin_y)
+                    max_px = max(margin_x + 1, w - new_w - margin_x)
+                    py = int(torch.randint(margin_y, max_py, (1,)).item()) if max_py > margin_y else max(0, (h - new_h) // 2)
+                    px = int(torch.randint(margin_x, max_px, (1,)).item()) if max_px > margin_x else max(0, (w - new_w) // 2)
+
+                    canvas_mask = torch.zeros((1, h, w), device=images_l.device, dtype=masks_l.dtype)
+                    a_patch = alpha_paste[0]
+                    canvas_img[:, py : py + new_h, px : px + new_w] = (
+                        (1.0 - a_patch) * canvas_img[:, py : py + new_h, px : px + new_w]
+                        + a_patch * resized_img[0]
+                    )
+                    canvas_mask[:, py : py + new_h, px : px + new_w] = hard_paste_mask[0]
+
+                    out_imgs[b] = canvas_img
+                    out_masks[b] = canvas_mask
+
+                return out_imgs, out_masks
+
+            # 2. Fallback mode: Legacy unverified BCP augmentation on unlabeled images
             t_probs = torch.sigmoid(teacher_logits_w)
             for b in range(b_size):
                 if float(torch.rand(1).item()) >= self.copy_paste_prob:

@@ -23,5 +23,6 @@ def dynamic_uncertainty_loss(logits, pseudos, sigma, valid=None, *, detach_alpha
     bce=F.binary_cross_entropy_with_logits(logits.expand_as(pseudos),pseudos,reduction='none')
     terms=bce*torch.exp(-s)+.5*s
     losses=(terms*mask).sum((-2,-1))/count
-    loss=(weights*losses).sum(1).mean()
+    rail_pull=.5*(sigma-s.detach()).square().mean()
+    loss=(weights*losses).sum(1).mean()+(rail_pull-rail_pull.detach())
     return loss, {'alpha_normalized':weights.detach(), 'sigma_clipped_fraction':(s!=sigma).float().mean().detach()}

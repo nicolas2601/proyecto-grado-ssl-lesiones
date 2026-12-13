@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import numpy as np
-import pytest
 
 from scripts.run_circle_dinov2_adaptation import evaluate_probe, parse_args, train_linear_probe
 

@@ -69,8 +69,11 @@ def checkpoint_requirements(config,prefix='checkpoint'):
     if protocol is None:return {}
     lineage=config.get(prefix+'_lineage')
     validate_lineage(lineage)
+    allowed_cohorts=set(protocol['learning_cohort_sha256s'])
+    if isinstance(config.get('accepted_abstention_cohort_sha256'),str):
+        allowed_cohorts.add(config['accepted_abstention_cohort_sha256'])
     if (lineage['protocol_sha256']!=config['evaluation_protocol']['sha256']
-            or lineage['training_cohort_sha256'] not in protocol['learning_cohort_sha256s']):
+            or lineage['training_cohort_sha256'] not in allowed_cohorts):
         raise ValueError('Checkpoint lineage differs from the reviewed protocol/learning cohort')
     checkpoint_sha=config.get(prefix+'_sha256');origin_sha=config.get(prefix+'_provenance_sha256')
     for value in (checkpoint_sha,origin_sha):

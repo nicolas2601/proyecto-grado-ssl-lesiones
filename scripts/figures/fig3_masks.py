@@ -10,6 +10,7 @@ images and masks of those cases come from ``fig3_extract_cases.py`` (run once on
 
 from __future__ import annotations
 
+import argparse
 import csv
 import json
 import sys

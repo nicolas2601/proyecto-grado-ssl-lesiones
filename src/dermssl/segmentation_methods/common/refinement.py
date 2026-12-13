@@ -2,9 +2,9 @@
 from pathlib import Path
 import json
 import numpy as np
-from dermssl.w3_components import USLTextPolicy,usl_text_pseudolabel
+from dermssl.w3_components import DegenerateCase,USLTextPolicy,usl_text_pseudolabel
 from .data import digest,validate_manifest_document
-from .protocol import validate_binding,cohort_digest
+from .protocol import validate_binding,cohort_digest,is_accepted_abstention_subset
 from .checkpoints import verify_prediction_export
 
 
@@ -13,7 +13,9 @@ def refined_manifest(document,prediction_directory,out,method,revision,*,usl_pol
     validate_manifest_document(document,need_pseudos=True,sources=4 if method=='rpi_net' else 1,
                                training=True,purpose='refine')
     protocol=validate_binding(document)
-    if protocol is not None and cohort_digest(document['records']) not in protocol['learning_cohort_sha256s']:
+    if (protocol is not None
+            and cohort_digest(document['records']) not in protocol['learning_cohort_sha256s']
+            and not is_accepted_abstention_subset(document['records'],protocol)):
         raise ValueError('Refinement cohort is not frozen in the protocol')
     if method not in {'usl_net','rpi_net'}:raise ValueError('Refinement is registered for USL and RPI only')
     out=Path(out)
@@ -42,7 +44,11 @@ def refined_manifest(document,prediction_directory,out,method,revision,*,usl_pol
                 raise ValueError('Refinement probability identity/hash mismatch')
         probability=np.load(prediction_directory/f'case_{index:06d}'/'probability.npy',allow_pickle=False)
         if probability.ndim!=2 or not np.isfinite(probability).all() or ((probability<0)|(probability>1)).any():raise ValueError('Valid aligned prediction probability required')
-        if method=='usl_net':value,_=usl_text_pseudolabel(probability,USLTextPolicy(**(usl_policy or {})))
+        if method=='usl_net':
+            try:
+                value,_=usl_text_pseudolabel(probability,USLTextPolicy(**(usl_policy or {})))
+            except DegenerateCase:
+                value=np.load(row['pseudo_paths'][0],allow_pickle=False).astype(np.float32)
         else:value=probability.astype(np.float32) # registered replacement of P2 ONLY, retain independent P1/P3/P4
         maps.append(value)
     out.mkdir(parents=True);updated=json.loads(json.dumps(document))

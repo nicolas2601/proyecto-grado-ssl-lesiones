@@ -165,10 +165,10 @@ def load_dinov2_backbone(
 
 def preprocess_pil_for_dinov2(img: Image.Image, device: Any) -> Any:
     """Apply DINOv2 standard preprocessing: Resize(256), CenterCrop(224), Normalize."""
-    import torch
     from torchvision import transforms
 
     t = transforms.Compose([
+
         transforms.Resize(int(RESOLUTION * 1.14), interpolation=transforms.InterpolationMode.BICUBIC),
         transforms.CenterCrop(RESOLUTION),
         transforms.ToTensor(),
@@ -473,7 +473,7 @@ def run_pipeline(args: argparse.Namespace) -> Dict[str, Any]:
 
     epochs = 2 if args.smoke else args.epochs
 
-    # 2. Train the 3 Comparative Probe Heads
+    # 2. Train the Comparative Probe Heads (Baseline vs Joint Regularization)
     results = {
         "experiment": "circle_dinov2_adaptation_brazo2",
         "backbone": args.backbone,
@@ -482,7 +482,7 @@ def run_pipeline(args: argparse.Namespace) -> Dict[str, Any]:
         "probes": {},
     }
 
-    variants = ("baseline", "regularization", "synthetic_blend")
+    variants = ("baseline", "regularization")
     for variant in variants:
         LOGGER.info(">>> Training Probe Variant: %s (epochs=%d, lr=%.1e, lambda=%.2f) <<<", variant, epochs, args.lr, args.reg_weight)
         probe = train_linear_probe(
@@ -504,6 +504,7 @@ def run_pipeline(args: argparse.Namespace) -> Dict[str, Any]:
         LOGGER.info("Variant '%s' Results: Macro-F1: %.4f | Balanced Acc: %.4f | Acc: %.4f",
                     variant, eval_metrics["macro_f1"], eval_metrics["balanced_accuracy"], eval_metrics["accuracy"])
         results["probes"][variant] = eval_metrics
+
 
     # Save summary report
     report_file = out_dir / "adaptation_report.json"

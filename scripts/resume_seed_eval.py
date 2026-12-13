@@ -3,16 +3,11 @@ from pathlib import Path
 import argparse,sys,json,csv,shutil
 import numpy as np
 import torch
-import torch.nn.functional as F
 from PIL import Image,ImageDraw
 R=Path(__file__).resolve().parents[1]
 sys.path[:0]=[str(R/'scripts'),str(R/'src'),str(R/'plan-segmentacion/comun/nucleo'),str(R/'plan-segmentacion/comun/evaluacion'),str(R/'plan-segmentacion/camino-b-cnn/pseudo-mascaras'),str(R/'plan-segmentacion/camino-b-cnn/preentrenamiento-contrastivo')]
 import audit_modular_followup as a
-import eval_inputs as ei,evaluate_segmentation as ev,field_roi as field
-from contrastive_backbone import ResNet50MoCoFeatures
-from ccam_engine import CCAMHead
-from ckpt_io import load_checkpoint
-import gpu_augment as ga
+import eval_inputs as ei,evaluate_segmentation as ev
 ARMS=['S0','S1','S2','S3','S4']
 def main():
  p=argparse.ArgumentParser();p.add_argument('--project',type=Path,required=True);p.add_argument('--image-dir',type=Path,required=True);p.add_argument('--mask-dir',type=Path,required=True);p.add_argument('--out',type=Path,required=True);x=p.parse_args();o=x.out;assert o.is_dir()

@@ -9,37 +9,43 @@ The distinction is the same one that module draws between itself and
 * This module samples a bounded tone displacement per (seed, step, image) and
   applies it. It adds variation. An augmentation, applied during training.
 
-Why it exists: every inference-time intervention measured on the frozen encoder
-degraded classification (fixed L* perturbation -1,92 pp, tone normalization
--2,49 pp, background suppression -7,75 pp on PAD macro-F1), and the damage grew
-monotonically with how much of the image was altered. That is the signature of a
-train/test distribution mismatch, not of a bad transform. Corbin & Marques
-(IEEE Access 11:78339, 2023) obtain their gains by training on the transformed
-distribution instead, so the transform moves to pretraining.
+Why it exists: observed frozen-encoder evaluations of several inference-time
+interventions showed lower PAD macro-F1 (fixed L* perturbation -1,92 pp, tone
+normalization -2,49 pp, background suppression -7,75 pp). These comparisons do
+not identify why performance changed: they cannot distinguish a train/test
+distribution mismatch from a transform that is ineffective, invalid, or otherwise
+harmful. Corbin & Marques (IEEE Access 11:78339, 2023) report gains when training
+with their transformed distribution. That motivates testing a training-time
+variant here; it does not establish the cause of the earlier results or validate
+this transform.
 
 Geometry, from their equations 8 and 9::
 
     b = b + (ita_delta * 0.50)
     L = L - (ita_delta * 0.12)
 
-b* carries roughly four times the displacement of L*, because that is how the
-two channels co-move along the skin tone locus. Shifting L* alone - which is
-what this project did until now - lands the image at an (L*, b*) pair that no
-real skin tone occupies.
+The declared coefficients make the parametric b* displacement roughly four
+times the L* displacement. This is a transformation rule, not a physical
+measurement. Shifting L* alone can move an image away from the colour locus
+assumed by this model. This geometric motivation is not a claim
+that no real skin colour can have any resulting (L*, b*) coordinates; empirical
+plausibility and task validity require separate assessment.
 
-Two declared deviations from the paper, both measured rather than assumed:
+Declared choices and measurements that motivated this adaptation:
 
 * Corbin derives ``ita_delta`` as ``ITA - ITA'`` toward a target Fitzpatrick
   type. That is unavailable here: on 3,000 sampled pool images, 44.3% return
   ``ita_indeterminate`` because their median skin b* is 0.74 (p05 -7.84), under
-  ``fitzpatrick.MIN_B_FOR_ITA``. The skin selection is not at fault - skin
-  fraction is 0.77 in both the passing and failing groups - these are polarized
-  or immersion dermoscopy frames where the ITA angle saturates and reports only
-  the sign of b*. So the magnitude is sampled from a bounded range instead. The
-  geometry is the paper's; the anchor is not.
-* The dermoscope field of view is *not* the cause of that rate, and passing
-  ``border_mask = ~field_validity_mask`` moves it from 44.5% to 44.4%. Recorded
-  so the question is not reopened.
+  ``fitzpatrick.MIN_B_FOR_ITA``. Skin fraction is 0.77 in both passing and
+  failing groups; equal coverage alone does not validate skin-pixel selection
+  or identify the cause of abstention. Device, polarization,
+  immersion medium, and image-processing metadata were not used to identify a
+  cause; possible acquisition-related explanations remain unverified. Therefore
+  the magnitude is sampled from a bounded range rather than inferred from those
+  images' ITA. The geometry is the paper's; the anchor is not.
+* In the measured sample, adding ``border_mask = ~field_validity_mask``
+  changed the abstention rate from 44.5% to 44.4%. This documents that
+  specific comparison; it does not exclude all acquisition or masking effects.
 
 Lesion preservation and Corbin's step 6 (Gaussian smoothing of the lesion/skin
 boundary) pull against each other: a symmetric feather bleeds transformed colour
@@ -152,7 +158,12 @@ def augment_skin_tone(
     feather_sigma: float = DEFAULT_FEATHER_SIGMA,
     max_abs_ita_delta: float = MAX_ABS_ITA_DELTA,
 ) -> tuple[np.ndarray, dict]:
-    """Displace skin L* and b* by ``ita_delta`` degrees' worth of tone.
+    """Apply a Lab displacement parameterized by nominal ``ita_delta``.
+
+    ``ita_delta_requested`` and ``ita_delta_applied`` record the requested and
+    clipped nominal parameter, not an ITA angle measured before and after the
+    output-image transformation. Per-channel Lab changes are reported
+    separately as requested/realized deltas.
 
     Returns the augmented image and a record of what actually happened in both
     channels. The record is not bookkeeping: a null training result cannot be

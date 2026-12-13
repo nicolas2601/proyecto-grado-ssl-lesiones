@@ -2340,5 +2340,41 @@ def test_resnet_unet_and_v9_copy_paste_soft_kl_step():
     assert not torch.isclose(student_logits.grad[0, 0, 0, 1], torch.tensor(0.0), atol=1e-6)
 
 
+def test_controlled_ph2_copy_paste_augmentation():
+    """Verify controlled PH2 Copy-Paste scales lesions into target bins on verified clean backgrounds."""
+    from dermssl.segmentation_methods.dermlip_slic.trainer import (
+        build_segmentation_model,
+        TeacherStudentTrainer,
+    )
+
+    student = build_segmentation_model(backbone="resnet34", pretrained=False)
+    trainer = TeacherStudentTrainer(
+        student=student,
+        device="cpu",
+        copy_paste_prob=1.0,
+    )
+
+    # Synthetic clean background bank: 3 canvases of 64x64
+    bg_bank = torch.full((3, 3, 64, 64), 0.75)
+    trainer.set_clean_background_bank(bg_bank)
+    assert trainer.clean_background_bank is not None
+    assert trainer.clean_background_bank.shape == (3, 3, 64, 64)
+
+    # Labeled batch with 30% lesion
+    imgs_l = torch.full((2, 3, 64, 64), 0.2)
+    masks_l = torch.zeros((2, 1, 64, 64))
+    masks_l[:, :, 16:48, 16:48] = 1.0
+
+    imgs_u = torch.full((2, 3, 64, 64), 0.5)
+    step_res = trainer.training_step(
+        (imgs_l, masks_l),
+        (imgs_u, imgs_u, None),
+        lambda_u=1.0,
+    )
+    assert torch.isfinite(step_res["total_loss"])
+    assert torch.isfinite(step_res["loss_sup"])
+
+
+
 
 

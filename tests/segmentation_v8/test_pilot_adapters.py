@@ -100,3 +100,37 @@ def test_offline_hub_source_is_pinned_before_execution(tmp_path):
         adapters.FrozenCLSAdapter.from_local_hub(
             tmp_path, tmp_path / "unused.pt", "a" * 64, expected_source_sha256=digest,
         )
+
+
+def test_campaign_profile_squashes_full_frame_without_crop():
+    from PIL import Image
+    image = np.random.default_rng(42).integers(0, 256, (61, 137, 3), dtype=np.uint8)
+    actual = adapters.FrozenCLSAdapter.preprocess([image], profile="campaign_squash224_bf16")
+    resized = np.asarray(Image.fromarray(image).resize((224, 224), Image.Resampling.BICUBIC)).copy()
+    expected = torch.from_numpy(resized).permute(2, 0, 1).float() / 255
+    expected = (expected - torch.tensor([.485, .456, .406])[:, None, None]) / torch.tensor([.229, .224, .225])[:, None, None]
+    torch.testing.assert_close(actual[0], expected, rtol=0, atol=0)
+    with pytest.raises(ValueError):
+        adapters.FrozenCLSAdapter.preprocess([image], profile="unknown")
+
+
+def test_final_encoder_view_protects_mask_and_identity_after_resize():
+    from PIL import Image
+    image = np.full((123, 317, 3), [180, 135, 110], dtype=np.uint8)
+    image[30:90, 100:210] = [70, 45, 32]
+    lesion = np.zeros(image.shape[:2], dtype=bool)
+    lesion[30:90, 100:210] = True
+    field = np.ones_like(lesion)
+    field[:8] = False
+    result = adapters.reference_free_qa(image, lesion, field)
+    baseline = np.asarray(Image.fromarray(image).resize((224, 224), Image.Resampling.BICUBIC))
+    identity, protected, info = adapters.protected_encoder_view(image, result, shift_buckets=0)
+    np.testing.assert_array_equal(identity, baseline)
+    assert not info["transformed"]
+    shifted, protected, info = adapters.protected_encoder_view(image, result, shift_buckets=1)
+    np.testing.assert_array_equal(shifted[protected], baseline[protected])
+    assert info["protected_pixels_changed"] == 0
+    assert np.any(shifted[~protected] != baseline[~protected])
+    rejected = adapters.reference_free_qa(image, np.zeros_like(lesion), field)
+    fallback, _, info = adapters.protected_encoder_view(image, rejected, shift_buckets=1)
+    np.testing.assert_array_equal(fallback, baseline)

@@ -76,6 +76,8 @@ class DatasetSpec:
     task: str              # "multiclass" | "binary"
     group_column: str      # column used for the anti-leak split ("" = none)
     json_suffix: str       # results_<model>_ft<json_suffix>.json
+    group_metadata_csv: str = ""  # additional official grouping metadata, if required
+    gallery_metadata_csv: str = ""  # official Gallery identity metadata, if required
 
 
 DATASETS: dict[str, DatasetSpec] = {
@@ -87,15 +89,16 @@ DATASETS: dict[str, DatasetSpec] = {
         name="isic2020", subdir="isic2020", metadata_csv="train-metadata.csv",
         task="binary", group_column="patient_id", json_suffix="_isic2020",
     ),
-    # The only bank whose task matches the Gessert anchor (8 classes, official
-    # ISIC 2019). Also the only one with no real grouping column: andrewmvd's
-    # release ships none and the RESIZED variant's patient_id is synthetic
-    # ("randomly generated"), so the split is stratified only. An empty
-    # group_column is that caveat in machine-readable form - not an oversight.
+# Fine-tuning-only grouped protocol. Challenge and Gallery lesion identities
+# plus Gallery patient identities are linked through normalized image IDs;
+# raw identifiers remain namespaced by source and are not persisted.
     "isic2019": DatasetSpec(
         name="isic2019", subdir="isic2019",
         metadata_csv="ISIC_2019_Training_GroundTruth.csv",
-        task="multiclass", group_column="", json_suffix="_isic2019",
+        task="multiclass", group_column="lesion_id",
+        json_suffix="_isic2019_grouped",
+        group_metadata_csv="ISIC_2019_Training_Metadata.csv",
+        gallery_metadata_csv="ISIC_2019_Gallery_Metadata.csv",
     ),
 }
 
@@ -105,6 +108,15 @@ DATASETS: dict[str, DatasetSpec] = {
 ISIC2019_CLASSES: tuple[str, ...] = ("MEL", "NV", "BCC", "AK", "BKL", "DF",
                                      "VASC", "SCC")
 ISIC2019_DROPPED_COLUMNS: tuple[str, ...] = ("UNK",)
+ISIC2019_CHALLENGE_METADATA_URL = (
+    "https://isic-archive.s3.amazonaws.com/challenges/2019/ISIC_2019_Training_Metadata.csv")
+ISIC2019_CHALLENGE_METADATA_SHA256 = (
+    "d93994a8ed201d474de9a7af7e17ec30929cbc4a5220659ecbde17cbe83e9316")
+ISIC2019_CHALLENGE_METADATA_SIZE = 1214351
+ISIC2019_GALLERY_METADATA_URL = "https://api.isic-archive.com/collections/65/metadata/"
+ISIC2019_GALLERY_METADATA_SHA256 = (
+    "4b371c0991c0cfedceb3e372eed34b65a3760e4519c9f6a75ba9e6017863915b")
+ISIC2019_GALLERY_METADATA_SIZE = 5589507
 
 # Datasets that go into the cluster fine-tuning manifest. Deliberately NOT all
 # of DATASETS: the array is 8 models wide, so every dataset added costs a whole
@@ -112,12 +124,11 @@ ISIC2019_DROPPED_COLUMNS: tuple[str, ...] = ("UNK",)
 #
 # isic2019 replaced isic2020 here (Nico, 2026-09-04). It is the only bank whose
 # task matches the Gessert anchor (8 classes, official challenge), which is what
-# makes the fine-tuning table comparable against the literature. Two caveats
-# travel with that choice and are documented in cluster/finetune/README.md:
-#   1. No real grouping column, so the split is stratified only and the metrics
-#      carry an optimistic bias (same caveat as the frozen isic2019 bank).
-#   2. ISIC 2019's training set contains HAM10000, so the two datasets in this
-#      manifest are NOT independent.
+# makes the fine-tuning table comparable against the literature. Its new
+# grouped split differs from historic fine-tuning runs, whose split was
+# stratified by image. Patient/lesion coverage is incomplete, so this does not
+# establish complete patient-level independence. ISIC 2019 contains HAM10000,
+# so the two datasets in this manifest are NOT independent.
 # isic2020 stays in DATASETS: its frozen bank is already published and its JSONs
 # under results/baselines_isic2020/ must keep resolving.
 FINETUNE_DATASETS: tuple[str, ...] = ("ham10000", "isic2019")
@@ -150,7 +161,8 @@ class Job:
 
     @property
     def run_name(self) -> str:
-        return f"ft-{self.model}-{self.dataset}-s{SEED}"
+        protocol_tag = "-grouped" if self.dataset == "isic2019" else ""
+        return f"ft-{self.model}-{self.dataset}{protocol_tag}-s{SEED}"
 
     @property
     def results_file(self) -> str:

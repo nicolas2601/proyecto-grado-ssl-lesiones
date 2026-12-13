@@ -27,22 +27,27 @@ class USLTextCCAM(nn.Module):
     Caller supplies concatenated contrastive features. This head alone does not
     recreate contrastive pretraining or the original CCAM objective.
     """
-    def __init__(self, in_channels: int, *, normalize_logits: bool = False, spatial_epsilon: float = 1e-6):
+    def __init__(self, in_channels: int, *, normalize_logits: bool = False,
+                 spatial_epsilon: float = 1e-6, use_batchnorm: bool = False):
         super().__init__()
         if spatial_epsilon <= 0:
             raise ValueError('Spatial logit epsilon must be positive')
         self.normalize_logits = normalize_logits
+        self.use_batchnorm = use_batchnorm
         self.spatial_epsilon = float(spatial_epsilon)
         self.background = nn.Conv2d(in_channels, 1, kernel_size=1)
+        self.bn = nn.BatchNorm2d(1) if use_batchnorm else None
 
     def logits(self, features: torch.Tensor) -> torch.Tensor:
-        logits = self.background(features)
+        raw = self.background(features)
+        if self.bn is not None:
+            return self.bn(raw)
         if self.normalize_logits:
-            logits = logits.float()
+            logits = raw.float()
             mean = logits.mean(dim=(2, 3), keepdim=True)
             variance = logits.var(dim=(2, 3), unbiased=False, keepdim=True)
-            logits = (logits - mean) / (variance + self.spatial_epsilon).sqrt()
-        return logits
+            return (logits - mean) / (variance + self.spatial_epsilon).sqrt()
+        return raw
 
     def forward(self, features: torch.Tensor, output_size: tuple[int, int] = (224, 224)) -> torch.Tensor:
         background = torch.sigmoid(self.logits(features))
