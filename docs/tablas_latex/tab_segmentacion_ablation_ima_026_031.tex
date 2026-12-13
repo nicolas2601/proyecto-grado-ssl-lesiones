@@ -1,0 +1,21 @@
+% Generado automaticamente por scripts/build_latex_tables.py desde resultados/segmentacion/v8/ima_ablation_026_031/*
+\begin{table*}[t]
+\centering
+\small
+\caption{\textbf{Ablación pareada de IMA (\textit{In-batch Mask Augmentation}) en 3 semillas (corridas 026--031, ISIC 2018 $n=2594$ y PH2-val $n=39$).} Todos los brazos comparten inicialización, receta semisupervisada (156 máscaras PH2 + 34.115 ISIC sin etiqueta) y protocolo de evaluación.}
+\label{tab:segmentacion_ablation_ima_026_031}
+\begin{tabular}{l c c c c c c c}
+\toprule
+\textbf{Corrida} & \textbf{Semilla} & \textbf{IMA} & \textbf{IoU (\%)} $\uparrow$ & \textbf{Dice (\%)} $\uparrow$ & \textbf{SEN (\%)} $\uparrow$ & \textbf{SPE (\%)} $\uparrow$ & \textbf{PH2-val Dice (\%)} $\uparrow$ \\
+\midrule
+Run 026 (Control) & 42 & 0 & 74.83 & 83.20 & 82.90 & 98.71 & 93.75 \\
+Run 027 (IMA=6) & 42 & 6 & 75.78 & 84.39 & 87.15 & 98.57 & 93.36 \\
+Run 028 (Control) & 43 & 0 & 73.18 & 81.80 & 81.91 & 98.54 & 93.48 \\
+Run 029 (IMA=6) & 43 & 6 & 74.69 & 83.67 & 89.30 & 97.99 & 93.48 \\
+Run 030 (Control) & 44 & 0 & 74.37 & 82.93 & 82.17 & 98.74 & 93.45 \\
+Run 031 (IMA=6) & 44 & 6 & 74.16 & 83.32 & 88.67 & 98.14 & 93.27 \\
+\midrule
+\multicolumn{8}{l}{\footnotesize Contraste global IMA $-$ Control (media 3 semillas, $n=2594$): $\Delta$Dice = $+1.15$ pp $[+0.75,\, +1.56]$; 3/3 semillas positivas (sensibilidad \textit{sign-flip} $p=0.25$).} \\
+\bottomrule
+\end{tabular}
+\end{table*}

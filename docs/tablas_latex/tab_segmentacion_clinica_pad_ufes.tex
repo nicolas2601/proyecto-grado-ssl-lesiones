@@ -1,0 +1,28 @@
+% Generado automaticamente por scripts/build_latex_tables.py desde paired_summary.json (PAD-UFES-20 + Zenodo 16535327)
+\begin{table*}[t]
+\centering
+\small
+\caption{\textbf{Benchmark clínico pareado de segmentación en PAD-UFES-20 + Zenodo 16535327 ($n=313$, estricto \texttt{patient\_id}-disjunto).} Las máscaras de referencia de Zenodo 16535327 (CC-BY-4.0) corresponden a anotadores estudiantiles no expertos; todas las variantes se evalúan sobre los mismos casos sin remoción morfológica de pelo (salvo Teacher 026).}
+\label{tab:segmentacion_clinica_pad_ufes}
+\begin{tabular}{l c c c c c}
+\toprule
+\textbf{Modelo / Brazo} & \textbf{Dice Global [IC 95\,\%]} $\uparrow$ & \textbf{IoU (\%)} $\uparrow$ & \textbf{Anat. Difícil (\%)} $\uparrow$ & \textbf{Piel Plana (\%)} $\uparrow$ & \textbf{Dice $<0.20$ (\%)} $\downarrow$ \\
+\midrule
+Teacher 026 (v10.4.1, Dermoscopy) & 58.44 $[55.27,\, 61.53]$ & 46.99 & 53.44 & 61.27 & 14.1 \\
+DermLIP SLIC Prior Standalone (1/8) & 69.33 $[66.65,\, 71.96]$ & 57.61 & 66.03 & 71.20 & 7.3 \\
+Arm 1: DINOv2-DPT Sup (1/8, 189 lab) & 71.55 $[68.92,\, 74.05]$ & 60.17 & 69.29 & 72.83 & 4.8 \\
+Arm 2: UniMatch-V2 (1/8, +1457 unlab) & 71.42 $[68.79,\, 73.97]$ & 59.97 & 69.22 & 72.66 & 4.8 \\
+Arm 3: TiSage-DermLIP (1/8, +DermLIP) & 71.50 $[68.84,\, 74.04]$ & 60.08 & 69.35 & 72.71 & 5.1 \\
+Arm 4: DINOv2-DPT Full Sup (1485 lab) & 74.23 $[71.75,\, 76.61]$ & 63.27 & 71.07 & 76.01 & 3.5 \\
+\midrule
+\textbf{Unificado 50/50 Sup. DINOv2-DPT (s42, release)} & \textbf{74.30} $[71.78,\, 76.76]$ & \textbf{63.42} & \textbf{71.23} & 76.03 & 4.2 \\
+\textbf{Unificado 50/50 Sup. DINOv2-DPT (media 3 sem.)$^*$} & 74.06 $\pm$ 0.21 (DE) & 63.12 & 71.00 & 75.79 & 3.9 \\
+\midrule
+Unificado 50/50 Control 1/8 (media 3 sem.)$^*$ & 72.03 $\pm$ 0.55 (DE) & 60.87 & 69.03 & 73.73 & 4.6 \\
+Unificado 50/50 TiSage-DermLIP 1/8 (media 3 sem.)$^*$ & 71.92 $\pm$ 0.18 (DE) & 60.78 & 69.51 & 73.27 & 5.2 \\
+Unificado 50/50 UniMatch-V2 1/8 (media 3 sem.)$^*$ & 71.90 $\pm$ 0.20 (DE) & 60.76 & 69.33 & 73.35 & 5.4 \\
+\midrule
+\multicolumn{6}{l}{\footnotesize $^*$Media $\pm$ desviación estándar (DE) sobre semillas 42/43/44 (Protocolo A 50/50 PH2 + PAD-UFES-20, sin \texttt{remove\_hair}; 1/8 usa 189 máscaras PAD + pool 50/50 sin etiqueta).} \\
+\bottomrule
+\end{tabular}
+\end{table*}

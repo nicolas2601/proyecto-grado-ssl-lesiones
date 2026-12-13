@@ -1,0 +1,12 @@
+{
+  "original_sha256": "4ef290bd5ebb0f5b6a7673fa6994129723b9e1114f7506f1fdcd9bf30d733437",
+  "successor": "cluster/tone-contrast-runtime/prepare_nocc_chain.sh",
+  "python_fragment_replaced_by_external_parseable_module": "scripts/prepare_tone_nocc_config.py",
+  "python_ast_passed": true,
+  "no_recursive_deletes": true,
+  "trainer_invoked": false,
+  "deployment_performed": false,
+  "negative_partial_receipt_test": "tests/test_prepare_tone_nocc_config.py::test_refuses_partial_or_failed_prerequisites",
+  "negative_test_prior_result": "10 passed; unchanged implementation since that check",
+  "difference": "Preparation-only successor; launching is deliberately a separately authorized action."
+}

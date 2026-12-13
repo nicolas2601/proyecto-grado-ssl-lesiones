@@ -1,0 +1,13 @@
+{
+  "source_remote": "/home/jovyan/work/ddi-20261105/ddi_tone_gap.json",
+  "source_sha256": "1f68f6ec907379243491859424f10eb4f29b21990ad74808285dceee3b76201b",
+  "gap_definition": "sensitivity_light_minus_dark",
+  "control_signed_gap": -0.15603741496598644,
+  "treated_signed_gap": -0.09353741496598644,
+  "signed_gap_change": 0.0625,
+  "absolute_gap_change": -0.0625,
+  "dark_sensitivity_change": -0.0625,
+  "bootstrap_signed_change_mean": 0.061875316542830266,
+  "absolute_gap_bootstrap_recomputed": false,
+  "reading": "La disparidad absoluta puntual disminuye por pérdida de sensibilidad oscura; no demuestra beneficio de equidad."
+}

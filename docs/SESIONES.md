@@ -82,12 +82,35 @@ Bloqueos:
 
 ## Agentes dentro de una sesion
 
-| Agente | Para |
-| --- | --- |
-| `triaje` | Clasificar archivos sueltos: conservar, transformar, descartar |
-| `explorador` | Ubicar algo en el repo sin llenar el contexto |
-| `revisor` | Revision de un cambio escrito |
-| `verificador` | Medir contra criterios |
+| Agente | Para | Modelo |
+| --- | --- | --- |
+| `triaje` | Clasificar archivos sueltos: conservar, transformar, descartar | sonnet |
+| `explorador` | Ubicar algo en el repo sin llenar el contexto | sonnet |
+| `revisor` | Revision de un cambio escrito | sonnet |
+| `verificador` | Medir contra criterios | sonnet |
+
+### Modelo de los agentes: no se pasa a mano
+
+**Los catorce agentes declaran `model: sonnet` en su propio frontmatter.** Los siete del
+proyecto estan en `.claude/agents/`, los siete genericos en `~/.claude/agents/`.
+
+Al invocar un agente **se omite el parametro `model`**. El parametro explicito tiene precedencia
+sobre el frontmatter, asi que pasarlo sobrescribe en silencio una decision ya tomada. Omitirlo es
+lo correcto por defecto, no un descuido.
+
+Solo el maestro corre en Opus. Esa asimetria es el diseno: el contexto completo y las decisiones
+viven arriba; abajo hay tareas acotadas con contrato.
+
+**Cuando se puede sobrescribir:** solo si la tarea cambio de naturaleza respecto de lo que el
+agente fue definido para hacer, y **se declara el motivo en el propio prompt del agente**. Un
+override sin motivo escrito es un error, no una optimizacion. Casos que NO lo justifican:
+auditorias de hashes, intersecciones de manifiestos, inventarios de directorios, conteos y
+verificaciones deterministas con un script preciso. Para eso esta definido sonnet.
+
+Incidente de referencia, 2026-11-02: la sesion maestra lanzo cinco agentes `operador-unabia` y
+`revisor-pipeline-ml` pasando `model: opus` en todos, sobre tareas de hashing y cruce de
+manifiestos. Una sola de esas invocaciones consumio 172k tokens. El frontmatter decia `sonnet` en
+los cinco casos.
 
 Para decisiones de arquitectura de ML, lanzar 2-3 propuestas en paralelo con
 enfoques distintos y comparar, como hace `/feature-dev` en su fase 4.

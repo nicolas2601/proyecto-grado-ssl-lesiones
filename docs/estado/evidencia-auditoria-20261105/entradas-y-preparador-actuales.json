@@ -1,0 +1,66 @@
+{
+  "observed_utc": "2026-11-05T15:52:16.629271+00:00",
+  "inputs": {
+    "/home/jovyan/work/ddi-20261105/manifest.json": {
+      "bytes": 184216,
+      "sha256": "510f7c3d310eb8d9048c5f330a5bc87000af2503feca1d8501ae55a0c11a7e1f"
+    },
+    "/home/jovyan/work/ddi-20261105/ddi.control.npz": {
+      "bytes": 1874140,
+      "sha256": "6f484509296b14b86653df45ea4bc81d189d09fd4a7479b51ab8c7a02da36d7f"
+    },
+    "/home/jovyan/work/ddi-20261105/ddi.tono_w1.npz": {
+      "bytes": 1874175,
+      "sha256": "7bdf27f19a4d9110fb58f54a4fb749599139247a0d1cc42decc64d40fc8bbdc2"
+    },
+    "/home/jovyan/work/validation_v8/clf-ab-repro-20261103-001/ham_dev.npz": {
+      "bytes": 4440101,
+      "sha256": "d182f927e16b83eb390ad6eb58b19bf768272e6ed15317c2d7c61397fa7922a9"
+    },
+    "/home/jovyan/work/validation_v8/clf-ab-repro-20261103-001/pad_adapt.npz": {
+      "bytes": 3249532,
+      "sha256": "a36946ebfc2b765e06285b640d4bdec265f040d5e30c4234c02c05a806de8921"
+    },
+    "/home/jovyan/work/source-fit-revision-20261104/readout_tono_s42/ham_dev.npz": {
+      "bytes": 4440105,
+      "sha256": "97262de3c40759a074472589b4f77f57ffc53b15822ed3971ed67e46884b2681"
+    },
+    "/home/jovyan/work/source-fit-revision-20261104/readout_tono_s42/pad_adapt.npz": {
+      "bytes": 3249532,
+      "sha256": "4a1b5b23979b18c4109e179930a746a93995a64a546a2c36f8f70d3389564a91"
+    },
+    "/home/jovyan/work/clf1_clinical_reference_20261024/results/content-exclusion-overlay-v1/ham_dev.jsonl": {
+      "bytes": 339216,
+      "sha256": "8baeef21e380fa7b4d0609afb183d13743fa603d61e17294461fce81eb790275"
+    },
+    "/home/jovyan/work/clf1_clinical_reference_20261024/results/content-exclusion-overlay-v1/pad_adapt.jsonl": {
+      "bytes": 190320,
+      "sha256": "9c4fd238e67c8e654fe35b7603902fe8c3c1393bac478243c0ed2ff59fd371c6"
+    },
+    "/home/jovyan/work/datos/ham10000/HAM10000_metadata.csv": {
+      "bytes": 563277,
+      "sha256": "06aee5e603d313ba69de38263053c792a1dff030eb9c44a96ceb477ceefb99a5"
+    },
+    "/home/jovyan/work/pad_ufes_20/metadata.csv": {
+      "bytes": 316209,
+      "sha256": "14d145235cedb022548257acb0d84dcd949e2c916f65d2baa7c38ed5339e9527"
+    }
+  },
+  "prerequisites": {
+    "tono_026_w01_s42_6000": {
+      "status": "COMPLETE",
+      "steps": 6000,
+      "backbone_sha256": "84efbc7480f513db1243c116229bab294ac13d7f02bf526dbf1157786e1b7da2"
+    },
+    "ctrl_nocc_s42_6000": {
+      "result_exists": false
+    }
+  },
+  "local_sources": {
+    "scripts/evaluate_ddi_tone_gap.py": "13bbfa9ceb2dafe334f618af579168d10f40851d2bd2f2bf71950a90ce04ec43",
+    "tests/test_ddi_gap_changes.py": "25ccd8ff759841917486a5aa6bda8c0b6558d13a3146bbca0020a6bab68c1c26",
+    "scripts/prepare_tone_nocc_config.py": "a5efc85105e8591472fff99fc51191bcbb766d4d868d927bca32deb685dd53d2",
+    "tests/test_prepare_tone_nocc_config.py": "40b6fac39a8d55d8c60b3a54a809803f490fb63a59f704e6cb3264c003f8a8f9",
+    "cluster/tone-contrast-runtime/prepare_nocc_chain.sh": "4a7effdbf01471246abd6c88eccaac027e9f406f81f0f10d2f2bffffd1b41a9f"
+  }
+}

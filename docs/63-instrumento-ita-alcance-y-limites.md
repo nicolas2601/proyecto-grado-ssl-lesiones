@@ -1,5 +1,11 @@
 # 63. El instrumento ITA: qué mide, qué no, y qué cifras quedaron retiradas
 
+> **Precisión del 2026-11-05:** `ita_delta_applied` es el parámetro nominal
+> recortado, no `ITA(imagen después) − ITA(imagen antes)`. Su media absoluta
+> de ~12,5 corresponde a la dosis de parametrización. Tampoco una correlación
+> de Dice con contraste demuestra causalidad ni ausencia de asociación tonal.
+> Ver [auditoría y límites de uso](estado/auditoria-claude-20261105.md).
+
 Estado: vigente (2026-11-04). Reemplaza el uso informal del ITA que circulaba en
 `docs/estado/*` y en el brazo tonal. Las cifras de aquí se midieron en la sesión
 del 2026-11-04 sobre S-SYNTH (melanina verdadera del renderizador) e ISIC 2018

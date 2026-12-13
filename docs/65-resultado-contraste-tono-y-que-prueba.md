@@ -1,6 +1,24 @@
 # 65. Resultado del contraste de tono: qué salió, qué prueba, y qué quedó sin probar
 
-Estado: vigente. Cerrado el 2026-11-05.
+> **Reevaluación PAD→DDI desde rasgos cacheados y lector fijo reajustado:** sensibilidad clara−oscura
+> pasa de −0,156037 a −0,093537 (delta puntual firmado +0,062500; absoluto
+> −0,062500). Sensibilidad oscura cae 31/48→28/48; clara sigue 24/49. No hay
+> mejoría demostrada: el bootstrap pareado del cambio absoluto da media −0,049072,
+> IC95 [−0,130449; +0,062500], con 85,5% de remuestreos estrechando el valor
+> absoluto. El intervalo cruza cero y la sensibilidad oscura empeora.
+> La media/IC firmado (+0,061875; [0; +0,139535]) mide otra cantidad. JSON nuevo:
+> `evidencia-auditoria-20261105/ddi-v2-round-result.json` (generado CPU desde rasgos cacheados y lector fijo reajustado;
+> sin entrenar encoders).
+> [Auditoría y plan de corrección](estado/auditoria-claude-20261105.md).
+> Las cifras macro-F1 de abajo coinciden con JSON remoto. Su alcance es s42,
+> con tres semillas de validación cruzada, no tres réplicas de preentrenamiento.
+> Dosis 12,5 es nominal. Atenuación por constancia no identifica la causa del
+> daño; coseno alto no demuestra equivalencia ni ausencia de señal diagnóstica.
+> Tratado sin constancia seguía sin `result.json` en el corte 15:28 UTC; el log
+> de cadena esperaba dosis. Sin entrenamiento nuevo en esta ronda.
+
+Estado: registro del contraste s42, con correcciones de interpretación del 2026-11-05.
+Las ablaciones sin constancia y de dosis siguen abiertas.
 
 Leer antes: `63-instrumento-ita-alcance-y-limites.md`,
 `64-aporte-medibilidad-ita-y-desplazamiento-logrado.md`, y
@@ -28,20 +46,20 @@ imagen: el 66 % del pool está en componentes de duplicados de más de una image
 preentrenamiento SSL empeora el macro-F1 en torno a 1,1-1,3 puntos.** En PAD el
 intervalo excluye el cero.
 
-### La estratificación se comporta como predice cada dataset
+### Sensibilidad descriptiva a la estratificación por fragmentación
 
 | | fragmentación de máscara | efecto de quitar las fragmentadas |
 |---|---:|---|
 | PAD | 22,9 % | atenúa el daño **un tercio** (−1,29 → −0,86 pp) |
 | HAM | 4,8 % | **no cambia nada** (−1,12 → −1,09 pp) |
 
-Eso es coherencia interna fuerte, no una coincidencia: el dataset con cola de
+La dirección es compatible con esa hipótesis, sin probarla: el dataset con cola de
 fragmentación mejora al quitarla y el que no la tiene, no. Si el daño fuera todo
 de la máscara, HAM no debería empeorar, y empeora igual.
 
 **Veredicto según la tabla predeclarada:** completo negativo con estratificado
-también negativo significa que **el fallo no se explica por la fragmentación de
-la máscara**. La hipótesis pasa al método.
+también negativo significa que **la fragmentación por sí sola no queda apoyada como explicación completa
+del resultado observado; no se excluyen otros errores de máscara**. La hipótesis pasa al método.
 
 ### Cuidado de lectura que se impone
 
@@ -62,9 +80,8 @@ Un negativo solo sirve si se puede atribuir. Las cuatro verificaciones:
 2. **El control reprodujo el original BIT A BIT.** Mismo `backbone_sha256`
    (`09c15345...`) y mismo `coverage.counts` —el conteo de accesos de cada una
    de las 34.754 imágenes— a pesar de leer PNG donde el viejo leía JPG y de
-   correr bajo otro envoltorio. Eso prueba de una sola vez que el espejo es
-   pixel-idéntico sobre 96.000 extracciones, que el envoltorio nuevo no altera
-   nada, y que el determinismo se sostiene.
+   correr bajo otro envoltorio. Eso confirma el hash final y los conteos en esta ejecución; no sustituye
+   una comparación de píxeles ni acredita igualdad de todos los estados intermedios.
 3. **Sin colapso de representación.** Al mismo paso, `embedding_std` 0,022555
    (control) contra 0,022542 (tratado): difieren en la quinta decimal. Era el
    riesgo real, porque en SimSiam una pérdida que baja con la representación
@@ -77,7 +94,7 @@ Un negativo solo sirve si se puede atribuir. Las cuatro verificaciones:
 
 ## 3. Qué prueba el resultado, y qué NO prueba
 
-### Lo que se probó
+### Lo observado en esta semilla y protocolo
 
 Que **el término de consistencia tonal, aplicado en el preentrenamiento SSL con
 peso 1.0, no ayuda y hace un daño pequeño pero medible.**
@@ -90,13 +107,16 @@ peso 1.0, no ayuda y hace un daño pequeño pero medible.**
    `L_cls + lambda*L_reg`, y `L_cls` es entropía cruzada **supervisada**. Las dos
    partes tiran en direcciones opuestas: el regularizador le saca el tono a la
    representación y el término supervisado la obliga a conservar lo que hace
-   falta para clasificar. **En SSL no hay etiquetas, así que nada protege la
-   señal diagnóstica.** Y SimSiam ya es de por sí un objetivo de invariancia: se
+   falta para clasificar. **Este objetivo SSL no incluye esa pérdida supervisada de diagnóstico.**
+   Ello no prueba que sus otros términos carezcan de señal útil ni identifica
+   la causa del daño observado. Y SimSiam ya es de por sí un objetivo de invariancia: se
    apiló una segunda sin contrapeso.
 2. **El objetivo medido es el equivocado para la hipótesis.** El delta es sobre
    macro-F1 global. La hipótesis de la línea tonal es sobre **equidad entre
    tonos de piel**, no sobre exactitud agregada. Un método puede costar algo de
-   exactitud global y reducir la brecha; eso sería positivo y **no se midió**.
+   exactitud global y reducir la brecha; eso exige medir ambos desenlaces.
+   **DDI ya se midió después: ver corrección al inicio**, con pérdida de
+   sensibilidad oscura y reducción puntual de disparidad absoluta.
 3. **Se midió sobre el encoder más débil.** El modo pareado solo corre sobre
    SimSiam (`config.SIMSIAM_METHODS`), que es el peor de los tres medidos: PAD
    0,5973 contra 0,6438 de MoCo-v3-style.
@@ -115,7 +135,7 @@ simétrica, SSL contra supervisado, CIELAB contra StarGAN entrenado).
 
 ---
 
-## 4. CIRCLe fiel a nivel de cabeza: delta cero, y el diagnóstico que lo explica
+## 4. Regularización supervisada sobre logits con backbone congelado: delta cero, y el diagnóstico que lo explica
 
 Corrido el 2026-11-05 con `src/dermssl/finetune/circle_torch.py`, el módulo del
 propio proyecto que **nunca se había usado**. Mismo protocolo que el lector
@@ -130,17 +150,17 @@ estado en los dos brazos de cada pliegue.
 | 0,1 (CIRCLe, valor por defecto del repo oficial) | 0,458357 | 0,008904 |
 | **delta** | **−0,000253** | |
 
-**Con el contrapeso supervisado el regularizador no cuesta nada. Tampoco gana
-nada.** Y el motivo está medido:
+**El delta observado es pequeño (−0,000253).** No se ha demostrado
+equivalencia: falta margen predeclarado e intervalo del delta. La siguiente
+similitud de rasgos es descriptiva, no una explicación causal del rendimiento:
 
 ```
 cosine original vs tono, mediana: 0,990
 569 de 1.134 por encima de 0,99
 ```
 
-**El encoder congelado ya es casi invariante a la transformación.** La imagen se
-desplaza 12,5° de ITA y la representación se mueve un 2,4 % en coseno. La mitad
-de las imágenes no se mueve. Y como el backbone está congelado, lo único
+**El encoder congelado ya es casi invariante a la transformación.** La transformación usa
+una dosis nominal de 12,5 unidades ITA y la representación se mueve un 2,4 % en coseno. La mitad tiene coseno mayor que 0,99; esto no implica desplazamiento nulo. Y como el backbone está congelado, lo único
 entrenable es la cabeza lineal: sobre rasgos ya invariantes no tiene nada que
 hacer.
 
@@ -150,14 +170,14 @@ usa una cabeza lineal con AdamW y 200 épocas. Solo el delta interno es válido.
 
 ---
 
-## 5. Una hipótesis propia que los datos refutaron
+## 5. Una hipótesis propia que la correlación no confirma ni refuta causalmente
 
 Se propuso que el daño venía de **colores implausibles**: el código no acota
 `b*` (`out_lab[..., 2] = lab[..., 2] + delta_b`, sin `clip`), el 44 % del pool
 tiene `b*` de piel cerca de cero, y con dosis típica el desplazamiento de ±6,25
 cruza el eje y deja piel azulada.
 
-**Refutado**, midiendo el desplazamiento de rasgos contra cada candidato:
+**Asociaciones observadas** del coseno entre rasgos con cada candidato:
 
 | correlación con el desplazamiento de rasgos | Spearman | p |
 |---|---:|---:|
@@ -170,7 +190,7 @@ esperaría, y nada indica patología por color implausible. El cuartil que más
 mueve la representación tiene `|ita|` mediana 19,5 contra 3,0 del que menos.
 
 **Consecuencia:** acotar `b*` sigue siendo correcto por rigor del método —el
-código debería acotarlo y no lo hace— pero **no es el arreglo del negativo**, y
+código debería acotarlo y no lo hace— pero **no se demostró que sea el arreglo del negativo**, y
 presentarlo como tal sería faltar a la verdad.
 
 ---
@@ -178,7 +198,8 @@ presentarlo como tal sería faltar a la verdad.
 ## 5-bis. Lo que no estábamos viendo: la línea base ya contiene la intervención
 
 Encontrado el 2026-11-05 después de que María Paula insistiera en que faltaba
-algo. **Es la explicación más profunda que tenemos, y es medida.**
+algo. La atenuación de color está medida; su papel como causa del resultado sigue
+siendo una hipótesis que requiere la ablación pareada.
 
 El control corre con `color_constancy_probs = identity:0.4, gray_world:0.3,
 shades_of_gray:0.3`. Esos dos últimos son **algoritmos de constancia de color**,
@@ -211,7 +232,8 @@ Promediando sobre la distribución de aumentos del control:
 0,40 x 1,000 + 0,30 x 0,0877 + 0,30 x 0,0515 = 0,44
 ```
 
-**El tratamiento se entrega al ~44 % de su fuerza**, y en el 60 % de los pasos
+**La mezcla ponderada de los resúmenes de esta muestra da ~44 %**
+(no una medición de dosis efectiva por paso ni de fuerza del regularizador), y en el 60 % de los pasos
 el término de tono compara dos imágenes que la normalización ya volvió casi
 idénticas: trivialmente satisfacible, no aporta nada.
 
@@ -233,7 +255,7 @@ La vista tonal replica el mismo recorte, los mismos volteos **y la misma
 elección de constancia de color**. Quien lo escribió previno exactamente ese
 problema. El efecto es dilución, no contaminación.
 
-### Lo que esto explica de una sola vez
+### Hipótesis que motivan la ablación, todavía no identificadas causalmente
 
 1. Por qué los rasgos casi no se mueven (coseno mediana 0,990): el
    desplazamiento se normaliza casi entero antes de llegar al encoder.
@@ -253,18 +275,19 @@ Brazos `ctrl_nocc_s42_6000` y `tono_nocc_w1_s42_6000`.
   contraste sigue limpio y `paired_factor_gate` lo sigue validando.
 
 **Costo que se declara, no se esconde:** quitar la constancia de color le saca a
-la línea base la novedad 2, así que ese control es **otro** control y más débil.
+la línea base la novedad 2, así que ese control es **otro** control; que sea más débil debe medirse.
 El delta sigue siendo internamente válido, pero **sus números absolutos no son
 comparables con v7** ni con los brazos de la sección 1.
 
-Si a fuerza plena también sale negativo, la conclusión se vuelve sólida **y
-además explicada**: no es que el método no se probó bien, es que el eje ya
-estaba cubierto por otra pieza del propio diseño.
+Si el contraste sin constancia vuelve a dar negativo, describirá ese nuevo
+protocolo; no demostraría por sí solo que el eje ya estaba cubierto por
+constancia de color, porque precisamente esa pieza se habrá retirado.
 
 ## 6. Lo que falta medir, en orden
 
-1. **La brecha por tono, sobre DDI.** Es la hipótesis real de la línea y no se
-   midió. DDI es el único dataset con **fototipo asignado por consenso de dos
+1. **La brecha por tono, sobre DDI: ya medida.** Ver corrección al inicio y
+   auditoría enlazada: reducción puntual de disparidad absoluta por pérdida de
+   sensibilidad del grupo oscuro, sin beneficio de equidad demostrado. DDI es el único dataset con **fototipo asignado por consenso de dos
    dermatólogos**, no estimado, así que permite evaluar equidad sin depender del
    instrumento ITA que este proyecto ya descartó. Verificado e indexado en el
    clúster el 2026-11-05: 656 imágenes, hash contra el valor pineado, y los tres
@@ -272,7 +295,7 @@ estaba cubierto por otra pieza del propio diseño.
 2. **Curva dosis-respuesta.** Brazo de peso 0,1 corriendo. Convierte "empeoró"
    en "empeoró proporcionalmente a cuánto se empujó", que es una afirmación
    mucho más fuerte que un punto solo.
-3. **CIRCLe con el backbone entrenable y supervisión.** La prueba real: ni el
+3. **Contraste inspirado en CIRCLe con backbone entrenable y supervisión.** La prueba real: ni el
    contraste SSL (sin etiquetas) ni el probe congelado (representación fija) la
    hacen. Requiere afinar el encoder con etiquetas más el regularizador.
 
@@ -298,7 +321,7 @@ secundario. `dermssl.ddi` ya lo anticipaba: su docstring declara la lectura
 maligno/benigno como **primaria**.
 
 **Y esto generaliza el aporte de `docs/64`.** Ya no es un hallazgo sobre el ITA:
-son **dos filtros independientes** —medibilidad del ITA y mapeabilidad a HAM—
+son **dos filtros distintos, cuya independencia no se ha acreditado** —medibilidad del ITA y mapeabilidad a HAM—
 que sesgan la población en direcciones distintas. La regla es que **cualquier
 filtro previo a un análisis de equidad debe auditarse por su interacción con el
 atributo protegido y con la etiqueta**. Dos instancias en un día no es

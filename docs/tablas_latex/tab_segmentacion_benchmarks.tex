@@ -1,0 +1,33 @@
+% Generado automaticamente por scripts/build_latex_tables.py desde JSON verificados de ISIC 2018 y PH2-val
+\begin{table*}[t]
+\centering
+\small
+\caption{\textbf{Rendimiento verificado de segmentación dermatoscópica en ISIC 2018 ($n=2594$) y PH2-val ($n=39$, selección de checkpoint).} Se separan explícitamente el régimen no supervisado (0 máscaras), el semisupervisado dermatoscópico (156 máscaras PH2 + 34.115 ISIC sin etiqueta), el régimen dual supervisado 50/50 (156 PH2 + 1485 PAD-UFES-20, 0 máscaras ISIC 2018) y el régimen dual semisupervisado 50/50 (156 PH2 + 189 PAD-UFES-20 + pool sin etiqueta 50/50 estrictamente disjunto de ISIC 2018, sin remoción de pelo). No se mezclan cifras externas no pareadas de literatura ni métodos sin corrida cerrada en este protocolo.}
+\label{tab:segmentacion_benchmarks_internacionales}
+\begin{tabular}{l c c c c c c c}
+\toprule
+ & & \multicolumn{5}{c}{\textbf{ISIC 2018 Task 1 ($n=2594$, nivel imagen)}} & \textbf{PH2-val$^\dagger$} \\
+\cmidrule(lr){3-7} \cmidrule(lr){8-8}
+\textbf{Modelo / Variante} & \textbf{Supervisión} & \textbf{IoU (\%)} $\uparrow$ & \textbf{Dice (\%)} $\uparrow$ & \textbf{ACC (\%)} $\uparrow$ & \textbf{SEN (\%)} $\uparrow$ & \textbf{SPE (\%)} $\uparrow$ & \textbf{Dice (\%)} $\uparrow$ \\
+\midrule
+Student $r_3$ (CCAM, camino no sup.) & No sup. (0) & 60.2 & 71.8 & 91.0 & 78.3 & 97.3 & --- \\
+Student $r_3$ + TTA (camino no sup.) & No sup. (0) & 60.2 & 71.8 & 91.0 & 78.3 & 97.3 & --- \\
+\midrule
+Teacher 026 (s42, desplegado v10.4.1) & Semisup. (156 PH2) & 74.8 & 83.2 & 93.8 & 82.9 & 98.7 & 93.7 \\
+DermLIP-SLIC Control (media 026/028/030) & Semisup. (156 PH2) & 74.1 & 82.6 & 93.6 & 82.3 & 98.7 & 93.6 \\
+DermLIP-SLIC + IMA=6 (media 027/029/031) & Semisup. (156 PH2) & 74.9 & 83.8 & 94.4 & 88.4 & 98.2 & 93.4 \\
+\midrule
+Unificado 50/50 DINOv2-DPT Sup. (media 3 sem.) & Sup. dual (156 PH2 + 1485 PAD) & 75.8 & 84.5 & 94.6 & 82.3 & 98.9 & 94.9 \\
+\midrule
+Unificado 50/50 Control 1/8 (media 3 sem.) & Sup. dual (156 PH2 + 189 PAD) & 74.1 & 83.3 & 94.1 & 79.3 & 99.1 & 94.3 \\
+Unificado 50/50 TiSage-DermLIP (media 3 sem.) & Semisup. (345 + 4457 u.) & 75.8 & 84.7 & 94.6 & 82.5 & 98.8 & 94.6 \\
+\textbf{Unificado 50/50 UniMatch-V2 (media 3 sem.)} & Semisup. (345 + 35077 u.) & 76.7 & 85.2 & 94.8 & 83.5 & 98.7 & 94.8 \\
+\midrule
+\multicolumn{8}{l}{\footnotesize Unificado 50/50 Sup. (Protocolo A, 0 máscaras ISIC 2018, sin \texttt{remove\_hair}): media 3 semillas 42/43/44 = 84.51 $\pm$ 0.34\,\% (s42 release: 84.77\,\% $[84.18,\, 85.40]$).} \\
+\multicolumn{8}{l}{\footnotesize Unificado 50/50 Semisup. 1/8 (3 sem., 0 máscaras ISIC 2018, 0 solapamiento, sin \texttt{remove\_hair}): UniMatch-V2 = 85.22 $\pm$ 0.38\,\% ($+1.95$ pp vs. Control 1/8); TiSage-DermLIP = 84.67 $\pm$ 0.60\,\% ($+1.40$ pp).} \\
+\multicolumn{8}{l}{\footnotesize $^\dagger$ PH2-val ($n=39$) es el conjunto de selección del mejor checkpoint; no constituye un \textit{holdout} independiente.} \\
+\multicolumn{8}{l}{\footnotesize Nota: en ISIC 2018 ($n=2594$) la unidad de evaluación es imagen (\texttt{patient\_independence\_accredited=false}).} \\
+\multicolumn{8}{l}{\footnotesize SLED, USL-Net, RPI-Net y TriDermNet-HAGO se omiten aquí por no contar con corridas pareadas cerradas en este protocolo.} \\
+\bottomrule
+\end{tabular}
+\end{table*}

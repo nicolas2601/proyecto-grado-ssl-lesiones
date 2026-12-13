@@ -1,0 +1,28 @@
+% Generado automaticamente por scripts/build_latex_tables.py desde analysis.json, ph2_benchmark.json, comparison.json y hair_removal_shaped_dice_ph2/summary.json
+\begin{table*}[t]
+\centering
+\small
+\caption{\textbf{Estratificación verificada por tamaño de lesión, remoción de pelo y posprocesado morfológico.} Bloque A: efecto pareado de IMA=6 frente a Control (3 semillas, 026--031) en ISIC 2018 ($n=2594$) por área relativa. Bloque B: desempeño de Teacher 026 en tríos sintéticos de microlesiones en PH2-val ($n=75$). Bloque C: contraste pareado de remoción de pelo en PH2 ($n=200$) y filtro morfológico en ISIC 2018 ($n=2594$).}
+\label{tab:segmentacion_tamano_pelo}
+\begin{tabular}{l c c c c}
+\toprule
+\textbf{Estrato / Contraste Verificado} & \textbf{Casos ($n$)} & \textbf{Métrica Principal} & \textbf{Referencia / IC 95\,\%} & \textbf{Fuente JSON} \\
+\midrule
+\multicolumn{5}{l}{\textit{A. Efecto pareado IMA=6 $-$ Control en ISIC 2018 (3 semillas, \texttt{analysis.json})}} \\
+$<1\,\%$ del área & 48 & $\Delta$Dice = $-5.14$ pp & $[-8.23,\, -2.07]$ pp & \texttt{analysis.json} \\
+$1\text{--}2\,\%$ del área & 149 & $\Delta$Dice = $-7.27$ pp & $[-8.83,\, -5.70]$ pp & \texttt{analysis.json} \\
+$2\text{--}5\,\%$ del área & 427 & $\Delta$Dice = $-1.80$ pp & $[-3.19,\, -0.27]$ pp & \texttt{analysis.json} \\
+$5\text{--}10\,\%$ del área & 432 & $\Delta$Dice = $+0.77$ pp & $[-0.35,\, +1.99]$ pp & \texttt{analysis.json} \\
+$\ge 10\,\%$ del área & 1538 & $\Delta$Dice = $+3.09$ pp & $[+2.79,\, +3.40]$ pp & \texttt{analysis.json} \\
+\midrule
+\multicolumn{5}{l}{\textit{B. Teacher 026 en tríos sintéticos de tamaño controlado sobre PH2-val (\texttt{026/ph2\_benchmark.json})}} \\
+Microlesiones ($0.5\text{--}1.0\,\%$) & 25 & Dice = 81.77\,\% & Mediana 94.74\,\%, SEN 94.0\,\% & \texttt{026/ph2\_benchmark.json} \\
+Pequeñas ($1.0\text{--}2.0\,\%$) & 25 & Dice = 84.06\,\% & Mediana 95.84\,\%, SEN 95.9\,\% & \texttt{026/ph2\_benchmark.json} \\
+Medianas-pequeñas ($2.0\text{--}5.0\,\%$) & 25 & Dice = 89.48\,\% & Mediana 97.43\,\%, SEN 96.4\,\% & \texttt{026/ph2\_benchmark.json} \\
+\midrule
+\multicolumn{5}{l}{\textit{C. Remoción de pelo en PH2 ($n=200$) y posprocesado morfológico en ISIC 2018 ($n=2594$)}} \\
+Pelo PH2 sin filtro de forma vs. con filtro & 200 & Dice 96.80\,\% vs. 96.66\,\% & $\Delta=-0.14$ pp (Wilcoxon $p=1.19e-08$; pelo med. 5.35\,\% vs. 1.48\,\%) & \texttt{hair\_removal\_shaped/summary.json} \\
+Posprocesado morfológico Teacher 026 (ISIC 2018) & 2594 & Dice 83.20\,\% $\to$ 83.39\,\% & $\Delta=+0.20$ pp $[+0.08,\, +0.31]$ & \texttt{026/comparison.json} \\
+\bottomrule
+\end{tabular}
+\end{table*}

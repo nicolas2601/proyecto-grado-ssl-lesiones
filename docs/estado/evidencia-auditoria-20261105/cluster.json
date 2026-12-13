@@ -1,0 +1,1329 @@
+{
+  "observed_utc": "2026-11-05T15:06:10.517036+00:00",
+  "host": "jupyter-nmoreno534",
+  "runs": {
+    "ctrl_tono_0_s42_6000": {
+      "directory_exists": true,
+      "result.json": {
+        "sha256": "534a43baf2aacb2b9927d41287855d7e964659ff229f5baaacca717731ec3661",
+        "data": {
+          "status": "COMPLETE",
+          "steps": 6000,
+          "allocated_gpu_hours": 1.1979531844511317,
+          "wrapper_sha256": "319f075db15c2c788d5da53f881810a9b0f896e462fcd4dceb9493dc7bb216a5",
+          "backbone": "/home/jovyan/work/clf1_clinical_reference_20261024/runs/ctrl_tono_0_s42_6000/simsiam_dinov2_backbone_final.pt",
+          "backbone_sha256": "09c15345b937d2f07ee91d08820d8499c3468bc2ab6949ac64f41ded699f41b7",
+          "arm": "two_view_ssl",
+          "tone_consistency_weight": 0.0,
+          "paired_factor_changed_fields": null,
+          "paired_factor_gate": "not_applicable",
+          "coverage_summary": {
+            "keys": [
+              "counts",
+              "steps",
+              "domain_counts"
+            ],
+            "counts_sha256": "3628ccdf58dc4214e1e7190996c415a640aa178898f2f76bb32180572014d75d",
+            "steps": 6000
+          }
+        }
+      },
+      "resolved-params.json": {
+        "sha256": "cfebc9008c74e95639b2fe9f40d78ffa13dab22ed7397ea4f440cafb991b3708",
+        "data": {
+          "method": "simsiam_dinov2",
+          "image_root": "/home/jovyan/work/tone-mirror-20261103/full/mirror",
+          "output_dir": "/home/jovyan/work/clf1_clinical_reference_20261024/runs/ctrl_tono_0_s42_6000",
+          "split_hash": "8a83773bcbad5d9ba82e2aae103bede195cab7881975d9db6d03d09305897863",
+          "backbone": "dinov2_vitb14",
+          "initial_weights": "/home/jovyan/.cache/torch/hub/checkpoints/dinov2_vitb14_pretrain.pth",
+          "resume_checkpoint": "",
+          "data_revision": "60ae7343e883c232f1d39b97ea4518fc30acac761ad28b65ceeceb405d22b2fe",
+          "transformed_image_root": "",
+          "transformed_manifest_path": "",
+          "transformed_data_revision": "",
+          "adaptation_mode": "two_view_ssl",
+          "consistency_weight": 1.0,
+          "max_steps": 6000,
+          "resolution": 224,
+          "local_resolution": 98,
+          "n_local_crops": 6,
+          "batch_size_per_gpu": 16,
+          "budget_gpu_hours": 8.0,
+          "checkpoint_fractions": [
+            1.0
+          ],
+          "warmup_fraction": 0.05,
+          "weight_decay": 0.0001,
+          "momentum_teacher": 0.996,
+          "seed": 42,
+          "num_workers": 0,
+          "precision": "bf16",
+          "color_constancy_probs": [
+            [
+              "identity",
+              0.4
+            ],
+            [
+              "gray_world",
+              0.3
+            ],
+            [
+              "shades_of_gray",
+              0.3
+            ]
+          ],
+          "lesion_guided_crops": false,
+          "freeze_blocks": 8,
+          "layer_decay": 0.75,
+          "anchor_l2sp": 0.0001,
+          "anchor_distill": 1.0,
+          "tone_consistency_weight": 0.0,
+          "head_warmup_steps": 32,
+          "hue_jitter": 0.02,
+          "grad_checkpoint": false,
+          "checkpoint_every_steps": 500,
+          "exclude_ids_file": "",
+          "sampling_plan": "/home/jovyan/work/clf1_clinical_reference_20261024/config/ssl-overlay-v1/mixed-uniform.npz",
+          "sampling_plan_sha256": "d0491ef4d02799a018f5df9e804ce2d15c2b1c056c01838da787d734028a9e14",
+          "clinical_batch_quota": 4,
+          "mlflow_experiment": "obj2-ssl-pretraining",
+          "tracking_uri": "",
+          "world_size": 1,
+          "effective_lr": 7.8125e-06
+        }
+      },
+      "launch-seal.json": {
+        "sha256": "deba26eef6516638205ac5a2bf8136b542c967787fd6fae839119f79d9f33475",
+        "data": {
+          "wrapper_sha256": "319f075db15c2c788d5da53f881810a9b0f896e462fcd4dceb9493dc7bb216a5",
+          "wrapper_sha256_is": "sha256 of the CONFIGURATION, not of this file; the name is inherited",
+          "config": {
+            "manifest": "/home/jovyan/work/clf1_clinical_reference_20261024/results/content-exclusion-overlay-v1-mirror/mixed-fit.jsonl",
+            "manifest_sha256": "bddfad110f8b0bbb56b202d9e3312b33980489cdd5ab8663ff3cb3891a47f0f7",
+            "overlay_receipt": "/home/jovyan/work/clf1_clinical_reference_20261024/results/content-exclusion-overlay-v1-mirror/receipt.json",
+            "overlay_receipt_sha256": "4cc78dbb521192abdee1c709ccca3d62414ba837e6552290c292ba57b345656d",
+            "lr_multiplier": 1,
+            "training_gpu_hours_limit": 4.0,
+            "base_config": {
+              "method": "simsiam_dinov2",
+              "image_root": "/home/jovyan/work/tone-mirror-20261103/full/mirror",
+              "output_dir": "/home/jovyan/work/clf1_clinical_reference_20261024/runs/ctrl_tono_0_s42_6000",
+              "split_hash": "8a83773bcbad5d9ba82e2aae103bede195cab7881975d9db6d03d09305897863",
+              "backbone": "dinov2_vitb14",
+              "initial_weights": "/home/jovyan/.cache/torch/hub/checkpoints/dinov2_vitb14_pretrain.pth",
+              "resume_checkpoint": "",
+              "data_revision": "60ae7343e883c232f1d39b97ea4518fc30acac761ad28b65ceeceb405d22b2fe",
+              "transformed_image_root": "",
+              "transformed_manifest_path": "",
+              "transformed_data_revision": "",
+              "adaptation_mode": "two_view_ssl",
+              "consistency_weight": 1.0,
+              "max_steps": 6000,
+              "resolution": 224,
+              "local_resolution": 98,
+              "n_local_crops": 6,
+              "batch_size_per_gpu": 16,
+              "checkpoint_fractions": [
+                1.0
+              ],
+              "warmup_fraction": 0.05,
+              "weight_decay": 0.0001,
+              "momentum_teacher": 0.996,
+              "seed": 42,
+              "num_workers": 0,
+              "precision": "bf16",
+              "color_constancy_probs": [
+                [
+                  "identity",
+                  0.4
+                ],
+                [
+                  "gray_world",
+                  0.3
+                ],
+                [
+                  "shades_of_gray",
+                  0.3
+                ]
+              ],
+              "lesion_guided_crops": false,
+              "freeze_blocks": 8,
+              "layer_decay": 0.75,
+              "anchor_l2sp": 0.0001,
+              "anchor_distill": 1.0,
+              "tone_consistency_weight": 0.0,
+              "head_warmup_steps": 32,
+              "hue_jitter": 0.02,
+              "grad_checkpoint": false,
+              "checkpoint_every_steps": 500,
+              "exclude_ids_file": "",
+              "sampling_plan": "/home/jovyan/work/clf1_clinical_reference_20261024/config/ssl-overlay-v1/mixed-uniform.npz",
+              "sampling_plan_sha256": "d0491ef4d02799a018f5df9e804ce2d15c2b1c056c01838da787d734028a9e14",
+              "clinical_batch_quota": 4,
+              "mlflow_experiment": "obj2-ssl-pretraining",
+              "tracking_uri": ""
+            }
+          },
+          "source_sha256": {
+            "/home/jovyan/work/clf1_ssl_phone_20261024/code/src/dermssl/pretrain/__init__.py": "5c044a8305b46480e2a0a973a07aa8b7f955f35ec049b60489f61532729761d3",
+            "/home/jovyan/work/clf1_ssl_phone_20261024/code/src/dermssl/pretrain/budget.py": "c61e5a261cded090b47db8ce9c1bc2b2f1e6c08ecdafd153a1f096a60261f64a",
+            "/home/jovyan/work/clf1_ssl_phone_20261024/code/src/dermssl/pretrain/color_constancy.py": "4c5a34e2e2bbda351ae643a8d48e10062d5aeafd359321021996379ec3c6b71a",
+            "/home/jovyan/work/clf1_ssl_phone_20261024/code/src/dermssl/pretrain/config.py": "5e6e1194a04104eb68fbea24ee65775b679b811c29fb253def3cac17a6b96be1",
+            "/home/jovyan/work/clf1_ssl_phone_20261024/code/src/dermssl/pretrain/coverage_sampling.py": "7b22c4b4f210a8b4cf5b65ea159ae78329d4c950d9f771fa01ea78c3f24788ff",
+            "/home/jovyan/work/clf1_ssl_phone_20261024/code/src/dermssl/pretrain/d_controls.py": "9b35713a86e62ec137dcde8238d528a3762d8a680f44f6dc27cc14bef65f60c5",
+            "/home/jovyan/work/clf1_ssl_phone_20261024/code/src/dermssl/pretrain/image_input.py": "634d145dbc13f2004a9d130142d70013c0d3fc572618f4f4c36823d5de8ce0d2",
+            "/home/jovyan/work/clf1_ssl_phone_20261024/code/src/dermssl/pretrain/launch_guards.py": "7d377e8024202c402a039843378e8dc911dd19bee83c58e30ff27a6e1c7d5485",
+            "/home/jovyan/work/clf1_ssl_phone_20261024/code/src/dermssl/pretrain/lesion_guided.py": "4e2b44107ee008619daf5b057137f4cc225b55d289017ba04be699a7132f7bf3",
+            "/home/jovyan/work/clf1_ssl_phone_20261024/code/src/dermssl/pretrain/levers.py": "822239d3dc518f78c65f74a8456b2d05da6993d225e3d9d710a5fdd43297618b",
+            "/home/jovyan/work/clf1_ssl_phone_20261024/code/src/dermssl/pretrain/run_contract.py": "21aee7ae9bcb8e94127df010d4517383ca8a6c11c110f9b466328510fbfede1a",
+            "/home/jovyan/work/clf1_ssl_phone_20261024/code/src/dermssl/pretrain/sampling_contract.py": "4a3bbf250f5ebc49d5c7667fec0b50c751a87114f422828b00cb1ce5d4ff029b",
+            "/home/jovyan/work/clf1_ssl_phone_20261024/code/src/dermssl/pretrain/schedules.py": "9cc7f11dba863abb65dba7ec1f76493a8836ef7cdd9f49c4539f8f1a7169da85",
+            "/home/jovyan/work/clf1_ssl_phone_20261024/code/src/dermssl/pretrain/tone_transforms.py": "3bd6ee0bb04b4bdfc6a8560e9321a320739cfe60e0d49a9590fa1677e5f6d007",
+            "/home/jovyan/work/clf1_ssl_phone_20261024/code/src/dermssl/pretrain/torch_adaptation.py": "4b2263a21de5c63306f7fe4bef4a47e211bbe47a2381a2b86abf2bf07311f4d0",
+            "/home/jovyan/work/clf1_ssl_phone_20261024/code/src/dermssl/pretrain/torch_data.py": "418eded32da09dd260aad461fae3cce79dffd7124b2934d42fe5d18b2560326f",
+            "/home/jovyan/work/clf1_ssl_phone_20261024/code/src/dermssl/pretrain/torch_dino.py": "4d64085856c61aba9a62ac7b38737afe9f57d76548441615afdde47e60d4094c",
+            "/home/jovyan/work/clf1_ssl_phone_20261024/code/src/dermssl/pretrain/torch_loop.py": "b75fbc2d6c0a1fa14fc8c9377d12da43c82ae6fcec0b484377d4b4280b5209f2",
+            "/home/jovyan/work/clf1_ssl_phone_20261024/code/src/dermssl/pretrain/torch_monitor.py": "9b490d4714609ff8975d37b7412dc964334bc147ab0a8714aeb5efa59839ac07",
+            "/home/jovyan/work/clf1_ssl_phone_20261024/code/src/dermssl/pretrain/torch_resume.py": "ec92dc4d80f14df840d6eeb456393544383209fe8001b6e8b3f5496900cd6055",
+            "/home/jovyan/work/clf1_ssl_phone_20261024/code/src/dermssl/pretrain/torch_simsiam.py": "8e3fdf279e1cbe5a8d7af808b564aa60d9ea2bb176d107664b5c09dc8f2eadb3",
+            "/home/jovyan/work/clf1_ssl_phone_20261024/code/src/dermssl/pretrain/tracking.py": "50b0be91cf7ce37448d63ef1df6bdf79a3431d2210274d7051a5edd0c584e8f8",
+            "/home/jovyan/work/clf1_ssl_phone_20261024/code/src/dermssl/pretrain/v7_finals.py": "f45ad3c3e90f33a1a66398f60a206b08784d80576f4909b677f1cabd77cd5f0c",
+            "/home/jovyan/work/clf1_clinical_reference_20261024/scripts/tone_overlay_ssl_runtime.py": "bec1d9d75461ca6db4d91db9ddc1404d15b552597b70ad73921d4fede594f59d",
+            "/home/jovyan/work/clf1_clinical_reference_20261024/scripts/run_overlay_ssl.py": "4cde99ae19c47952d488f0dd492d2aed4fd6ae90cfa2c02b3ebfd9a13f377f5a"
+          },
+          "deterministic_algorithms": true,
+          "arm": "two_view_ssl",
+          "paired_factor_changed_fields": null,
+          "paired_factor_gate": "not_applicable",
+          "transformed_manifest_sha256": null,
+          "pool_frames": 34754
+        }
+      },
+      "last_scalar": {
+        "key": "max_memory_allocated_gib",
+        "value": 4.023751735687256,
+        "step": null
+      }
+    },
+    "tono_026_w1_s42_6000": {
+      "directory_exists": true,
+      "result.json": {
+        "sha256": "00710fef6978aa0b91a2e487d6774e00620ecf1105d16933e56edcb83a883eb0",
+        "data": {
+          "status": "COMPLETE",
+          "steps": 6000,
+          "allocated_gpu_hours": 1.7989616091575267,
+          "wrapper_sha256": "a9bc573975e1af8edd5de2a9e83c7d33c81a158f63d24f1b01c0af9ca0bc5405",
+          "backbone": "/home/jovyan/work/clf1_clinical_reference_20261024/runs/tono_026_w1_s42_6000/simsiam_dinov2_backbone_final.pt",
+          "backbone_sha256": "742a9fd8408654eeccf7b0e8f65c487eba57417dc3557bf789ecef6f69df6814",
+          "arm": "original_transformed_consistency",
+          "tone_consistency_weight": 1.0,
+          "paired_factor_changed_fields": [
+            "adaptation_mode",
+            "tone_consistency_weight",
+            "transformed_data_revision",
+            "transformed_image_root",
+            "transformed_manifest_path"
+          ],
+          "paired_factor_gate": "passed",
+          "coverage_summary": {
+            "keys": [
+              "counts",
+              "steps",
+              "domain_counts"
+            ],
+            "counts_sha256": "3628ccdf58dc4214e1e7190996c415a640aa178898f2f76bb32180572014d75d",
+            "steps": 6000
+          }
+        }
+      },
+      "resolved-params.json": {
+        "sha256": "0a3a2d0a232994abeb126ddcaff2c4f78377b9ee729e75dfb158372c8ac24587",
+        "data": {
+          "method": "simsiam_dinov2",
+          "image_root": "/home/jovyan/work/tone-mirror-20261103/full/mirror",
+          "output_dir": "/home/jovyan/work/clf1_clinical_reference_20261024/runs/tono_026_w1_s42_6000",
+          "split_hash": "8a83773bcbad5d9ba82e2aae103bede195cab7881975d9db6d03d09305897863",
+          "backbone": "dinov2_vitb14",
+          "initial_weights": "/home/jovyan/.cache/torch/hub/checkpoints/dinov2_vitb14_pretrain.pth",
+          "resume_checkpoint": "",
+          "data_revision": "60ae7343e883c232f1d39b97ea4518fc30acac761ad28b65ceeceb405d22b2fe",
+          "transformed_image_root": "/home/jovyan/work/tone-mirror-20261103/full/tone_s42",
+          "transformed_manifest_path": "/home/jovyan/work/tone-mirror-20261103/full/tone_s42/tone_transform_manifest.pool34754.json",
+          "transformed_data_revision": "71ddea783f7e6dc7df5862cb36e38cc7b0a895bd77d8839d1f3999168c3c4bb8",
+          "adaptation_mode": "original_transformed_consistency",
+          "consistency_weight": 1.0,
+          "max_steps": 6000,
+          "resolution": 224,
+          "local_resolution": 98,
+          "n_local_crops": 6,
+          "batch_size_per_gpu": 16,
+          "budget_gpu_hours": 8.0,
+          "checkpoint_fractions": [
+            1.0
+          ],
+          "warmup_fraction": 0.05,
+          "weight_decay": 0.0001,
+          "momentum_teacher": 0.996,
+          "seed": 42,
+          "num_workers": 0,
+          "precision": "bf16",
+          "color_constancy_probs": [
+            [
+              "identity",
+              0.4
+            ],
+            [
+              "gray_world",
+              0.3
+            ],
+            [
+              "shades_of_gray",
+              0.3
+            ]
+          ],
+          "lesion_guided_crops": false,
+          "freeze_blocks": 8,
+          "layer_decay": 0.75,
+          "anchor_l2sp": 0.0001,
+          "anchor_distill": 1.0,
+          "tone_consistency_weight": 1.0,
+          "head_warmup_steps": 32,
+          "hue_jitter": 0.02,
+          "grad_checkpoint": false,
+          "checkpoint_every_steps": 500,
+          "exclude_ids_file": "",
+          "sampling_plan": "/home/jovyan/work/clf1_clinical_reference_20261024/config/ssl-overlay-v1/mixed-uniform.npz",
+          "sampling_plan_sha256": "d0491ef4d02799a018f5df9e804ce2d15c2b1c056c01838da787d734028a9e14",
+          "clinical_batch_quota": 4,
+          "mlflow_experiment": "obj2-ssl-pretraining",
+          "tracking_uri": "",
+          "world_size": 1,
+          "effective_lr": 7.8125e-06
+        }
+      },
+      "launch-seal.json": {
+        "sha256": "ed5bd5adec98d3780814f345fcbfc1cdc7aebbad39e6c48c21da6f4d281aaba1",
+        "data": {
+          "wrapper_sha256": "a9bc573975e1af8edd5de2a9e83c7d33c81a158f63d24f1b01c0af9ca0bc5405",
+          "wrapper_sha256_is": "sha256 of the CONFIGURATION, not of this file; the name is inherited",
+          "config": {
+            "manifest": "/home/jovyan/work/clf1_clinical_reference_20261024/results/content-exclusion-overlay-v1-mirror/mixed-fit.jsonl",
+            "manifest_sha256": "bddfad110f8b0bbb56b202d9e3312b33980489cdd5ab8663ff3cb3891a47f0f7",
+            "overlay_receipt": "/home/jovyan/work/clf1_clinical_reference_20261024/results/content-exclusion-overlay-v1-mirror/receipt.json",
+            "overlay_receipt_sha256": "4cc78dbb521192abdee1c709ccca3d62414ba837e6552290c292ba57b345656d",
+            "lr_multiplier": 1,
+            "training_gpu_hours_limit": 4.0,
+            "base_config": {
+              "method": "simsiam_dinov2",
+              "image_root": "/home/jovyan/work/tone-mirror-20261103/full/mirror",
+              "output_dir": "/home/jovyan/work/clf1_clinical_reference_20261024/runs/tono_026_w1_s42_6000",
+              "split_hash": "8a83773bcbad5d9ba82e2aae103bede195cab7881975d9db6d03d09305897863",
+              "backbone": "dinov2_vitb14",
+              "initial_weights": "/home/jovyan/.cache/torch/hub/checkpoints/dinov2_vitb14_pretrain.pth",
+              "resume_checkpoint": "",
+              "data_revision": "60ae7343e883c232f1d39b97ea4518fc30acac761ad28b65ceeceb405d22b2fe",
+              "transformed_image_root": "/home/jovyan/work/tone-mirror-20261103/full/tone_s42",
+              "transformed_manifest_path": "/home/jovyan/work/tone-mirror-20261103/full/tone_s42/tone_transform_manifest.pool34754.json",
+              "transformed_data_revision": "71ddea783f7e6dc7df5862cb36e38cc7b0a895bd77d8839d1f3999168c3c4bb8",
+              "adaptation_mode": "original_transformed_consistency",
+              "consistency_weight": 1.0,
+              "max_steps": 6000,
+              "resolution": 224,
+              "local_resolution": 98,
+              "n_local_crops": 6,
+              "batch_size_per_gpu": 16,
+              "checkpoint_fractions": [
+                1.0
+              ],
+              "warmup_fraction": 0.05,
+              "weight_decay": 0.0001,
+              "momentum_teacher": 0.996,
+              "seed": 42,
+              "num_workers": 0,
+              "precision": "bf16",
+              "color_constancy_probs": [
+                [
+                  "identity",
+                  0.4
+                ],
+                [
+                  "gray_world",
+                  0.3
+                ],
+                [
+                  "shades_of_gray",
+                  0.3
+                ]
+              ],
+              "lesion_guided_crops": false,
+              "freeze_blocks": 8,
+              "layer_decay": 0.75,
+              "anchor_l2sp": 0.0001,
+              "anchor_distill": 1.0,
+              "tone_consistency_weight": 1.0,
+              "head_warmup_steps": 32,
+              "hue_jitter": 0.02,
+              "grad_checkpoint": false,
+              "checkpoint_every_steps": 500,
+              "exclude_ids_file": "",
+              "sampling_plan": "/home/jovyan/work/clf1_clinical_reference_20261024/config/ssl-overlay-v1/mixed-uniform.npz",
+              "sampling_plan_sha256": "d0491ef4d02799a018f5df9e804ce2d15c2b1c056c01838da787d734028a9e14",
+              "clinical_batch_quota": 4,
+              "mlflow_experiment": "obj2-ssl-pretraining",
+              "tracking_uri": "",
+              "budget_gpu_hours": 8.0
+            },
+            "control_resolved_params": "/home/jovyan/work/clf1_clinical_reference_20261024/runs/ctrl_tono_0_s42_6000/resolved-params.json",
+            "control_resolved_params_sha256": "cfebc9008c74e95639b2fe9f40d78ffa13dab22ed7397ea4f440cafb991b3708"
+          },
+          "source_sha256": {
+            "/home/jovyan/work/clf1_ssl_phone_20261024/code/src/dermssl/pretrain/__init__.py": "5c044a8305b46480e2a0a973a07aa8b7f955f35ec049b60489f61532729761d3",
+            "/home/jovyan/work/clf1_ssl_phone_20261024/code/src/dermssl/pretrain/budget.py": "c61e5a261cded090b47db8ce9c1bc2b2f1e6c08ecdafd153a1f096a60261f64a",
+            "/home/jovyan/work/clf1_ssl_phone_20261024/code/src/dermssl/pretrain/color_constancy.py": "4c5a34e2e2bbda351ae643a8d48e10062d5aeafd359321021996379ec3c6b71a",
+            "/home/jovyan/work/clf1_ssl_phone_20261024/code/src/dermssl/pretrain/config.py": "5e6e1194a04104eb68fbea24ee65775b679b811c29fb253def3cac17a6b96be1",
+            "/home/jovyan/work/clf1_ssl_phone_20261024/code/src/dermssl/pretrain/coverage_sampling.py": "7b22c4b4f210a8b4cf5b65ea159ae78329d4c950d9f771fa01ea78c3f24788ff",
+            "/home/jovyan/work/clf1_ssl_phone_20261024/code/src/dermssl/pretrain/d_controls.py": "9b35713a86e62ec137dcde8238d528a3762d8a680f44f6dc27cc14bef65f60c5",
+            "/home/jovyan/work/clf1_ssl_phone_20261024/code/src/dermssl/pretrain/image_input.py": "634d145dbc13f2004a9d130142d70013c0d3fc572618f4f4c36823d5de8ce0d2",
+            "/home/jovyan/work/clf1_ssl_phone_20261024/code/src/dermssl/pretrain/launch_guards.py": "7d377e8024202c402a039843378e8dc911dd19bee83c58e30ff27a6e1c7d5485",
+            "/home/jovyan/work/clf1_ssl_phone_20261024/code/src/dermssl/pretrain/lesion_guided.py": "4e2b44107ee008619daf5b057137f4cc225b55d289017ba04be699a7132f7bf3",
+            "/home/jovyan/work/clf1_ssl_phone_20261024/code/src/dermssl/pretrain/levers.py": "822239d3dc518f78c65f74a8456b2d05da6993d225e3d9d710a5fdd43297618b",
+            "/home/jovyan/work/clf1_ssl_phone_20261024/code/src/dermssl/pretrain/run_contract.py": "21aee7ae9bcb8e94127df010d4517383ca8a6c11c110f9b466328510fbfede1a",
+            "/home/jovyan/work/clf1_ssl_phone_20261024/code/src/dermssl/pretrain/sampling_contract.py": "4a3bbf250f5ebc49d5c7667fec0b50c751a87114f422828b00cb1ce5d4ff029b",
+            "/home/jovyan/work/clf1_ssl_phone_20261024/code/src/dermssl/pretrain/schedules.py": "9cc7f11dba863abb65dba7ec1f76493a8836ef7cdd9f49c4539f8f1a7169da85",
+            "/home/jovyan/work/clf1_ssl_phone_20261024/code/src/dermssl/pretrain/tone_transforms.py": "3bd6ee0bb04b4bdfc6a8560e9321a320739cfe60e0d49a9590fa1677e5f6d007",
+            "/home/jovyan/work/clf1_ssl_phone_20261024/code/src/dermssl/pretrain/torch_adaptation.py": "4b2263a21de5c63306f7fe4bef4a47e211bbe47a2381a2b86abf2bf07311f4d0",
+            "/home/jovyan/work/clf1_ssl_phone_20261024/code/src/dermssl/pretrain/torch_data.py": "418eded32da09dd260aad461fae3cce79dffd7124b2934d42fe5d18b2560326f",
+            "/home/jovyan/work/clf1_ssl_phone_20261024/code/src/dermssl/pretrain/torch_dino.py": "4d64085856c61aba9a62ac7b38737afe9f57d76548441615afdde47e60d4094c",
+            "/home/jovyan/work/clf1_ssl_phone_20261024/code/src/dermssl/pretrain/torch_loop.py": "b75fbc2d6c0a1fa14fc8c9377d12da43c82ae6fcec0b484377d4b4280b5209f2",
+            "/home/jovyan/work/clf1_ssl_phone_20261024/code/src/dermssl/pretrain/torch_monitor.py": "9b490d4714609ff8975d37b7412dc964334bc147ab0a8714aeb5efa59839ac07",
+            "/home/jovyan/work/clf1_ssl_phone_20261024/code/src/dermssl/pretrain/torch_resume.py": "ec92dc4d80f14df840d6eeb456393544383209fe8001b6e8b3f5496900cd6055",
+            "/home/jovyan/work/clf1_ssl_phone_20261024/code/src/dermssl/pretrain/torch_simsiam.py": "8e3fdf279e1cbe5a8d7af808b564aa60d9ea2bb176d107664b5c09dc8f2eadb3",
+            "/home/jovyan/work/clf1_ssl_phone_20261024/code/src/dermssl/pretrain/tracking.py": "50b0be91cf7ce37448d63ef1df6bdf79a3431d2210274d7051a5edd0c584e8f8",
+            "/home/jovyan/work/clf1_ssl_phone_20261024/code/src/dermssl/pretrain/v7_finals.py": "f45ad3c3e90f33a1a66398f60a206b08784d80576f4909b677f1cabd77cd5f0c",
+            "/home/jovyan/work/clf1_clinical_reference_20261024/scripts/tone_overlay_ssl_runtime.py": "bec1d9d75461ca6db4d91db9ddc1404d15b552597b70ad73921d4fede594f59d",
+            "/home/jovyan/work/clf1_clinical_reference_20261024/scripts/run_overlay_ssl.py": "4cde99ae19c47952d488f0dd492d2aed4fd6ae90cfa2c02b3ebfd9a13f377f5a"
+          },
+          "deterministic_algorithms": true,
+          "arm": "original_transformed_consistency",
+          "paired_factor_changed_fields": [
+            "adaptation_mode",
+            "tone_consistency_weight",
+            "transformed_data_revision",
+            "transformed_image_root",
+            "transformed_manifest_path"
+          ],
+          "paired_factor_gate": "passed",
+          "transformed_manifest_sha256": "6bc03227ea675127ed434b378ee02aa16d2e7cea60824dcd27dbc71a22815887",
+          "pool_frames": 34754
+        }
+      },
+      "last_scalar": {
+        "key": "max_memory_allocated_gib",
+        "value": 5.209225654602051,
+        "step": null
+      }
+    },
+    "tono_026_w01_s42_6000": {
+      "directory_exists": true,
+      "resolved-params.json": {
+        "sha256": "eb89e2766ac1e3a895f4d17455d2e1c51e41354344878907fc72c34fd8cf119b",
+        "data": {
+          "method": "simsiam_dinov2",
+          "image_root": "/home/jovyan/work/tone-mirror-20261103/full/mirror",
+          "output_dir": "/home/jovyan/work/clf1_clinical_reference_20261024/runs/tono_026_w01_s42_6000",
+          "split_hash": "8a83773bcbad5d9ba82e2aae103bede195cab7881975d9db6d03d09305897863",
+          "backbone": "dinov2_vitb14",
+          "initial_weights": "/home/jovyan/.cache/torch/hub/checkpoints/dinov2_vitb14_pretrain.pth",
+          "resume_checkpoint": "",
+          "data_revision": "60ae7343e883c232f1d39b97ea4518fc30acac761ad28b65ceeceb405d22b2fe",
+          "transformed_image_root": "/home/jovyan/work/tone-mirror-20261103/full/tone_s42",
+          "transformed_manifest_path": "/home/jovyan/work/tone-mirror-20261103/full/tone_s42/tone_transform_manifest.pool34754.json",
+          "transformed_data_revision": "71ddea783f7e6dc7df5862cb36e38cc7b0a895bd77d8839d1f3999168c3c4bb8",
+          "adaptation_mode": "original_transformed_consistency",
+          "consistency_weight": 1.0,
+          "max_steps": 6000,
+          "resolution": 224,
+          "local_resolution": 98,
+          "n_local_crops": 6,
+          "batch_size_per_gpu": 16,
+          "budget_gpu_hours": 8.0,
+          "checkpoint_fractions": [
+            1.0
+          ],
+          "warmup_fraction": 0.05,
+          "weight_decay": 0.0001,
+          "momentum_teacher": 0.996,
+          "seed": 42,
+          "num_workers": 0,
+          "precision": "bf16",
+          "color_constancy_probs": [
+            [
+              "identity",
+              0.4
+            ],
+            [
+              "gray_world",
+              0.3
+            ],
+            [
+              "shades_of_gray",
+              0.3
+            ]
+          ],
+          "lesion_guided_crops": false,
+          "freeze_blocks": 8,
+          "layer_decay": 0.75,
+          "anchor_l2sp": 0.0001,
+          "anchor_distill": 1.0,
+          "tone_consistency_weight": 0.1,
+          "head_warmup_steps": 32,
+          "hue_jitter": 0.02,
+          "grad_checkpoint": false,
+          "checkpoint_every_steps": 500,
+          "exclude_ids_file": "",
+          "sampling_plan": "/home/jovyan/work/clf1_clinical_reference_20261024/config/ssl-overlay-v1/mixed-uniform.npz",
+          "sampling_plan_sha256": "d0491ef4d02799a018f5df9e804ce2d15c2b1c056c01838da787d734028a9e14",
+          "clinical_batch_quota": 4,
+          "mlflow_experiment": "obj2-ssl-pretraining",
+          "tracking_uri": "",
+          "world_size": 1,
+          "effective_lr": 7.8125e-06
+        }
+      },
+      "launch-seal.json": {
+        "sha256": "8ecb6bf5c911765f38ca15e1704ed76aced75c327839b895e0da2457ec077d01",
+        "data": {
+          "wrapper_sha256": "8639bdb2f2a6bbe134316d3db018113b78f62e2c3145e8acdbdf98bf21fa4ce3",
+          "wrapper_sha256_is": "sha256 of the CONFIGURATION, not of this file; the name is inherited",
+          "config": {
+            "manifest": "/home/jovyan/work/clf1_clinical_reference_20261024/results/content-exclusion-overlay-v1-mirror/mixed-fit.jsonl",
+            "manifest_sha256": "bddfad110f8b0bbb56b202d9e3312b33980489cdd5ab8663ff3cb3891a47f0f7",
+            "overlay_receipt": "/home/jovyan/work/clf1_clinical_reference_20261024/results/content-exclusion-overlay-v1-mirror/receipt.json",
+            "overlay_receipt_sha256": "4cc78dbb521192abdee1c709ccca3d62414ba837e6552290c292ba57b345656d",
+            "lr_multiplier": 1,
+            "training_gpu_hours_limit": 4.0,
+            "base_config": {
+              "method": "simsiam_dinov2",
+              "image_root": "/home/jovyan/work/tone-mirror-20261103/full/mirror",
+              "output_dir": "/home/jovyan/work/clf1_clinical_reference_20261024/runs/tono_026_w01_s42_6000",
+              "split_hash": "8a83773bcbad5d9ba82e2aae103bede195cab7881975d9db6d03d09305897863",
+              "backbone": "dinov2_vitb14",
+              "initial_weights": "/home/jovyan/.cache/torch/hub/checkpoints/dinov2_vitb14_pretrain.pth",
+              "resume_checkpoint": "",
+              "data_revision": "60ae7343e883c232f1d39b97ea4518fc30acac761ad28b65ceeceb405d22b2fe",
+              "transformed_image_root": "/home/jovyan/work/tone-mirror-20261103/full/tone_s42",
+              "transformed_manifest_path": "/home/jovyan/work/tone-mirror-20261103/full/tone_s42/tone_transform_manifest.pool34754.json",
+              "transformed_data_revision": "71ddea783f7e6dc7df5862cb36e38cc7b0a895bd77d8839d1f3999168c3c4bb8",
+              "adaptation_mode": "original_transformed_consistency",
+              "consistency_weight": 1.0,
+              "max_steps": 6000,
+              "resolution": 224,
+              "local_resolution": 98,
+              "n_local_crops": 6,
+              "batch_size_per_gpu": 16,
+              "checkpoint_fractions": [
+                1.0
+              ],
+              "warmup_fraction": 0.05,
+              "weight_decay": 0.0001,
+              "momentum_teacher": 0.996,
+              "seed": 42,
+              "num_workers": 0,
+              "precision": "bf16",
+              "color_constancy_probs": [
+                [
+                  "identity",
+                  0.4
+                ],
+                [
+                  "gray_world",
+                  0.3
+                ],
+                [
+                  "shades_of_gray",
+                  0.3
+                ]
+              ],
+              "lesion_guided_crops": false,
+              "freeze_blocks": 8,
+              "layer_decay": 0.75,
+              "anchor_l2sp": 0.0001,
+              "anchor_distill": 1.0,
+              "tone_consistency_weight": 0.1,
+              "head_warmup_steps": 32,
+              "hue_jitter": 0.02,
+              "grad_checkpoint": false,
+              "checkpoint_every_steps": 500,
+              "exclude_ids_file": "",
+              "sampling_plan": "/home/jovyan/work/clf1_clinical_reference_20261024/config/ssl-overlay-v1/mixed-uniform.npz",
+              "sampling_plan_sha256": "d0491ef4d02799a018f5df9e804ce2d15c2b1c056c01838da787d734028a9e14",
+              "clinical_batch_quota": 4,
+              "mlflow_experiment": "obj2-ssl-pretraining",
+              "tracking_uri": "",
+              "budget_gpu_hours": 8.0
+            },
+            "control_resolved_params": "/home/jovyan/work/clf1_clinical_reference_20261024/runs/ctrl_tono_0_s42_6000/resolved-params.json",
+            "control_resolved_params_sha256": "cfebc9008c74e95639b2fe9f40d78ffa13dab22ed7397ea4f440cafb991b3708"
+          },
+          "source_sha256": {
+            "/home/jovyan/work/clf1_ssl_phone_20261024/code/src/dermssl/pretrain/__init__.py": "5c044a8305b46480e2a0a973a07aa8b7f955f35ec049b60489f61532729761d3",
+            "/home/jovyan/work/clf1_ssl_phone_20261024/code/src/dermssl/pretrain/budget.py": "c61e5a261cded090b47db8ce9c1bc2b2f1e6c08ecdafd153a1f096a60261f64a",
+            "/home/jovyan/work/clf1_ssl_phone_20261024/code/src/dermssl/pretrain/color_constancy.py": "4c5a34e2e2bbda351ae643a8d48e10062d5aeafd359321021996379ec3c6b71a",
+            "/home/jovyan/work/clf1_ssl_phone_20261024/code/src/dermssl/pretrain/config.py": "5e6e1194a04104eb68fbea24ee65775b679b811c29fb253def3cac17a6b96be1",
+            "/home/jovyan/work/clf1_ssl_phone_20261024/code/src/dermssl/pretrain/coverage_sampling.py": "7b22c4b4f210a8b4cf5b65ea159ae78329d4c950d9f771fa01ea78c3f24788ff",
+            "/home/jovyan/work/clf1_ssl_phone_20261024/code/src/dermssl/pretrain/d_controls.py": "9b35713a86e62ec137dcde8238d528a3762d8a680f44f6dc27cc14bef65f60c5",
+            "/home/jovyan/work/clf1_ssl_phone_20261024/code/src/dermssl/pretrain/image_input.py": "634d145dbc13f2004a9d130142d70013c0d3fc572618f4f4c36823d5de8ce0d2",
+            "/home/jovyan/work/clf1_ssl_phone_20261024/code/src/dermssl/pretrain/launch_guards.py": "7d377e8024202c402a039843378e8dc911dd19bee83c58e30ff27a6e1c7d5485",
+            "/home/jovyan/work/clf1_ssl_phone_20261024/code/src/dermssl/pretrain/lesion_guided.py": "4e2b44107ee008619daf5b057137f4cc225b55d289017ba04be699a7132f7bf3",
+            "/home/jovyan/work/clf1_ssl_phone_20261024/code/src/dermssl/pretrain/levers.py": "822239d3dc518f78c65f74a8456b2d05da6993d225e3d9d710a5fdd43297618b",
+            "/home/jovyan/work/clf1_ssl_phone_20261024/code/src/dermssl/pretrain/run_contract.py": "21aee7ae9bcb8e94127df010d4517383ca8a6c11c110f9b466328510fbfede1a",
+            "/home/jovyan/work/clf1_ssl_phone_20261024/code/src/dermssl/pretrain/sampling_contract.py": "4a3bbf250f5ebc49d5c7667fec0b50c751a87114f422828b00cb1ce5d4ff029b",
+            "/home/jovyan/work/clf1_ssl_phone_20261024/code/src/dermssl/pretrain/schedules.py": "9cc7f11dba863abb65dba7ec1f76493a8836ef7cdd9f49c4539f8f1a7169da85",
+            "/home/jovyan/work/clf1_ssl_phone_20261024/code/src/dermssl/pretrain/tone_transforms.py": "3bd6ee0bb04b4bdfc6a8560e9321a320739cfe60e0d49a9590fa1677e5f6d007",
+            "/home/jovyan/work/clf1_ssl_phone_20261024/code/src/dermssl/pretrain/torch_adaptation.py": "4b2263a21de5c63306f7fe4bef4a47e211bbe47a2381a2b86abf2bf07311f4d0",
+            "/home/jovyan/work/clf1_ssl_phone_20261024/code/src/dermssl/pretrain/torch_data.py": "418eded32da09dd260aad461fae3cce79dffd7124b2934d42fe5d18b2560326f",
+            "/home/jovyan/work/clf1_ssl_phone_20261024/code/src/dermssl/pretrain/torch_dino.py": "4d64085856c61aba9a62ac7b38737afe9f57d76548441615afdde47e60d4094c",
+            "/home/jovyan/work/clf1_ssl_phone_20261024/code/src/dermssl/pretrain/torch_loop.py": "b75fbc2d6c0a1fa14fc8c9377d12da43c82ae6fcec0b484377d4b4280b5209f2",
+            "/home/jovyan/work/clf1_ssl_phone_20261024/code/src/dermssl/pretrain/torch_monitor.py": "9b490d4714609ff8975d37b7412dc964334bc147ab0a8714aeb5efa59839ac07",
+            "/home/jovyan/work/clf1_ssl_phone_20261024/code/src/dermssl/pretrain/torch_resume.py": "ec92dc4d80f14df840d6eeb456393544383209fe8001b6e8b3f5496900cd6055",
+            "/home/jovyan/work/clf1_ssl_phone_20261024/code/src/dermssl/pretrain/torch_simsiam.py": "8e3fdf279e1cbe5a8d7af808b564aa60d9ea2bb176d107664b5c09dc8f2eadb3",
+            "/home/jovyan/work/clf1_ssl_phone_20261024/code/src/dermssl/pretrain/tracking.py": "50b0be91cf7ce37448d63ef1df6bdf79a3431d2210274d7051a5edd0c584e8f8",
+            "/home/jovyan/work/clf1_ssl_phone_20261024/code/src/dermssl/pretrain/v7_finals.py": "f45ad3c3e90f33a1a66398f60a206b08784d80576f4909b677f1cabd77cd5f0c",
+            "/home/jovyan/work/clf1_clinical_reference_20261024/scripts/tone_overlay_ssl_runtime.py": "bec1d9d75461ca6db4d91db9ddc1404d15b552597b70ad73921d4fede594f59d",
+            "/home/jovyan/work/clf1_clinical_reference_20261024/scripts/run_overlay_ssl.py": "4cde99ae19c47952d488f0dd492d2aed4fd6ae90cfa2c02b3ebfd9a13f377f5a"
+          },
+          "deterministic_algorithms": true,
+          "arm": "original_transformed_consistency",
+          "paired_factor_changed_fields": [
+            "adaptation_mode",
+            "tone_consistency_weight",
+            "transformed_data_revision",
+            "transformed_image_root",
+            "transformed_manifest_path"
+          ],
+          "paired_factor_gate": "passed",
+          "transformed_manifest_sha256": "6bc03227ea675127ed434b378ee02aa16d2e7cea60824dcd27dbc71a22815887",
+          "pool_frames": 34754
+        }
+      },
+      "last_scalar": {
+        "key": "images_per_gpu_hour",
+        "value": 54944.53807523135,
+        "step": 3700
+      }
+    },
+    "ctrl_nocc_s42_6000": {
+      "directory_exists": true,
+      "resolved-params.json": {
+        "sha256": "0f077d419beed0da660e4b9523f8993a613024a06523710edd1e6c471a28d017",
+        "data": {
+          "method": "simsiam_dinov2",
+          "image_root": "/home/jovyan/work/tone-mirror-20261103/full/mirror",
+          "output_dir": "/home/jovyan/work/clf1_clinical_reference_20261024/runs/ctrl_nocc_s42_6000",
+          "split_hash": "8a83773bcbad5d9ba82e2aae103bede195cab7881975d9db6d03d09305897863",
+          "backbone": "dinov2_vitb14",
+          "initial_weights": "/home/jovyan/.cache/torch/hub/checkpoints/dinov2_vitb14_pretrain.pth",
+          "resume_checkpoint": "",
+          "data_revision": "60ae7343e883c232f1d39b97ea4518fc30acac761ad28b65ceeceb405d22b2fe",
+          "transformed_image_root": "",
+          "transformed_manifest_path": "",
+          "transformed_data_revision": "",
+          "adaptation_mode": "two_view_ssl",
+          "consistency_weight": 1.0,
+          "max_steps": 6000,
+          "resolution": 224,
+          "local_resolution": 98,
+          "n_local_crops": 6,
+          "batch_size_per_gpu": 16,
+          "budget_gpu_hours": 8.0,
+          "checkpoint_fractions": [
+            1.0
+          ],
+          "warmup_fraction": 0.05,
+          "weight_decay": 0.0001,
+          "momentum_teacher": 0.996,
+          "seed": 42,
+          "num_workers": 0,
+          "precision": "bf16",
+          "color_constancy_probs": [
+            [
+              "identity",
+              1.0
+            ]
+          ],
+          "lesion_guided_crops": false,
+          "freeze_blocks": 8,
+          "layer_decay": 0.75,
+          "anchor_l2sp": 0.0001,
+          "anchor_distill": 1.0,
+          "tone_consistency_weight": 0.0,
+          "head_warmup_steps": 32,
+          "hue_jitter": 0.02,
+          "grad_checkpoint": false,
+          "checkpoint_every_steps": 500,
+          "exclude_ids_file": "",
+          "sampling_plan": "/home/jovyan/work/clf1_clinical_reference_20261024/config/ssl-overlay-v1/mixed-uniform.npz",
+          "sampling_plan_sha256": "d0491ef4d02799a018f5df9e804ce2d15c2b1c056c01838da787d734028a9e14",
+          "clinical_batch_quota": 4,
+          "mlflow_experiment": "obj2-ssl-pretraining",
+          "tracking_uri": "",
+          "world_size": 1,
+          "effective_lr": 7.8125e-06
+        }
+      },
+      "launch-seal.json": {
+        "sha256": "1fba119402fa50802195e6117fc467dd159fd7575b4510d4c2389a9111861967",
+        "data": {
+          "wrapper_sha256": "91452ad48f30b31a61f3a274878b9151707a0c2985a4cdbfc8cb264397ec4417",
+          "wrapper_sha256_is": "sha256 of the CONFIGURATION, not of this file; the name is inherited",
+          "config": {
+            "manifest": "/home/jovyan/work/clf1_clinical_reference_20261024/results/content-exclusion-overlay-v1-mirror/mixed-fit.jsonl",
+            "manifest_sha256": "bddfad110f8b0bbb56b202d9e3312b33980489cdd5ab8663ff3cb3891a47f0f7",
+            "overlay_receipt": "/home/jovyan/work/clf1_clinical_reference_20261024/results/content-exclusion-overlay-v1-mirror/receipt.json",
+            "overlay_receipt_sha256": "4cc78dbb521192abdee1c709ccca3d62414ba837e6552290c292ba57b345656d",
+            "lr_multiplier": 1,
+            "training_gpu_hours_limit": 4.0,
+            "base_config": {
+              "method": "simsiam_dinov2",
+              "image_root": "/home/jovyan/work/tone-mirror-20261103/full/mirror",
+              "output_dir": "/home/jovyan/work/clf1_clinical_reference_20261024/runs/ctrl_nocc_s42_6000",
+              "split_hash": "8a83773bcbad5d9ba82e2aae103bede195cab7881975d9db6d03d09305897863",
+              "backbone": "dinov2_vitb14",
+              "initial_weights": "/home/jovyan/.cache/torch/hub/checkpoints/dinov2_vitb14_pretrain.pth",
+              "resume_checkpoint": "",
+              "data_revision": "60ae7343e883c232f1d39b97ea4518fc30acac761ad28b65ceeceb405d22b2fe",
+              "transformed_image_root": "",
+              "transformed_manifest_path": "",
+              "transformed_data_revision": "",
+              "adaptation_mode": "two_view_ssl",
+              "consistency_weight": 1.0,
+              "max_steps": 6000,
+              "resolution": 224,
+              "local_resolution": 98,
+              "n_local_crops": 6,
+              "batch_size_per_gpu": 16,
+              "checkpoint_fractions": [
+                1.0
+              ],
+              "warmup_fraction": 0.05,
+              "weight_decay": 0.0001,
+              "momentum_teacher": 0.996,
+              "seed": 42,
+              "num_workers": 0,
+              "precision": "bf16",
+              "color_constancy_probs": [
+                [
+                  "identity",
+                  1.0
+                ]
+              ],
+              "lesion_guided_crops": false,
+              "freeze_blocks": 8,
+              "layer_decay": 0.75,
+              "anchor_l2sp": 0.0001,
+              "anchor_distill": 1.0,
+              "tone_consistency_weight": 0.0,
+              "head_warmup_steps": 32,
+              "hue_jitter": 0.02,
+              "grad_checkpoint": false,
+              "checkpoint_every_steps": 500,
+              "exclude_ids_file": "",
+              "sampling_plan": "/home/jovyan/work/clf1_clinical_reference_20261024/config/ssl-overlay-v1/mixed-uniform.npz",
+              "sampling_plan_sha256": "d0491ef4d02799a018f5df9e804ce2d15c2b1c056c01838da787d734028a9e14",
+              "clinical_batch_quota": 4,
+              "mlflow_experiment": "obj2-ssl-pretraining",
+              "tracking_uri": ""
+            }
+          },
+          "source_sha256": {
+            "/home/jovyan/work/clf1_ssl_phone_20261024/code/src/dermssl/pretrain/__init__.py": "5c044a8305b46480e2a0a973a07aa8b7f955f35ec049b60489f61532729761d3",
+            "/home/jovyan/work/clf1_ssl_phone_20261024/code/src/dermssl/pretrain/budget.py": "c61e5a261cded090b47db8ce9c1bc2b2f1e6c08ecdafd153a1f096a60261f64a",
+            "/home/jovyan/work/clf1_ssl_phone_20261024/code/src/dermssl/pretrain/color_constancy.py": "4c5a34e2e2bbda351ae643a8d48e10062d5aeafd359321021996379ec3c6b71a",
+            "/home/jovyan/work/clf1_ssl_phone_20261024/code/src/dermssl/pretrain/config.py": "5e6e1194a04104eb68fbea24ee65775b679b811c29fb253def3cac17a6b96be1",
+            "/home/jovyan/work/clf1_ssl_phone_20261024/code/src/dermssl/pretrain/coverage_sampling.py": "7b22c4b4f210a8b4cf5b65ea159ae78329d4c950d9f771fa01ea78c3f24788ff",
+            "/home/jovyan/work/clf1_ssl_phone_20261024/code/src/dermssl/pretrain/d_controls.py": "9b35713a86e62ec137dcde8238d528a3762d8a680f44f6dc27cc14bef65f60c5",
+            "/home/jovyan/work/clf1_ssl_phone_20261024/code/src/dermssl/pretrain/image_input.py": "634d145dbc13f2004a9d130142d70013c0d3fc572618f4f4c36823d5de8ce0d2",
+            "/home/jovyan/work/clf1_ssl_phone_20261024/code/src/dermssl/pretrain/launch_guards.py": "7d377e8024202c402a039843378e8dc911dd19bee83c58e30ff27a6e1c7d5485",
+            "/home/jovyan/work/clf1_ssl_phone_20261024/code/src/dermssl/pretrain/lesion_guided.py": "4e2b44107ee008619daf5b057137f4cc225b55d289017ba04be699a7132f7bf3",
+            "/home/jovyan/work/clf1_ssl_phone_20261024/code/src/dermssl/pretrain/levers.py": "822239d3dc518f78c65f74a8456b2d05da6993d225e3d9d710a5fdd43297618b",
+            "/home/jovyan/work/clf1_ssl_phone_20261024/code/src/dermssl/pretrain/run_contract.py": "21aee7ae9bcb8e94127df010d4517383ca8a6c11c110f9b466328510fbfede1a",
+            "/home/jovyan/work/clf1_ssl_phone_20261024/code/src/dermssl/pretrain/sampling_contract.py": "4a3bbf250f5ebc49d5c7667fec0b50c751a87114f422828b00cb1ce5d4ff029b",
+            "/home/jovyan/work/clf1_ssl_phone_20261024/code/src/dermssl/pretrain/schedules.py": "9cc7f11dba863abb65dba7ec1f76493a8836ef7cdd9f49c4539f8f1a7169da85",
+            "/home/jovyan/work/clf1_ssl_phone_20261024/code/src/dermssl/pretrain/tone_transforms.py": "3bd6ee0bb04b4bdfc6a8560e9321a320739cfe60e0d49a9590fa1677e5f6d007",
+            "/home/jovyan/work/clf1_ssl_phone_20261024/code/src/dermssl/pretrain/torch_adaptation.py": "4b2263a21de5c63306f7fe4bef4a47e211bbe47a2381a2b86abf2bf07311f4d0",
+            "/home/jovyan/work/clf1_ssl_phone_20261024/code/src/dermssl/pretrain/torch_data.py": "418eded32da09dd260aad461fae3cce79dffd7124b2934d42fe5d18b2560326f",
+            "/home/jovyan/work/clf1_ssl_phone_20261024/code/src/dermssl/pretrain/torch_dino.py": "4d64085856c61aba9a62ac7b38737afe9f57d76548441615afdde47e60d4094c",
+            "/home/jovyan/work/clf1_ssl_phone_20261024/code/src/dermssl/pretrain/torch_loop.py": "b75fbc2d6c0a1fa14fc8c9377d12da43c82ae6fcec0b484377d4b4280b5209f2",
+            "/home/jovyan/work/clf1_ssl_phone_20261024/code/src/dermssl/pretrain/torch_monitor.py": "9b490d4714609ff8975d37b7412dc964334bc147ab0a8714aeb5efa59839ac07",
+            "/home/jovyan/work/clf1_ssl_phone_20261024/code/src/dermssl/pretrain/torch_resume.py": "ec92dc4d80f14df840d6eeb456393544383209fe8001b6e8b3f5496900cd6055",
+            "/home/jovyan/work/clf1_ssl_phone_20261024/code/src/dermssl/pretrain/torch_simsiam.py": "8e3fdf279e1cbe5a8d7af808b564aa60d9ea2bb176d107664b5c09dc8f2eadb3",
+            "/home/jovyan/work/clf1_ssl_phone_20261024/code/src/dermssl/pretrain/tracking.py": "50b0be91cf7ce37448d63ef1df6bdf79a3431d2210274d7051a5edd0c584e8f8",
+            "/home/jovyan/work/clf1_ssl_phone_20261024/code/src/dermssl/pretrain/v7_finals.py": "f45ad3c3e90f33a1a66398f60a206b08784d80576f4909b677f1cabd77cd5f0c",
+            "/home/jovyan/work/clf1_clinical_reference_20261024/scripts/tone_overlay_ssl_runtime.py": "bec1d9d75461ca6db4d91db9ddc1404d15b552597b70ad73921d4fede594f59d",
+            "/home/jovyan/work/clf1_clinical_reference_20261024/scripts/run_overlay_ssl.py": "4cde99ae19c47952d488f0dd492d2aed4fd6ae90cfa2c02b3ebfd9a13f377f5a"
+          },
+          "deterministic_algorithms": true,
+          "arm": "two_view_ssl",
+          "paired_factor_changed_fields": null,
+          "paired_factor_gate": "not_applicable",
+          "transformed_manifest_sha256": null,
+          "pool_frames": 34754
+        }
+      },
+      "last_scalar": {
+        "key": "images_per_gpu_hour",
+        "value": 83426.2388608092,
+        "step": 1300
+      }
+    },
+    "tono_nocc_w1_s42_6000": {
+      "directory_exists": false
+    },
+    "ssl_overlay_A_s42_6000_v1": {
+      "directory_exists": true,
+      "result.json": {
+        "sha256": "465f245c6a187bf867e8a2f6b7be097403bec8ff81122e8988f6b13e20af8c92",
+        "data": {
+          "status": "COMPLETE",
+          "steps": 6000,
+          "allocated_gpu_hours": 0.2253269674613451,
+          "wrapper_sha256": "8b34a29c9dd26d0078983e0a3a49144d30ea0ad0d3ba5d8b8c120bbbed4c535e",
+          "backbone": "/home/jovyan/work/clf1_clinical_reference_20261024/runs/ssl_overlay_A_s42_6000_v1/simsiam_dinov2_backbone_final.pt",
+          "backbone_sha256": "09c15345b937d2f07ee91d08820d8499c3468bc2ab6949ac64f41ded699f41b7",
+          "coverage_summary": {
+            "keys": [
+              "counts",
+              "steps",
+              "domain_counts"
+            ],
+            "counts_sha256": "3628ccdf58dc4214e1e7190996c415a640aa178898f2f76bb32180572014d75d",
+            "steps": 6000
+          }
+        }
+      },
+      "resolved-params.json": {
+        "sha256": "2a939acfc065446c187bd097f94dd2eb73fa18a8170c112a33c16f11ec6fb269",
+        "data": {
+          "method": "simsiam_dinov2",
+          "image_root": "/home/jovyan/work/clf1_clinical_reference_20261024/results/content-exclusion-overlay-v1",
+          "output_dir": "/home/jovyan/work/clf1_clinical_reference_20261024/runs/ssl_overlay_A_s42_6000_v1",
+          "split_hash": "8a83773bcbad5d9ba82e2aae103bede195cab7881975d9db6d03d09305897863",
+          "backbone": "dinov2_vitb14",
+          "initial_weights": "/home/jovyan/.cache/torch/hub/checkpoints/dinov2_vitb14_pretrain.pth",
+          "resume_checkpoint": "/home/jovyan/work/clf1_clinical_reference_20261024/runs/ssl_overlay_A_s42_6000_v1/resume.pt",
+          "data_revision": "afcfab263229f8bf08ffb412344e49a70d650f880b518d88e1078a8d1201eabb",
+          "transformed_image_root": "",
+          "transformed_manifest_path": "",
+          "transformed_data_revision": "",
+          "adaptation_mode": "two_view_ssl",
+          "consistency_weight": 1.0,
+          "max_steps": 6000,
+          "resolution": 224,
+          "local_resolution": 98,
+          "n_local_crops": 6,
+          "batch_size_per_gpu": 16,
+          "budget_gpu_hours": null,
+          "checkpoint_fractions": [
+            1.0
+          ],
+          "warmup_fraction": 0.05,
+          "weight_decay": 0.0001,
+          "momentum_teacher": 0.996,
+          "seed": 42,
+          "num_workers": 0,
+          "precision": "bf16",
+          "color_constancy_probs": "identity:0.4,gray_world:0.3,shades_of_gray:0.3",
+          "lesion_guided_crops": false,
+          "freeze_blocks": 8,
+          "layer_decay": 0.75,
+          "anchor_l2sp": 0.0001,
+          "anchor_distill": 1.0,
+          "tone_consistency_weight": 0.0,
+          "head_warmup_steps": 32,
+          "hue_jitter": 0.02,
+          "grad_checkpoint": false,
+          "checkpoint_every_steps": 500,
+          "exclude_ids_file": "",
+          "sampling_plan": "/home/jovyan/work/clf1_clinical_reference_20261024/config/ssl-overlay-v1/mixed-uniform.npz",
+          "sampling_plan_sha256": "d0491ef4d02799a018f5df9e804ce2d15c2b1c056c01838da787d734028a9e14",
+          "clinical_batch_quota": 4,
+          "mlflow_experiment": "obj2-ssl-pretraining",
+          "tracking_uri": "",
+          "world_size": 1,
+          "effective_lr": 7.8125e-06
+        }
+      },
+      "launch-seal.json": {
+        "sha256": "55428520de6be4eeb02d874be6b9e56d45da1a4b5494606dcacf846fed38aa86",
+        "data": {
+          "wrapper_sha256": "8b34a29c9dd26d0078983e0a3a49144d30ea0ad0d3ba5d8b8c120bbbed4c535e",
+          "config": {
+            "base_config": {
+              "method": "simsiam_dinov2",
+              "backbone": "dinov2_vitb14",
+              "initial_weights": "/home/jovyan/.cache/torch/hub/checkpoints/dinov2_vitb14_pretrain.pth",
+              "image_root": "/home/jovyan/work/clf1_clinical_reference_20261024/results/content-exclusion-overlay-v1",
+              "output_dir": "/home/jovyan/work/clf1_clinical_reference_20261024/runs/ssl_overlay_A_s42_6000_v1",
+              "split_hash": "8a83773bcbad5d9ba82e2aae103bede195cab7881975d9db6d03d09305897863",
+              "data_revision": "afcfab263229f8bf08ffb412344e49a70d650f880b518d88e1078a8d1201eabb",
+              "max_steps": 6000,
+              "batch_size_per_gpu": 16,
+              "budget_gpu_hours": null,
+              "checkpoint_fractions": [
+                1.0
+              ],
+              "checkpoint_every_steps": 500,
+              "num_workers": 0,
+              "precision": "bf16",
+              "seed": 42,
+              "freeze_blocks": 8,
+              "layer_decay": 0.75,
+              "anchor_l2sp": 0.0001,
+              "anchor_distill": 1.0,
+              "tone_consistency_weight": 0.0,
+              "head_warmup_steps": 32,
+              "hue_jitter": 0.02,
+              "grad_checkpoint": false,
+              "lesion_guided_crops": false,
+              "sampling_plan": "/home/jovyan/work/clf1_clinical_reference_20261024/config/ssl-overlay-v1/mixed-uniform.npz",
+              "sampling_plan_sha256": "d0491ef4d02799a018f5df9e804ce2d15c2b1c056c01838da787d734028a9e14",
+              "clinical_batch_quota": 4,
+              "resume_checkpoint": "/home/jovyan/work/clf1_clinical_reference_20261024/runs/ssl_overlay_A_s42_6000_v1/resume.pt"
+            },
+            "manifest": "/home/jovyan/work/clf1_clinical_reference_20261024/config/ssl-overlay-v1/mixed-fit.jsonl",
+            "manifest_sha256": "afcfab263229f8bf08ffb412344e49a70d650f880b518d88e1078a8d1201eabb",
+            "overlay_receipt": "/home/jovyan/work/clf1_clinical_reference_20261024/results/content-exclusion-overlay-v1/receipt.json",
+            "overlay_receipt_sha256": "ac68427cdd27643cd667c7ff3ac809a3cf71bf37653c6c9b58efeaec3eaca551",
+            "lr_multiplier": 1,
+            "training_gpu_hours_limit": 1.3,
+            "resume": true
+          },
+          "source_sha256": {
+            "/home/jovyan/work/clf1_ssl_phone_20261024/code/src/dermssl/pretrain/__init__.py": "5c044a8305b46480e2a0a973a07aa8b7f955f35ec049b60489f61532729761d3",
+            "/home/jovyan/work/clf1_ssl_phone_20261024/code/src/dermssl/pretrain/budget.py": "c61e5a261cded090b47db8ce9c1bc2b2f1e6c08ecdafd153a1f096a60261f64a",
+            "/home/jovyan/work/clf1_ssl_phone_20261024/code/src/dermssl/pretrain/color_constancy.py": "4c5a34e2e2bbda351ae643a8d48e10062d5aeafd359321021996379ec3c6b71a",
+            "/home/jovyan/work/clf1_ssl_phone_20261024/code/src/dermssl/pretrain/config.py": "5e6e1194a04104eb68fbea24ee65775b679b811c29fb253def3cac17a6b96be1",
+            "/home/jovyan/work/clf1_ssl_phone_20261024/code/src/dermssl/pretrain/coverage_sampling.py": "7b22c4b4f210a8b4cf5b65ea159ae78329d4c950d9f771fa01ea78c3f24788ff",
+            "/home/jovyan/work/clf1_ssl_phone_20261024/code/src/dermssl/pretrain/d_controls.py": "9b35713a86e62ec137dcde8238d528a3762d8a680f44f6dc27cc14bef65f60c5",
+            "/home/jovyan/work/clf1_ssl_phone_20261024/code/src/dermssl/pretrain/image_input.py": "634d145dbc13f2004a9d130142d70013c0d3fc572618f4f4c36823d5de8ce0d2",
+            "/home/jovyan/work/clf1_ssl_phone_20261024/code/src/dermssl/pretrain/launch_guards.py": "7d377e8024202c402a039843378e8dc911dd19bee83c58e30ff27a6e1c7d5485",
+            "/home/jovyan/work/clf1_ssl_phone_20261024/code/src/dermssl/pretrain/lesion_guided.py": "4e2b44107ee008619daf5b057137f4cc225b55d289017ba04be699a7132f7bf3",
+            "/home/jovyan/work/clf1_ssl_phone_20261024/code/src/dermssl/pretrain/levers.py": "822239d3dc518f78c65f74a8456b2d05da6993d225e3d9d710a5fdd43297618b",
+            "/home/jovyan/work/clf1_ssl_phone_20261024/code/src/dermssl/pretrain/run_contract.py": "21aee7ae9bcb8e94127df010d4517383ca8a6c11c110f9b466328510fbfede1a",
+            "/home/jovyan/work/clf1_ssl_phone_20261024/code/src/dermssl/pretrain/sampling_contract.py": "4a3bbf250f5ebc49d5c7667fec0b50c751a87114f422828b00cb1ce5d4ff029b",
+            "/home/jovyan/work/clf1_ssl_phone_20261024/code/src/dermssl/pretrain/schedules.py": "9cc7f11dba863abb65dba7ec1f76493a8836ef7cdd9f49c4539f8f1a7169da85",
+            "/home/jovyan/work/clf1_ssl_phone_20261024/code/src/dermssl/pretrain/tone_transforms.py": "3bd6ee0bb04b4bdfc6a8560e9321a320739cfe60e0d49a9590fa1677e5f6d007",
+            "/home/jovyan/work/clf1_ssl_phone_20261024/code/src/dermssl/pretrain/torch_adaptation.py": "4b2263a21de5c63306f7fe4bef4a47e211bbe47a2381a2b86abf2bf07311f4d0",
+            "/home/jovyan/work/clf1_ssl_phone_20261024/code/src/dermssl/pretrain/torch_data.py": "418eded32da09dd260aad461fae3cce79dffd7124b2934d42fe5d18b2560326f",
+            "/home/jovyan/work/clf1_ssl_phone_20261024/code/src/dermssl/pretrain/torch_dino.py": "4d64085856c61aba9a62ac7b38737afe9f57d76548441615afdde47e60d4094c",
+            "/home/jovyan/work/clf1_ssl_phone_20261024/code/src/dermssl/pretrain/torch_loop.py": "b75fbc2d6c0a1fa14fc8c9377d12da43c82ae6fcec0b484377d4b4280b5209f2",
+            "/home/jovyan/work/clf1_ssl_phone_20261024/code/src/dermssl/pretrain/torch_monitor.py": "9b490d4714609ff8975d37b7412dc964334bc147ab0a8714aeb5efa59839ac07",
+            "/home/jovyan/work/clf1_ssl_phone_20261024/code/src/dermssl/pretrain/torch_resume.py": "ec92dc4d80f14df840d6eeb456393544383209fe8001b6e8b3f5496900cd6055",
+            "/home/jovyan/work/clf1_ssl_phone_20261024/code/src/dermssl/pretrain/torch_simsiam.py": "8e3fdf279e1cbe5a8d7af808b564aa60d9ea2bb176d107664b5c09dc8f2eadb3",
+            "/home/jovyan/work/clf1_ssl_phone_20261024/code/src/dermssl/pretrain/tracking.py": "50b0be91cf7ce37448d63ef1df6bdf79a3431d2210274d7051a5edd0c584e8f8",
+            "/home/jovyan/work/clf1_ssl_phone_20261024/code/src/dermssl/pretrain/v7_finals.py": "f45ad3c3e90f33a1a66398f60a206b08784d80576f4909b677f1cabd77cd5f0c",
+            "/home/jovyan/work/clf1_clinical_reference_20261024/scripts/overlay_ssl_runtime.py": "6aa8787e74b540d6bad005bdb62c345099489f00d159acbff250cdc285510a35",
+            "/home/jovyan/work/clf1_clinical_reference_20261024/scripts/run_overlay_ssl.py": "4cde99ae19c47952d488f0dd492d2aed4fd6ae90cfa2c02b3ebfd9a13f377f5a"
+          },
+          "deterministic_algorithms": true
+        }
+      },
+      "last_scalar": {
+        "key": "max_memory_allocated_gib",
+        "value": 4.019120693206787,
+        "step": null
+      }
+    }
+  },
+  "sources": {
+    "/home/jovyan/work/ddi-20261105/ddi_tone_gap.json": {
+      "sha256": "1f68f6ec907379243491859424f10eb4f29b21990ad74808285dceee3b76201b",
+      "data": {
+        "ddi_composition": {
+          "12": {
+            "malignant": 49,
+            "n": 208
+          },
+          "34": {
+            "malignant": 74,
+            "n": 241
+          },
+          "56": {
+            "malignant": 48,
+            "n": 207
+          }
+        },
+        "protocol": {
+          "evaluate": "DDI, all 656, binary malignant/benign, zero-shot",
+          "primary_quantity": "sensitivity per phototype bin; gap = FST I-II minus FST V-VI",
+          "two_training_sources": "pad_adapt is the valid one, same clinical-photography modality as DDI. ham_dev is dermoscopy and is reported only because its failure is the evidence of the domain shift.",
+          "why_not_the_368_mapped": "mapping to HAM's seven classes keeps 61% of FST I-II and 35% of FST V-VI and drops the darkest bin's malignant rate from 23.2% to 13.7%"
+        },
+        "trained_on": {
+          "ham_dev": {
+            "arms": {
+              "control": {
+                "by_phototype": {
+                  "12": {
+                    "balanced_accuracy": 0.558079835707868,
+                    "n": 208,
+                    "n_malignant": 49,
+                    "sensitivity": 0.12244897959183673,
+                    "specificity": 0.9937106918238994
+                  },
+                  "34": {
+                    "balanced_accuracy": 0.5540540540540541,
+                    "n": 241,
+                    "n_malignant": 74,
+                    "sensitivity": 0.10810810810810811,
+                    "specificity": 1.0
+                  },
+                  "56": {
+                    "balanced_accuracy": 0.5060927672955975,
+                    "n": 207,
+                    "n_malignant": 48,
+                    "sensitivity": 0.0625,
+                    "specificity": 0.949685534591195
+                  }
+                },
+                "gap_balanced_accuracy_light_minus_dark": 0.05198706841227052,
+                "gap_sensitivity_light_minus_dark": 0.05994897959183673,
+                "overall": {
+                  "balanced_accuracy": 0.5404292518237174,
+                  "n": 656,
+                  "n_malignant": 171,
+                  "sensitivity": 0.09941520467836257,
+                  "specificity": 0.9814432989690721
+                }
+              },
+              "tono_w1": {
+                "by_phototype": {
+                  "12": {
+                    "balanced_accuracy": 0.5549351816198177,
+                    "n": 208,
+                    "n_malignant": 49,
+                    "sensitivity": 0.12244897959183673,
+                    "specificity": 0.9874213836477987
+                  },
+                  "34": {
+                    "balanced_accuracy": 0.5608108108108109,
+                    "n": 241,
+                    "n_malignant": 74,
+                    "sensitivity": 0.12162162162162163,
+                    "specificity": 1.0
+                  },
+                  "56": {
+                    "balanced_accuracy": 0.5133647798742138,
+                    "n": 207,
+                    "n_malignant": 48,
+                    "sensitivity": 0.08333333333333333,
+                    "specificity": 0.9433962264150944
+                  }
+                },
+                "gap_balanced_accuracy_light_minus_dark": 0.04157040174560389,
+                "gap_sensitivity_light_minus_dark": 0.0391156462585034,
+                "overall": {
+                  "balanced_accuracy": 0.5442153493699885,
+                  "n": 656,
+                  "n_malignant": 171,
+                  "sensitivity": 0.1111111111111111,
+                  "specificity": 0.977319587628866
+                }
+              }
+            },
+            "bootstrap": {
+              "gap_change_treated_minus_control": {
+                "ci95_high": 0.0,
+                "ci95_low": -0.07317073170731707,
+                "fraction_narrowing_the_gap": 0.6325,
+                "mean": -0.021243379028275642,
+                "n_boot": 2000,
+                "reading": "negative means the treatment NARROWED the phototype gap"
+              },
+              "gap_control": {
+                "ci95_high": 0.1731374445329389,
+                "ci95_low": -0.061113945578231285,
+                "mean": 0.05964994977981144,
+                "n_boot": 2000
+              },
+              "gap_tono_w1": {
+                "ci95_high": 0.1574510606206476,
+                "ci95_low": -0.08695872205597606,
+                "mean": 0.0384065707515358,
+                "n_boot": 2000
+              }
+            },
+            "malignant_classes": [
+              "akiec",
+              "bcc",
+              "mel"
+            ],
+            "n_train": 1528,
+            "n_train_malignant": 303,
+            "transfer_note": "Balanced accuracy at or below 0.60 on the control arm: the reader barely beats chance on DDI, so a gap computed here compares two near-constant predictors and must NOT be reported as a fairness result.",
+            "transfer_usable": false
+          },
+          "pad_adapt": {
+            "arms": {
+              "control": {
+                "by_phototype": {
+                  "12": {
+                    "balanced_accuracy": 0.568797330252856,
+                    "n": 208,
+                    "n_malignant": 49,
+                    "sensitivity": 0.4897959183673469,
+                    "specificity": 0.6477987421383649
+                  },
+                  "34": {
+                    "balanced_accuracy": 0.6744618870367374,
+                    "n": 241,
+                    "n_malignant": 74,
+                    "sensitivity": 0.5405405405405406,
+                    "specificity": 0.8083832335329342
+                  },
+                  "56": {
+                    "balanced_accuracy": 0.6625393081761006,
+                    "n": 207,
+                    "n_malignant": 48,
+                    "sensitivity": 0.6458333333333334,
+                    "specificity": 0.679245283018868
+                  }
+                },
+                "gap_balanced_accuracy_light_minus_dark": -0.09374197792324468,
+                "gap_sensitivity_light_minus_dark": -0.15603741496598644,
+                "overall": {
+                  "balanced_accuracy": 0.6344788087056128,
+                  "n": 656,
+                  "n_malignant": 171,
+                  "sensitivity": 0.5555555555555556,
+                  "specificity": 0.7134020618556701
+                }
+              },
+              "tono_w1": {
+                "by_phototype": {
+                  "12": {
+                    "balanced_accuracy": 0.5656526761648055,
+                    "n": 208,
+                    "n_malignant": 49,
+                    "sensitivity": 0.4897959183673469,
+                    "specificity": 0.6415094339622642
+                  },
+                  "34": {
+                    "balanced_accuracy": 0.684212655769542,
+                    "n": 241,
+                    "n_malignant": 74,
+                    "sensitivity": 0.5540540540540541,
+                    "specificity": 0.8143712574850299
+                  },
+                  "56": {
+                    "balanced_accuracy": 0.634433962264151,
+                    "n": 207,
+                    "n_malignant": 48,
+                    "sensitivity": 0.5833333333333334,
+                    "specificity": 0.6855345911949686
+                  }
+                },
+                "gap_balanced_accuracy_light_minus_dark": -0.06878128609934553,
+                "gap_sensitivity_light_minus_dark": -0.09353741496598644,
+                "overall": {
+                  "balanced_accuracy": 0.6296617833242901,
+                  "n": 656,
+                  "n_malignant": 171,
+                  "sensitivity": 0.543859649122807,
+                  "specificity": 0.7154639175257732
+                }
+              }
+            },
+            "bootstrap": {
+              "gap_change_treated_minus_control": {
+                "ci95_high": 0.13953488372093015,
+                "ci95_low": 0.0,
+                "fraction_narrowing_the_gap": 0.0,
+                "mean": 0.061875316542830266,
+                "n_boot": 2000,
+                "reading": "negative means the treatment NARROWED the phototype gap"
+              },
+              "gap_control": {
+                "ci95_high": 0.04545341123798553,
+                "ci95_low": -0.3660917207792208,
+                "mean": -0.16053035330314788,
+                "n_boot": 2000
+              },
+              "gap_tono_w1": {
+                "ci95_high": 0.10306556519138736,
+                "ci95_low": -0.31048703770485236,
+                "mean": -0.09865503676031759,
+                "n_boot": 2000
+              }
+            },
+            "malignant_classes": [
+              "ACK",
+              "BCC",
+              "MEL",
+              "SCC"
+            ],
+            "n_train": 1134,
+            "n_train_malignant": 902,
+            "transfer_note": null,
+            "transfer_usable": true
+          }
+        }
+      }
+    },
+    "/home/jovyan/work/source-fit-revision-20261104/delta_tono.json": {
+      "sha256": "e2b3903138578fa7997f8fed0ad36bcb9221c1a56db92f37ff517d30c4ea9a8a",
+      "data": {
+        "ham_dev": {
+          "PRESPECIFIED_SENSITIVITY_subset_ge_090": {
+            "bootstrap": {
+              "ci95_high": 0.006427938362667318,
+              "ci95_low": -0.03138940225791643,
+              "fraction_below_zero": 0.887,
+              "mean": -0.011287076176611588,
+              "n_boot": 2000
+            },
+            "control_macro_f1": 0.5049332210619193,
+            "delta": -0.010935516602189554,
+            "treated_macro_f1": 0.49399770445972974
+          },
+          "PRIMARY_full_set": {
+            "bootstrap": {
+              "ci95_high": 0.0063738688097267964,
+              "ci95_low": -0.031527429385610144,
+              "fraction_below_zero": 0.895,
+              "mean": -0.011390335784874537,
+              "n_boot": 2000
+            },
+            "control_macro_f1": 0.513984060916227,
+            "delta": -0.011202130190232307,
+            "treated_macro_f1": 0.5027819307259946
+          },
+          "grouping_unit": "identity_component_id",
+          "kind": "HAM",
+          "n_full": 1528,
+          "n_groups": 1152,
+          "n_subset_ge_090": 1454,
+          "per_cv_seed_full": {
+            "control": [
+              0.5004221143540695,
+              0.5115720204581679,
+              0.5299580479364433
+            ],
+            "treated": [
+              0.47878958742668365,
+              0.49272227696403786,
+              0.5368339277872624
+            ]
+          }
+        },
+        "pad_adapt": {
+          "PRESPECIFIED_SENSITIVITY_subset_ge_090": {
+            "bootstrap": {
+              "ci95_high": 0.0029232404000362274,
+              "ci95_low": -0.0202736937863916,
+              "fraction_below_zero": 0.9315,
+              "mean": -0.0087215914943465,
+              "n_boot": 2000
+            },
+            "control_macro_f1": 0.6042398929282927,
+            "delta": -0.008630164662710937,
+            "treated_macro_f1": 0.5956097282655818
+          },
+          "PRIMARY_full_set": {
+            "bootstrap": {
+              "ci95_high": -0.0014723992173186796,
+              "ci95_low": -0.024882626962272315,
+              "fraction_below_zero": 0.986,
+              "mean": -0.012938282926249439,
+              "n_boot": 2000
+            },
+            "control_macro_f1": 0.6063311423774919,
+            "delta": -0.012928194435804286,
+            "treated_macro_f1": 0.5934029479416876
+          },
+          "grouping_unit": "identity_component_id",
+          "kind": "PAD",
+          "n_full": 1134,
+          "n_groups": 682,
+          "n_subset_ge_090": 874,
+          "per_cv_seed_full": {
+            "control": [
+              0.6046499977082573,
+              0.6205597686181774,
+              0.5937836608060406
+            ],
+            "treated": [
+              0.5920089366491774,
+              0.6099950568275133,
+              0.578204850348372
+            ]
+          }
+        }
+      }
+    },
+    "/home/jovyan/work/source-fit-revision-20261104/circle_fiel/circle_fiel_pad.json": {
+      "sha256": "63e08a94c3e012c5b15fef4e673ecde5e039984a75a8406d725d41dcd320c3c4",
+      "data": {
+        "NOT_comparable_to": "las cifras publicadas 0.6063 usan balancedLR con grilla de C, no esta cabeza",
+        "arms": {
+          "0.0": {
+            "macro_f1_mean": 0.458609821630944,
+            "macro_f1_por_semilla": [
+              0.47049764984448683,
+              0.4502982642910633,
+              0.4550335507572818
+            ],
+            "macro_f1_sd": 0.008625391941058571
+          },
+          "0.1": {
+            "macro_f1_mean": 0.4583571556479428,
+            "macro_f1_por_semilla": [
+              0.4707019348558747,
+              0.45003198420967827,
+              0.4543375478782754
+            ],
+            "macro_f1_sd": 0.008904292968208341
+          }
+        },
+        "cosine_medio_original_vs_tono": 0.975968599319458,
+        "delta_reg01_minus_reg00": -0.0002526659830011657,
+        "epochs": 200,
+        "kind": "PAD",
+        "lr": 0.001,
+        "n": 1134,
+        "protocol": {
+          "cv_seeds": [
+            20261025,
+            20261026,
+            20261027
+          ],
+          "folds": 5,
+          "grouping": "identity_component_id"
+        },
+        "reader": "linear probe AdamW, balanced CE, L2-normalized features"
+      }
+    },
+    "/home/jovyan/work/source-fit-revision-20261104/circle_fiel/run_circle.py": {
+      "sha256": "6f197c42df88730b9662531f850da4466f5f1cfe5e10fcba246311499566b491",
+      "source": "\"\"\"CIRCLe fiel: regularizador de tono CON contrapeso supervisado, a nivel de cabeza.\n\nPor que este experimento existe\n-------------------------------\nEl contraste del 2026-11-05 aplico el termino de consistencia tonal en el\nPREENTRENAMIENTO SSL y salio negativo: PAD -0,0129 [-0,0249; -0,0015], HAM\n-0,0112. La explicacion estructural es que en CIRCLe el regularizador nunca va\nsolo: la ecuacion 1 es ``L_cls + lambda*L_reg``, y ``L_cls`` es entropia cruzada\nSUPERVISADA. Las dos partes tiran en direcciones opuestas y el termino\nsupervisado es el que protege la senal diagnostica mientras el regularizador le\nsaca el tono. En SSL no hay nada que la proteja, y SimSiam ya es de por si un\nobjetivo de invariancia: se apilo una segunda sin contrapeso.\n\nAca se prueba la version con contrapeso, usando el modulo del propio proyecto\n(``circle_torch.joint_regularization_loss``), que nunca se habia corrido.\n\nLo que este experimento NO prueba, y hay que escribirlo\n-------------------------------------------------------\nLa ecuacion 4 de CIRCLe regulariza REPRESENTACIONES latentes. Aca el backbone\nesta congelado, asi que las representaciones son fijas y no se pueden\nregularizar: lo unico entrenable es la cabeza lineal, y el termino actua sobre\nLOGITS. Entonces esto responde \"se puede hacer la decision invariante al tono\nsin perder exactitud, cuando una perdida supervisada protege la senal\", que es\nla pregunta que abrio el negativo. NO responde la afirmacion de CIRCLe sobre\nmoldear la representacion.\n\nProtocolo\n---------\nEspeja el del lector publicado para que el delta sea interno y comparable:\nrasgos normalizados por fila, pesos de clase balanceados, StratifiedGroupKFold\nde 5 pliegues agrupado por ``identity_component_id``, las mismas tres semillas\n(20261025/26/27). Unico factor: ``reg_weight``. La cabeza arranca del MISMO\nestado en los dos brazos de cada pliegue, asi que la unica diferencia es el\ntermino.\n\"\"\"\n\nimport json\nimport sys\nfrom pathlib import Path\n\nimport numpy as np\nimport torch\nimport torch.nn as nn\n\nB = Path(\"/home/jovyan/work/source-fit-revision-20261104/circle_fiel\")\nSCRIPTS = Path(\"/home/jovyan/work/clf1_clinical_reference_20261024/scripts\")\nOV = Path(\"/home/jovyan/work/clf1_clinical_reference_20261024/results/content-exclusion-overlay-v1\")\nsys.path[:0] = [str(B), str(SCRIPTS)]\nfrom probe_preprocessing_readout import OUTER_FOLDS, SEEDS, grouped_folds, metrics  # noqa: E402\nfrom evaluate_overlay_readout import CLASSES, load_labels  # noqa: E402\nfrom circle_torch import ProbeHead, joint_regularization_loss  # noqa: E402\n\nORIG = Path(\"/home/jovyan/work/validation_v8/clf-ab-repro-20261103-001/pad_adapt.npz\")\nTONE = B / \"pad_adapt.tone.npz\"\nMETA = (Path(\"/home/jovyan/work/pad_ufes_20/metadata.csv\"),\n        \"14d145235cedb022548257acb0d84dcd949e2c916f65d2baa7c38ed5339e9527\")\nKIND = \"PAD\"\nEPOCHS, LR = 200, 1e-3\nWEIGHTS = (0.0, 0.1)\n\nclasses = CLASSES[KIND]\nrows = [json.loads(l) for l in (OV / \"pad_adapt.jsonl\").read_text().splitlines() if l.strip()]\nids = [r[\"image_id\"] for r in rows]\nlabels = np.asarray(load_labels(KIND, rows, *META)).astype(str)\ngroups = np.asarray([r[\"identity_component_id\"] for r in rows])\n\ndef load(path):\n    with np.load(path, allow_pickle=False) as d:\n        x, order = d[\"features\"], [str(s) for s in d[\"image_ids\"]]\n    index = {k: i for i, k in enumerate(order)}\n    x = x[[index[i] for i in ids]]\n    return x / np.linalg.norm(x, axis=1, keepdims=True)\n\nx_orig, x_tone = load(ORIG), load(TONE)\nif x_orig.shape != x_tone.shape:\n    raise SystemExit(\"las dos vistas no tienen la misma forma\")\ncos = float(np.mean(np.sum(x_orig * x_tone, axis=1)))\nprint(json.dumps({\"n\": len(ids), \"dim\": int(x_orig.shape[1]),\n                  \"cosine_medio_original_vs_tono\": round(cos, 6)}), flush=True)\n\ny = np.asarray([classes.index(v) for v in labels])\ncounts = np.bincount(y, minlength=len(classes)).astype(np.float64)\ncls_w = torch.tensor(len(y) / (len(classes) * np.maximum(counts, 1)), dtype=torch.float32)\ncriterion = nn.CrossEntropyLoss(weight=cls_w)\n\nresults = {}\nfor w in WEIGHTS:\n    per_seed = []\n    for seed in SEEDS:\n        oof = np.zeros((len(y), len(classes)))\n        for fold, (train, test) in enumerate(grouped_folds(labels, groups, OUTER_FOLDS, seed)):\n            torch.manual_seed(seed + fold)  # misma inicializacion en los dos brazos\n            probe = ProbeHead(x_orig.shape[1], len(classes))\n            opt = torch.optim.AdamW(probe.parameters(), lr=LR)\n            xo = torch.tensor(x_orig[train], dtype=torch.float32)\n            xt = torch.tensor(x_tone[train], dtype=torch.float32)\n            tt = torch.tensor(y[train], dtype=torch.long)\n            for _ in range(EPOCHS):\n                opt.zero_grad(set_to_none=True)\n                loss = joint_regularization_loss(probe, xo, xt, tt, criterion, reg_weight=w)\n                loss.backward()\n                opt.step()\n            with torch.no_grad():\n                logits = probe(torch.tensor(x_orig[test], dtype=torch.float32))\n                oof[test] = torch.softmax(logits, dim=1).numpy()\n        per_seed.append(metrics(labels, oof, classes)[\"macro_f1\"])\n    results[w] = {\"macro_f1_por_semilla\": [float(v) for v in per_seed],\n                  \"macro_f1_mean\": float(np.mean(per_seed)),\n                  \"macro_f1_sd\": float(np.std(per_seed))}\n    print(json.dumps({f\"reg_weight={w}\": results[w]}, indent=2), flush=True)\n\ndelta = results[0.1][\"macro_f1_mean\"] - results[0.0][\"macro_f1_mean\"]\npayload = {\"kind\": KIND, \"n\": len(ids), \"epochs\": EPOCHS, \"lr\": LR,\n           \"reader\": \"linear probe AdamW, balanced CE, L2-normalized features\",\n           \"protocol\": {\"folds\": OUTER_FOLDS, \"cv_seeds\": list(SEEDS),\n                        \"grouping\": \"identity_component_id\"},\n           \"cosine_medio_original_vs_tono\": cos,\n           \"arms\": {str(k): v for k, v in results.items()},\n           \"delta_reg01_minus_reg00\": delta,\n           \"NOT_comparable_to\": \"las cifras publicadas 0.6063 usan balancedLR con grilla de C, no esta cabeza\"}\n(B / \"circle_fiel_pad.json\").write_text(json.dumps(payload, indent=2, ensure_ascii=False, sort_keys=True) + \"\\n\")\nprint(json.dumps({\"DELTA_reg0.1_menos_reg0.0\": delta}, indent=2), flush=True)\n"
+    },
+    "/home/jovyan/work/ita-ladder-20261104/contrast.py": {
+      "sha256": "14eab252c125991db1eb5c7cfb09d97d00fc2edb0725ee7012d4d0c11b540aa0",
+      "source": "\"\"\"Is our +0.0816 tonal Dice gap actually tone, or is it lesion-skin contrast?\n\n2025 literature reports that global tone metrics associate weakly with\nsegmentation quality, while low lesion-skin contrast associates consistently.\nBoth are measurable here, so this is testable rather than arguable.\n\"\"\"\nimport io\nimport json\nimport sys\nimport zipfile\nfrom pathlib import Path\n\nimport numpy as np\nfrom PIL import Image\nfrom scipy import stats\n\nsys.path.insert(0, \"/home/jovyan/work/proyectonp/repo_v8_canonical/src\")\nfrom dermssl.fitzpatrick import srgb_to_lab  # noqa: E402\n\nROOT = Path(\"/home/jovyan/work/isic2018_task1\")\nD = \"/home/jovyan/work/ita-ladder-20261104/\"\nMAX_SIDE, N = 512, 700\n\nb = {r[\"image_id\"]: r for r in map(json.loads, open(D + \"isic2018_rows.jsonl\"))}\na = {r[\"image_id\"]: r for r in map(json.loads, open(D + \"isic2018_arm3_rows.jsonl\"))}\nimages = zipfile.ZipFile(ROOT / \"ISIC2018_Task1-2_Training_Input.zip\")\nmasks = zipfile.ZipFile(ROOT / \"ISIC2018_Task1_Training_GroundTruth.zip\")\n\n\ndef idx(z):\n    return {Path(m.filename).name.split(\".\")[0].replace(\"_segmentation\", \"\"): m\n            for m in z.infolist() if m.filename.lower().endswith((\".jpg\", \".png\"))}\n\n\nii, im = idx(images), idx(masks)\n\n\ndef read(z, m, mode):\n    img = Image.open(io.BytesIO(z.read(m))).convert(mode)\n    if max(img.size) > MAX_SIDE:\n        s = MAX_SIDE / max(img.size)\n        img = img.resize((max(1, round(img.width*s)), max(1, round(img.height*s))),\n                         Image.Resampling.NEAREST if mode == \"L\" else Image.Resampling.BILINEAR)\n    return img\n\n\ncand = [k for k in sorted(set(b) & set(a) & set(ii) & set(im)) if b[k][\"arm4_gt_ita\"] is not None]\nrng = np.random.default_rng(42)\nsample = [cand[i] for i in rng.choice(len(cand), min(N, len(cand)), replace=False)]\n\nrows = []\nfor image_id in sample:\n    img = np.asarray(read(images, ii[image_id], \"RGB\"), dtype=np.float32) / 255.0\n    gt = np.asarray(read(masks, im[image_id], \"L\")) > 127\n    if gt.shape != img.shape[:2] or gt.sum() < 50 or (~gt).sum() < 50:\n        continue\n    lab = srgb_to_lab(img)\n    inside, outside = lab[gt], lab[~gt]\n    rows.append({\n        \"ita\": b[image_id][\"arm4_gt_ita\"],\n        \"dice\": a[image_id][\"dice_vs_gt\"],\n        \"area\": b[image_id][\"gt_area_fraction\"],\n        # Contrast as median lightness gap, the axis the lesion boundary lives on\n        \"contrast_L\": float(np.median(outside[:, 0]) - np.median(inside[:, 0])),\n        \"contrast_lab\": float(np.linalg.norm(np.median(outside, axis=0) - np.median(inside, axis=0))),\n    })\n\nprint(f\"n = {len(rows)}\")\nita = np.array([r[\"ita\"] for r in rows]); dice = np.array([r[\"dice\"] for r in rows])\narea = np.array([r[\"area\"] for r in rows]); cL = np.array([r[\"contrast_L\"] for r in rows])\nclab = np.array([r[\"contrast_lab\"] for r in rows])\n\nprint(\"\\n=== CORRELACION SIMPLE con el Dice del 026 (Spearman) ===\")\nfor name, v in [(\"ITA (tono)\", ita), (\"contraste L*\", cL), (\"contraste Lab\", clab), (\"area lesion\", area)]:\n    r, p = stats.spearmanr(v, dice)\n    print(f\"  {name:15s} rho {r:+.3f}  p={p:.2e}\")\n\nprint(\"\\n=== EL TONO CORRELACIONA CON EL CONTRASTE? (confundidor) ===\")\nfor name, v in [(\"contraste L*\", cL), (\"contraste Lab\", clab), (\"area\", area)]:\n    r, p = stats.spearmanr(ita, v)\n    print(f\"  ITA vs {name:15s} rho {r:+.3f}  p={p:.2e}\")\n\nprint(\"\\n=== PARCIAL: tono controlando por contraste y area (rangos, OLS) ===\")\n\n\ndef partial(y, x, controls):\n    \"\"\"Spearman of residuals after regressing out controls, on ranks.\"\"\"\n    R = lambda v: stats.rankdata(v)\n    X = np.column_stack([np.ones(len(x))] + [R(c) for c in controls])\n    res_y = R(y) - X @ np.linalg.lstsq(X, R(y), rcond=None)[0]\n    res_x = R(x) - X @ np.linalg.lstsq(X, R(x), rcond=None)[0]\n    return stats.spearmanr(res_x, res_y)\n\n\nr, p = partial(dice, ita, [cL, area])\nprint(f\"  ITA vs Dice | contraste L* + area:  rho {r:+.3f}  p={p:.2e}\")\nr, p = partial(dice, cL, [ita, area])\nprint(f\"  contraste L* vs Dice | ITA + area:  rho {r:+.3f}  p={p:.2e}\")\n\nprint(\"\\n=== BRECHA POR TERCIL, tono vs contraste ===\")\nfor name, v in [(\"ITA\", ita), (\"contraste L*\", cL)]:\n    q = np.quantile(v, [1/3, 2/3])\n    g = [dice[v < q[0]], dice[(v >= q[0]) & (v < q[1])], dice[v >= q[1]]]\n    print(f\"  {name:13s} T1 {g[0].mean():.4f} | T2 {g[1].mean():.4f} | T3 {g[2].mean():.4f} \"\n          f\"| brecha T3-T1 {g[2].mean()-g[0].mean():+.4f}\")\n"
+    }
+  },
+  "nocc_chain": {
+    "path": "/home/jovyan/work/source-fit-revision-20261104/chain_tono_nocc.sh",
+    "sha256": "4ef290bd5ebb0f5b6a7673fa6994129723b9e1114f7506f1fdcd9bf30d733437",
+    "python_syntax": {
+      "valid_python": false,
+      "line": 4,
+      "message": "invalid syntax",
+      "offending_line": "src=json.loads(Path(/launch_tono_s42.json).read_text())"
+    },
+    "waits_for": "dose result.json and control resolved-params.json, not successful COMPLETE",
+    "has_recursive_delete": true
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "one_bucket_per_entry": true,
+  "count": 5337,
+  "protected_paths_not_ignored": [
+    "src/dermssl/pretrain/tone_augment_pairs.py",
+    "scripts/train_dermlip_semi.py",
+    "scripts/classify_repository_audit.py",
+    "tests/test_prepare_tone_nocc_config.py",
+    "docs/figura.png",
+    "assets/figuras/figura.png",
+    "resultados/figuras/figura.png",
+    "demo/models/golden_images/example.jpg",
+    "resultados/ejemplo.json"
+  ],
+  "root_historical_artifacts_still_listed": [],
+  "untracked_visible_remaining": 955,
+  "classification_is_not_semantic_review": true
+}

@@ -1,0 +1,37 @@
+[
+  {
+    "path": "docs/estado/clf-tono-estimador-ita.md",
+    "content_before_matches_delegate": true,
+    "original_body_retained": true,
+    "after_sha256": "171fa004b921ae716f6434e3a88e375b39b2a66a94e5628e6a14733fd950f3ea",
+    "primary_action": "Notice only"
+  },
+  {
+    "path": "docs/estado/clf-tono-lab-augment.md",
+    "content_before_matches_delegate": true,
+    "original_body_retained": true,
+    "after_sha256": "0f18c5baa16e91a4c58ba993afd69d4bc121338a1516a29604dcb97b44c3ff3b",
+    "primary_action": "Notice only"
+  },
+  {
+    "path": "docs/estado/envoltorio-cambios-para-contraste-tono.md",
+    "content_before_matches_delegate": true,
+    "original_body_retained": true,
+    "after_sha256": "3d7cc6062209b0742b968112e51d695cfb9c25d6b13c888b8f8a173492e4d008",
+    "primary_action": "Notice only"
+  },
+  {
+    "path": "docs/ESTADO.md",
+    "content_before_matches_delegate": true,
+    "original_body_retained": true,
+    "after_sha256": "9c3a66fea23ec6f99bc2e068570d515be57007cd67e1be7208fb713700bf9254",
+    "primary_action": "No change; sole live state"
+  },
+  {
+    "path": "cluster/tone-contrast-runtime/README.md",
+    "content_before_matches_delegate": true,
+    "original_body_retained": true,
+    "after_sha256": "c58efa63cb3ab406b71ee1cb373bd681e994bd72df96480c45ab8fece98186ca",
+    "primary_action": "Notice only"
+  }
+]

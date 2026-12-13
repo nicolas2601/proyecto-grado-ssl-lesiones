@@ -1,0 +1,87 @@
+[
+  {
+    "path": "plan-segmentacion/metodos-v8/launch-preparation/run-chains/ccam-sled-pool-v2-20261023/configs/usl_net.ccam.pool-v2.draft.json",
+    "actual_sha256": "eadea1681d11dbf5452b56f64d66480423ea1dfb4bfb7a6188bf0995d42d86ad",
+    "references": [
+      {
+        "receipt": "plan-segmentacion/metodos-v8/launch-preparation/run-chains/ccam-sled-pool-v2-20261023/preflight/source-bank-runtime-attempt02.receipt.json",
+        "pointer": "/run_config_identity",
+        "declared_path": "plan-segmentacion/metodos-v8/launch-preparation/run-chains/ccam-sled-pool-v2-20261023/configs/usl_net.ccam.pool-v2.draft.json",
+        "expected_sha256": "a4da4abb5acf9c44e29db25fd7a74ac761f2068ecf69eafb67f20896546f1843"
+      }
+    ],
+    "deltas": [
+      {
+        "expected_sha256": "a4da4abb5acf9c44e29db25fd7a74ac761f2068ecf69eafb67f20896546f1843",
+        "baseline_recovered": true,
+        "baseline_path": "plan-segmentacion/metodos-v8/launch-preparation/run-chains/ccam-sled-pool-v2-20261023/preflight/source-bank-runtime-attempt02.config.snapshot.json",
+        "delta_path": "docs/estado/evidencia-auditoria-20261105/deltas/divergencia-1.diff",
+        "added_lines": 48,
+        "removed_lines": 17
+      }
+    ]
+  },
+  {
+    "path": "resultados/preparacion_v8/runtime_poolv2_20261022_001/run_record.009.md",
+    "actual_sha256": "23521f2f95c5e3296884809bc474737467a4bfc35863869e571ecbe28c05b5b3",
+    "references": [
+      {
+        "receipt": "resultados/preparacion_v8/runtime_poolv2_20261022_001/package_manifest.json",
+        "pointer": "/files/15",
+        "declared_path": "run_record.009.md",
+        "expected_sha256": "566995381692ed20bc9cc153b2f8c49d14f6359c10944e139a76db4a4d441876"
+      }
+    ],
+    "deltas": [
+      {
+        "expected_sha256": "566995381692ed20bc9cc153b2f8c49d14f6359c10944e139a76db4a4d441876",
+        "baseline_recovered": false,
+        "debt": "No se recuperó el contenido de referencia; el delta textual no puede inventarse a partir del SHA."
+      }
+    ]
+  },
+  {
+    "path": "scripts/train_dermlip_semi.py",
+    "actual_sha256": "a24b44d95796e9221d6c0e3a780818b4431ecb38abe0e4c81ae06a09cbfc52d2",
+    "references": [
+      {
+        "receipt": "resultados/preparacion_v8/dermlip_slic_staging_20261022_004/receipt.json",
+        "pointer": "/runtime_snapshot/only_source_differences_from_003/0",
+        "declared_path": "scripts/train_dermlip_semi.py",
+        "expected_sha256": "e9aff11facc2e59736e7c2e67e3d59db65c90ca94fdf7d1863d15934647f6f09"
+      }
+    ],
+    "deltas": [
+      {
+        "expected_sha256": "e9aff11facc2e59736e7c2e67e3d59db65c90ca94fdf7d1863d15934647f6f09",
+        "baseline_recovered": false,
+        "debt": "No se recuperó el contenido de referencia; el delta textual no puede inventarse a partir del SHA."
+      }
+    ]
+  },
+  {
+    "path": "src/dermssl/segmentation_methods/common/training.py",
+    "actual_sha256": "d2c50cb6a418cb9cc4685ecd9577ff95d61e1a1990523d24de88b04b967001f3",
+    "references": [
+      {
+        "receipt": "plan-segmentacion/metodos-v8/launch-preparation/receipts/rpi-generate-resource-evidence-review-attempt02-20261019.json",
+        "pointer": "/acceptance_basis/corrected_validator",
+        "declared_path": "src/dermssl/segmentation_methods/common/training.py",
+        "expected_sha256": "c68544229b359888e51d2893b0874b2d2254be58c684a694fea4beab5764a75b"
+      },
+      {
+        "receipt": "plan-segmentacion/metodos-v8/launch-preparation/receipts/rpi-generate-resource-evidence-review-attempt03-20261019.json",
+        "pointer": "/acceptance_basis/corrected_validator",
+        "declared_path": "src/dermssl/segmentation_methods/common/training.py",
+        "expected_sha256": "c68544229b359888e51d2893b0874b2d2254be58c684a694fea4beab5764a75b"
+      }
+    ],
+    "deltas": [
+      {
+        "expected_sha256": "c68544229b359888e51d2893b0874b2d2254be58c684a694fea4beab5764a75b",
+        "baseline_recovered": false,
+        "debt": "No se recuperó el contenido de referencia; el delta textual no puede inventarse a partir del SHA."
+      }
+    ]
+  }
+]

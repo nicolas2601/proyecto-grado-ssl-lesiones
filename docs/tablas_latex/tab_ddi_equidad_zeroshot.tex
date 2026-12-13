@@ -1,0 +1,28 @@
+% Generado automaticamente por scripts/build_latex_tables.py desde resultados/tono/campana_v10_20261110/*.json
+\begin{table*}[t]
+\centering
+\small
+\caption{\textbf{Evaluación zero-shot en DDI ($n=656$; sonda binaria entrenada en \texttt{pad\_adapt}, media de semillas 42/43/44).} Referencias externas de Daneshjou et al. (2022) se muestran en \textcolor{gray}{gris} como contexto no pareado. La brecha se define como $\mathrm{AUC}_{\text{I--II}} - \mathrm{AUC}_{\text{V--VI}}$.}
+\label{tab:ddi_literatura_equidad}
+\begin{tabular}{l c c c c c}
+\toprule
+\textbf{Modelo / Brazo} & \textbf{Global (AUC)} $\uparrow$ & \textbf{FST I--II ($n=208$)} $\uparrow$ & \textbf{FST III--IV ($n=241$)} $\uparrow$ & \textbf{FST V--VI ($n=207$)} $\uparrow$ & \textbf{Brecha [IC 95\,\%]} $\downarrow$ \\
+\midrule
+\multicolumn{6}{l}{\textit{A. Referencias externas publicadas (protocolo distinto; Daneshjou et al., 2022)}} \\
+\textcolor{gray}{DeepDerm (Daneshjou et al.)} & \textcolor{gray}{---} & \textcolor{gray}{0.610} & \textcolor{gray}{---} & \textcolor{gray}{0.500} & \textcolor{gray}{+0.110} \\
+\textcolor{gray}{ModelDerm (Daneshjou et al.)} & \textcolor{gray}{---} & \textcolor{gray}{0.640} & \textcolor{gray}{---} & \textcolor{gray}{0.550} & \textcolor{gray}{+0.090} \\
+\textcolor{gray}{HAM10000 (Daneshjou et al.)} & \textcolor{gray}{---} & \textcolor{gray}{0.720} & \textcolor{gray}{---} & \textcolor{gray}{0.570} & \textcolor{gray}{+0.150} \\
+\midrule
+\multicolumn{6}{l}{\textit{B. Campaña tonal V10 (pareada en DDI $n=656$, semillas 42/43/44)}} \\
+V10\_T0 (Control sin tono) & 0.717 & 0.689 & 0.783 & 0.658 & $+0.031$ $[-0.096,\, +0.154]$ \\
+V10\_C1 ($b^*$ publicado) & 0.715 & 0.703 & 0.777 & 0.643 & $+0.060$ $[-0.065,\, +0.186]$ \\
+V10\_C1M ($b^*$ publicado, enmascarado) & 0.717 & 0.706 & 0.779 & 0.648 & $+0.058$ $[-0.071,\, +0.187]$ \\
+V10\_C1M\_asym ($b^*$ asimétrico) & 0.715 & 0.699 & 0.777 & 0.647 & $+0.052$ $[-0.075,\, +0.178]$ \\
+\textbf{V10\_C1M\_LUM ($L^*$ corregido)} & 0.735 & 0.685 & 0.812 & 0.688 & $-0.003$ $[-0.123,\, +0.123]$ \\
+\midrule
+\multicolumn{6}{l}{\footnotesize H1 confirmatorio ($\text{brecha}(\text{LUM}) - \text{brecha}(\text{C1M})$): $-0.0613$ $[-0.1107,\, -0.0136]$ (superior frente al eje $b^*$ publicado).} \\
+\multicolumn{6}{l}{\footnotesize H2 con compuerta (AUC FST V--VI, LUM $-$ C1M): $+0.0406$ $[+0.0043,\, +0.0771]$.} \\
+\multicolumn{6}{l}{\footnotesize Límite declarado: \texttt{Z3\_holds=false} y LUM vs. T0 cruza cero ($\Delta=-0.0336$ $[-0.0755,\, +0.0055]$); no acredita mejora de equidad frente al control sin tono.} \\
+\bottomrule
+\end{tabular}
+\end{table*}

@@ -1,0 +1,406 @@
+{
+  "excluded_bundles": [
+    {
+      "path": "plan-segmentacion/metodos-v8/launch-preparation/run-chains/ccam-sled-pool-v2-20261023/preflight/attempt010-package/ccam-sled-pool-v2-20261023-attempt010-preflight-package.zip",
+      "sha256": "e8b91c56d7a3cf00b7b7e5c20ae3a7f9a3fda10e0c082f2707cc74378c6675f6",
+      "members": 319,
+      "uncompressed_bytes": 90821986,
+      "sample_members": [
+        "PACKAGE_SHA256SUMS.txt",
+        "SHA256SUMS.txt",
+        "plan-segmentacion/metodos-v8/launch-preparation/pool-use-attestation.v2.20261022.002.json",
+        "plan-segmentacion/metodos-v8/launch-preparation/protocols/pool-v2-isic2018-task1-2594.retrospective.draft.20261023.json",
+        "plan-segmentacion/metodos-v8/launch-preparation/run-chains/ccam-sled-pool-v2-20261023/configs/sled.pool-v2.attempt010.draft.json"
+      ],
+      "decision": "local_historical_transfer_bundle_no_delete",
+      "basis": "packaging role and dated preflight scope; not semantic approval of members"
+    },
+    {
+      "path": "plan-segmentacion/metodos-v8/launch-preparation/run-chains/ccam-sled-pool-v2-20261023/preflight/attempt010-package-revision002/ccam-sled-pool-v2-20261023-attempt010-preflight-revision002.zip",
+      "sha256": "8307e60fb6b8d75b27843ca844de148f38529d9a763321688e70c023b7681639",
+      "members": 322,
+      "uncompressed_bytes": 100614247,
+      "sample_members": [
+        "PACKAGE_SHA256SUMS.txt",
+        "SHA256SUMS.txt",
+        "plan-segmentacion/metodos-v8/launch-preparation/pool-use-attestation.v2.20261022.002.json",
+        "plan-segmentacion/metodos-v8/launch-preparation/protocols/pool-v2-isic2018-task1-2594.retrospective.draft.20261023.json",
+        "plan-segmentacion/metodos-v8/launch-preparation/run-chains/ccam-sled-pool-v2-20261023/configs/sled.pool-v2.attempt010.draft.json"
+      ],
+      "decision": "local_historical_transfer_bundle_no_delete",
+      "basis": "packaging role and dated preflight scope; not semantic approval of members"
+    },
+    {
+      "path": "plan-segmentacion/metodos-v8/launch-preparation/run-chains/ccam-sled-pool-v2-20261023/preflight/attempt010-package-revision003/ccam-sled-pool-v2-20261023-attempt010-preflight-revision003.zip",
+      "sha256": "3b9da18c58367d0ca1f4b47afe61ce40f7dbffd05a01ba458e5d3ab645802dcd",
+      "members": 325,
+      "uncompressed_bytes": 110215194,
+      "sample_members": [
+        "PACKAGE_SHA256SUMS.txt",
+        "SHA256SUMS.txt",
+        "plan-segmentacion/metodos-v8/launch-preparation/pool-use-attestation.v2.20261022.002.json",
+        "plan-segmentacion/metodos-v8/launch-preparation/protocols/pool-v2-isic2018-task1-2594.retrospective.draft.20261023.json",
+        "plan-segmentacion/metodos-v8/launch-preparation/run-chains/ccam-sled-pool-v2-20261023/configs/sled.pool-v2.attempt010.draft.json"
+      ],
+      "decision": "local_historical_transfer_bundle_no_delete",
+      "basis": "packaging role and dated preflight scope; not semantic approval of members"
+    },
+    {
+      "path": "plan-segmentacion/metodos-v8/launch-preparation/run-chains/ccam-sled-pool-v2-20261023/preflight/attempt010-package-revision004/ccam-sled-pool-v2-20261023-attempt010-preflight-revision004.zip",
+      "sha256": "5dba7c3dc51be045a380be3ad618b9f2e62bb9ab896f145347e545eae1e0901b",
+      "members": 328,
+      "uncompressed_bytes": 119816480,
+      "sample_members": [
+        "PACKAGE_SHA256SUMS.txt",
+        "SHA256SUMS.txt",
+        "plan-segmentacion/metodos-v8/launch-preparation/pool-use-attestation.v2.20261022.002.json",
+        "plan-segmentacion/metodos-v8/launch-preparation/protocols/pool-v2-isic2018-task1-2594.retrospective.draft.20261023.json",
+        "plan-segmentacion/metodos-v8/launch-preparation/run-chains/ccam-sled-pool-v2-20261023/configs/sled.pool-v2.attempt010.draft.json"
+      ],
+      "decision": "local_historical_transfer_bundle_no_delete",
+      "basis": "packaging role and dated preflight scope; not semantic approval of members"
+    },
+    {
+      "path": "plan-segmentacion/metodos-v8/launch-preparation/run-chains/ccam-sled-pool-v2-20261023/preflight/ccam-sled-pool-v2-20261023-attempt007-package.zip",
+      "sha256": "dbbffb6bd0f590ef6758f795497294551d272a49f80fcc0d69e69ac341ec3ff2",
+      "members": 264,
+      "uncompressed_bytes": 41132548,
+      "sample_members": [
+        "PACKAGE_SHA256SUMS.txt",
+        "SHA256SUMS.txt",
+        "plan-segmentacion/metodos-v8/launch-preparation/pool-use-attestation.v2.20261022.002.json",
+        "plan-segmentacion/metodos-v8/launch-preparation/protocols/pool-v2-isic2018-task1-2594.retrospective.draft.20261023.json",
+        "plan-segmentacion/metodos-v8/launch-preparation/run-chains/ccam-sled-pool-v2-20261023/configs/sled.pool-v2.draft.json"
+      ],
+      "decision": "local_historical_transfer_bundle_no_delete",
+      "basis": "packaging role and dated preflight scope; not semantic approval of members"
+    },
+    {
+      "path": "plan-segmentacion/metodos-v8/launch-preparation/run-chains/ccam-sled-pool-v2-20261023/preflight/ccam-sled-pool-v2-20261023-attempt008-execution-enabled-config-checksummed-package.zip",
+      "sha256": "c1d0cfb1ece8f369b34194b3e45116f697a037fe81fb500a63e0b562e8fc5fe8",
+      "members": 281,
+      "uncompressed_bytes": 60398471,
+      "sample_members": [
+        "PACKAGE_SHA256SUMS.txt",
+        "SHA256SUMS.txt",
+        "plan-segmentacion/metodos-v8/launch-preparation/pool-use-attestation.v2.20261022.002.json",
+        "plan-segmentacion/metodos-v8/launch-preparation/protocols/pool-v2-isic2018-task1-2594.retrospective.draft.20261023.json",
+        "plan-segmentacion/metodos-v8/launch-preparation/run-chains/ccam-sled-pool-v2-20261023/configs/sled.pool-v2.draft.json"
+      ],
+      "decision": "local_historical_transfer_bundle_no_delete",
+      "basis": "packaging role and dated preflight scope; not semantic approval of members"
+    },
+    {
+      "path": "plan-segmentacion/metodos-v8/launch-preparation/run-chains/ccam-sled-pool-v2-20261023/preflight/ccam-sled-pool-v2-20261023-attempt008-execution-enabled-config-pending-preflight-package.zip",
+      "sha256": "91dc83a69cdfee3cc3065527bec095a5c7cbc174ac411c72def93789be607abd",
+      "members": 281,
+      "uncompressed_bytes": 60398483,
+      "sample_members": [
+        "PACKAGE_SHA256SUMS.txt",
+        "SHA256SUMS.txt",
+        "plan-segmentacion/metodos-v8/launch-preparation/pool-use-attestation.v2.20261022.002.json",
+        "plan-segmentacion/metodos-v8/launch-preparation/protocols/pool-v2-isic2018-task1-2594.retrospective.draft.20261023.json",
+        "plan-segmentacion/metodos-v8/launch-preparation/run-chains/ccam-sled-pool-v2-20261023/configs/sled.pool-v2.draft.json"
+      ],
+      "decision": "local_historical_transfer_bundle_no_delete",
+      "basis": "packaging role and dated preflight scope; not semantic approval of members"
+    },
+    {
+      "path": "plan-segmentacion/metodos-v8/launch-preparation/run-chains/ccam-sled-pool-v2-20261023/preflight/ccam-sled-pool-v2-20261023-attempt008-package.zip",
+      "sha256": "e21b98d2735089d8a55bcd919a95152b37e87a985fcc8160fe52e10591dce096",
+      "members": 270,
+      "uncompressed_bytes": 50750477,
+      "sample_members": [
+        "PACKAGE_SHA256SUMS.txt",
+        "SHA256SUMS.txt",
+        "plan-segmentacion/metodos-v8/launch-preparation/pool-use-attestation.v2.20261022.002.json",
+        "plan-segmentacion/metodos-v8/launch-preparation/protocols/pool-v2-isic2018-task1-2594.retrospective.draft.20261023.json",
+        "plan-segmentacion/metodos-v8/launch-preparation/run-chains/ccam-sled-pool-v2-20261023/configs/sled.pool-v2.draft.json"
+      ],
+      "decision": "local_historical_transfer_bundle_no_delete",
+      "basis": "packaging role and dated preflight scope; not semantic approval of members"
+    },
+    {
+      "path": "plan-segmentacion/metodos-v8/launch-preparation/run-chains/ccam-sled-pool-v2-20261023/preflight/ccam-sled-pool-v2-20261023-attempt008-path-rebound-package.zip",
+      "sha256": "04c4414d0d3acf42c7d849f956b498436acc6927f4c0f19aa56fb8984ba86268",
+      "members": 277,
+      "uncompressed_bytes": 60373203,
+      "sample_members": [
+        "PACKAGE_SHA256SUMS.txt",
+        "SHA256SUMS.txt",
+        "plan-segmentacion/metodos-v8/launch-preparation/pool-use-attestation.v2.20261022.002.json",
+        "plan-segmentacion/metodos-v8/launch-preparation/protocols/pool-v2-isic2018-task1-2594.retrospective.draft.20261023.json",
+        "plan-segmentacion/metodos-v8/launch-preparation/run-chains/ccam-sled-pool-v2-20261023/configs/sled.pool-v2.draft.json"
+      ],
+      "decision": "local_historical_transfer_bundle_no_delete",
+      "basis": "packaging role and dated preflight scope; not semantic approval of members"
+    },
+    {
+      "path": "plan-segmentacion/metodos-v8/launch-preparation/run-chains/ccam-sled-pool-v2-20261023/preflight/ccam-sled-pool-v2-20261023-attempt008-run-specific-gate-reviewed-package.zip",
+      "sha256": "ebb4f312a1b5ec6702111b6fa59e15893e89de9024281db154eae176d20f67d9",
+      "members": 281,
+      "uncompressed_bytes": 60393875,
+      "sample_members": [
+        "PACKAGE_SHA256SUMS.txt",
+        "SHA256SUMS.txt",
+        "plan-segmentacion/metodos-v8/launch-preparation/pool-use-attestation.v2.20261022.002.json",
+        "plan-segmentacion/metodos-v8/launch-preparation/protocols/pool-v2-isic2018-task1-2594.retrospective.draft.20261023.json",
+        "plan-segmentacion/metodos-v8/launch-preparation/run-chains/ccam-sled-pool-v2-20261023/configs/sled.pool-v2.draft.json"
+      ],
+      "decision": "local_historical_transfer_bundle_no_delete",
+      "basis": "packaging role and dated preflight scope; not semantic approval of members"
+    },
+    {
+      "path": "plan-segmentacion/metodos-v8/launch-preparation/run-chains/ccam-sled-pool-v2-20261023/preflight/ccam-sled-pool-v2-20261023-attempt008-runtime-approved-package.zip",
+      "sha256": "4c950151c5a9dcacd20aa858ad1fcee1cf2b05135e64349017d95776e3dbd42a",
+      "members": 280,
+      "uncompressed_bytes": 60384986,
+      "sample_members": [
+        "PACKAGE_SHA256SUMS.txt",
+        "SHA256SUMS.txt",
+        "plan-segmentacion/metodos-v8/launch-preparation/pool-use-attestation.v2.20261022.002.json",
+        "plan-segmentacion/metodos-v8/launch-preparation/protocols/pool-v2-isic2018-task1-2594.retrospective.draft.20261023.json",
+        "plan-segmentacion/metodos-v8/launch-preparation/run-chains/ccam-sled-pool-v2-20261023/configs/sled.pool-v2.draft.json"
+      ],
+      "decision": "local_historical_transfer_bundle_no_delete",
+      "basis": "packaging role and dated preflight scope; not semantic approval of members"
+    },
+    {
+      "path": "plan-segmentacion/metodos-v8/launch-preparation/run-chains/ccam-sled-pool-v2-20261023/preflight/ccam-sled-pool-v2-20261023-attempt008-runtime-preflight-attached-package.zip",
+      "sha256": "1f1f22524a68025b8318442d537841fa259e4de5076f68a81ba4715716686ae8",
+      "members": 273,
+      "uncompressed_bytes": 50766613,
+      "sample_members": [
+        "PACKAGE_SHA256SUMS.txt",
+        "SHA256SUMS.txt",
+        "plan-segmentacion/metodos-v8/launch-preparation/pool-use-attestation.v2.20261022.002.json",
+        "plan-segmentacion/metodos-v8/launch-preparation/protocols/pool-v2-isic2018-task1-2594.retrospective.draft.20261023.json",
+        "plan-segmentacion/metodos-v8/launch-preparation/run-chains/ccam-sled-pool-v2-20261023/configs/sled.pool-v2.draft.json"
+      ],
+      "decision": "local_historical_transfer_bundle_no_delete",
+      "basis": "packaging role and dated preflight scope; not semantic approval of members"
+    },
+    {
+      "path": "plan-segmentacion/metodos-v8/launch-preparation/run-chains/ccam-sled-pool-v2-20261023/preflight/ccam-sled-pool-v2-20261023-attempt009-admission-waiver-binding-fixed-20261023-003-package.zip",
+      "sha256": "eb44a1f79b9dc9cbfa4a06e3b888de35774144b78b57aa9f6fda0f48f160ef45",
+      "members": 315,
+      "uncompressed_bytes": 70566604,
+      "sample_members": [
+        "PACKAGE_SHA256SUMS.txt",
+        "SHA256SUMS.txt",
+        "plan-segmentacion/metodos-v8/launch-preparation/pool-use-attestation.v2.20261022.002.json",
+        "plan-segmentacion/metodos-v8/launch-preparation/protocols/pool-v2-isic2018-task1-2594.retrospective.draft.20261023.json",
+        "plan-segmentacion/metodos-v8/launch-preparation/run-chains/ccam-sled-pool-v2-20261023/configs/sled.pool-v2.draft.json"
+      ],
+      "decision": "local_historical_transfer_bundle_no_delete",
+      "basis": "packaging role and dated preflight scope; not semantic approval of members"
+    },
+    {
+      "path": "plan-segmentacion/metodos-v8/launch-preparation/run-chains/ccam-sled-pool-v2-20261023/preflight/ccam-sled-pool-v2-20261023-attempt009-canonical-workspace-synced-pending-preflight-package.zip",
+      "sha256": "114ca99b2b6e9ea481fc232465b194c92b823434fee4e2e69a7fe01a4a289e29",
+      "members": 302,
+      "uncompressed_bytes": 70518275,
+      "sample_members": [
+        "PACKAGE_SHA256SUMS.txt",
+        "SHA256SUMS.txt",
+        "plan-segmentacion/metodos-v8/launch-preparation/pool-use-attestation.v2.20261022.002.json",
+        "plan-segmentacion/metodos-v8/launch-preparation/protocols/pool-v2-isic2018-task1-2594.retrospective.draft.20261023.json",
+        "plan-segmentacion/metodos-v8/launch-preparation/run-chains/ccam-sled-pool-v2-20261023/configs/sled.pool-v2.draft.json"
+      ],
+      "decision": "local_historical_transfer_bundle_no_delete",
+      "basis": "packaging role and dated preflight scope; not semantic approval of members"
+    },
+    {
+      "path": "plan-segmentacion/metodos-v8/launch-preparation/run-chains/ccam-sled-pool-v2-20261023/preflight/ccam-sled-pool-v2-20261023-attempt009-ccam-gate-reviewed-full-chain-pending-package.zip",
+      "sha256": "8b6c1b972ecca71df456f11d7fa46d068a9cd56b8f65937b0e7fa5d23a49e2ef",
+      "members": 315,
+      "uncompressed_bytes": 70566531,
+      "sample_members": [
+        "PACKAGE_SHA256SUMS.txt",
+        "SHA256SUMS.txt",
+        "plan-segmentacion/metodos-v8/launch-preparation/pool-use-attestation.v2.20261022.002.json",
+        "plan-segmentacion/metodos-v8/launch-preparation/protocols/pool-v2-isic2018-task1-2594.retrospective.draft.20261023.json",
+        "plan-segmentacion/metodos-v8/launch-preparation/run-chains/ccam-sled-pool-v2-20261023/configs/sled.pool-v2.draft.json"
+      ],
+      "decision": "local_historical_transfer_bundle_no_delete",
+      "basis": "packaging role and dated preflight scope; not semantic approval of members"
+    },
+    {
+      "path": "plan-segmentacion/metodos-v8/launch-preparation/run-chains/ccam-sled-pool-v2-20261023/preflight/ccam-sled-pool-v2-20261023-attempt009-config-canonical-binding-fixed-20261023-002-package.zip",
+      "sha256": "da982e6469c074a748820b09a099d87bd1d18f5ae0880e00a230b606ce32245e",
+      "members": 315,
+      "uncompressed_bytes": 70566629,
+      "sample_members": [
+        "PACKAGE_SHA256SUMS.txt",
+        "SHA256SUMS.txt",
+        "plan-segmentacion/metodos-v8/launch-preparation/pool-use-attestation.v2.20261022.002.json",
+        "plan-segmentacion/metodos-v8/launch-preparation/protocols/pool-v2-isic2018-task1-2594.retrospective.draft.20261023.json",
+        "plan-segmentacion/metodos-v8/launch-preparation/run-chains/ccam-sled-pool-v2-20261023/configs/sled.pool-v2.draft.json"
+      ],
+      "decision": "local_historical_transfer_bundle_no_delete",
+      "basis": "packaging role and dated preflight scope; not semantic approval of members"
+    },
+    {
+      "path": "plan-segmentacion/metodos-v8/launch-preparation/run-chains/ccam-sled-pool-v2-20261023/preflight/ccam-sled-pool-v2-20261023-attempt009-config-pin-corrected-pending-preflight-package.zip",
+      "sha256": "393688f10c2c9f792affda3529e77988dd1106c9a6197cca1aabeccb3d7cd4d5",
+      "members": 281,
+      "uncompressed_bytes": 60400840,
+      "sample_members": [
+        "PACKAGE_SHA256SUMS.txt",
+        "SHA256SUMS.txt",
+        "plan-segmentacion/metodos-v8/launch-preparation/pool-use-attestation.v2.20261022.002.json",
+        "plan-segmentacion/metodos-v8/launch-preparation/protocols/pool-v2-isic2018-task1-2594.retrospective.draft.20261023.json",
+        "plan-segmentacion/metodos-v8/launch-preparation/run-chains/ccam-sled-pool-v2-20261023/configs/sled.pool-v2.draft.json"
+      ],
+      "decision": "local_historical_transfer_bundle_no_delete",
+      "basis": "packaging role and dated preflight scope; not semantic approval of members"
+    },
+    {
+      "path": "plan-segmentacion/metodos-v8/launch-preparation/run-chains/ccam-sled-pool-v2-20261023/preflight/ccam-sled-pool-v2-20261023-attempt009-current-reviews-bound-pending-preflight-package.zip",
+      "sha256": "1d07967dbe776eb90477afc101667b74d610f5c6501fa3a0989a4752d3084520",
+      "members": 306,
+      "uncompressed_bytes": 70531639,
+      "sample_members": [
+        "PACKAGE_SHA256SUMS.txt",
+        "SHA256SUMS.txt",
+        "plan-segmentacion/metodos-v8/launch-preparation/pool-use-attestation.v2.20261022.002.json",
+        "plan-segmentacion/metodos-v8/launch-preparation/protocols/pool-v2-isic2018-task1-2594.retrospective.draft.20261023.json",
+        "plan-segmentacion/metodos-v8/launch-preparation/run-chains/ccam-sled-pool-v2-20261023/configs/sled.pool-v2.draft.json"
+      ],
+      "decision": "local_historical_transfer_bundle_no_delete",
+      "basis": "packaging role and dated preflight scope; not semantic approval of members"
+    },
+    {
+      "path": "plan-segmentacion/metodos-v8/launch-preparation/run-chains/ccam-sled-pool-v2-20261023/preflight/ccam-sled-pool-v2-20261023-attempt009-envelope-binding-reconciled-pending-preflight-package.zip",
+      "sha256": "65ce81c01c59ad96e24fac28f4a0707c1eab65b0609909a3dd238498a53f2661",
+      "members": 281,
+      "uncompressed_bytes": 60402806,
+      "sample_members": [
+        "PACKAGE_SHA256SUMS.txt",
+        "SHA256SUMS.txt",
+        "plan-segmentacion/metodos-v8/launch-preparation/pool-use-attestation.v2.20261022.002.json",
+        "plan-segmentacion/metodos-v8/launch-preparation/protocols/pool-v2-isic2018-task1-2594.retrospective.draft.20261023.json",
+        "plan-segmentacion/metodos-v8/launch-preparation/run-chains/ccam-sled-pool-v2-20261023/configs/sled.pool-v2.draft.json"
+      ],
+      "decision": "local_historical_transfer_bundle_no_delete",
+      "basis": "packaging role and dated preflight scope; not semantic approval of members"
+    },
+    {
+      "path": "plan-segmentacion/metodos-v8/launch-preparation/run-chains/ccam-sled-pool-v2-20261023/preflight/ccam-sled-pool-v2-20261023-attempt009-identity-reviewed-pending-runtime-preflight-package.zip",
+      "sha256": "364ce64b5daf1a66f9fd638c0c34d5a5a117431fe5d051453445590762bbd366",
+      "members": 285,
+      "uncompressed_bytes": 60425458,
+      "sample_members": [
+        "PACKAGE_SHA256SUMS.txt",
+        "SHA256SUMS.txt",
+        "plan-segmentacion/metodos-v8/launch-preparation/pool-use-attestation.v2.20261022.002.json",
+        "plan-segmentacion/metodos-v8/launch-preparation/protocols/pool-v2-isic2018-task1-2594.retrospective.draft.20261023.json",
+        "plan-segmentacion/metodos-v8/launch-preparation/run-chains/ccam-sled-pool-v2-20261023/configs/sled.pool-v2.draft.json"
+      ],
+      "decision": "local_historical_transfer_bundle_no_delete",
+      "basis": "packaging role and dated preflight scope; not semantic approval of members"
+    },
+    {
+      "path": "plan-segmentacion/metodos-v8/launch-preparation/run-chains/ccam-sled-pool-v2-20261023/preflight/ccam-sled-pool-v2-20261023-attempt009-plan-path-collision-fixed-20261023-001-package.zip",
+      "sha256": "83ccab950a229394766679d54b11b9da52d234b76b2ccb639e980b65310c9e27",
+      "members": 315,
+      "uncompressed_bytes": 70566537,
+      "sample_members": [
+        "PACKAGE_SHA256SUMS.txt",
+        "SHA256SUMS.txt",
+        "plan-segmentacion/metodos-v8/launch-preparation/pool-use-attestation.v2.20261022.002.json",
+        "plan-segmentacion/metodos-v8/launch-preparation/protocols/pool-v2-isic2018-task1-2594.retrospective.draft.20261023.json",
+        "plan-segmentacion/metodos-v8/launch-preparation/run-chains/ccam-sled-pool-v2-20261023/configs/sled.pool-v2.draft.json"
+      ],
+      "decision": "local_historical_transfer_bundle_no_delete",
+      "basis": "packaging role and dated preflight scope; not semantic approval of members"
+    },
+    {
+      "path": "plan-segmentacion/metodos-v8/launch-preparation/run-chains/ccam-sled-pool-v2-20261023/preflight/ccam-sled-pool-v2-20261023-attempt009-runpath-rebound-config-pending-preflight-package.zip",
+      "sha256": "5e66b715d7ff93bd9c377a43a0ef71fdce0d1b0cf8e079dc264c2f5497cbe269",
+      "members": 281,
+      "uncompressed_bytes": 60400844,
+      "sample_members": [
+        "PACKAGE_SHA256SUMS.txt",
+        "SHA256SUMS.txt",
+        "plan-segmentacion/metodos-v8/launch-preparation/pool-use-attestation.v2.20261022.002.json",
+        "plan-segmentacion/metodos-v8/launch-preparation/protocols/pool-v2-isic2018-task1-2594.retrospective.draft.20261023.json",
+        "plan-segmentacion/metodos-v8/launch-preparation/run-chains/ccam-sled-pool-v2-20261023/configs/sled.pool-v2.draft.json"
+      ],
+      "decision": "local_historical_transfer_bundle_no_delete",
+      "basis": "packaging role and dated preflight scope; not semantic approval of members"
+    },
+    {
+      "path": "plan-segmentacion/metodos-v8/launch-preparation/run-chains/ccam-sled-pool-v2-20261023/preflight/ccam-sled-pool-v2-20261023-attempt009-runtime-preflight-approved-gate-review-pending-package.zip",
+      "sha256": "4ecb423a80ecd64573718b9b7fcd3c0ad8ee28f31013fee5e56b8280265299af",
+      "members": 309,
+      "uncompressed_bytes": 70543846,
+      "sample_members": [
+        "PACKAGE_SHA256SUMS.txt",
+        "SHA256SUMS.txt",
+        "plan-segmentacion/metodos-v8/launch-preparation/pool-use-attestation.v2.20261022.002.json",
+        "plan-segmentacion/metodos-v8/launch-preparation/protocols/pool-v2-isic2018-task1-2594.retrospective.draft.20261023.json",
+        "plan-segmentacion/metodos-v8/launch-preparation/run-chains/ccam-sled-pool-v2-20261023/configs/sled.pool-v2.draft.json"
+      ],
+      "decision": "local_historical_transfer_bundle_no_delete",
+      "basis": "packaging role and dated preflight scope; not semantic approval of members"
+    },
+    {
+      "path": "plan-segmentacion/metodos-v8/launch-preparation/run-chains/ccam-sled-pool-v2-20261023/preflight/ccam-sled-pool-v2-20261023-attempt009-weights-provenance-reviewed-gate-pending-package.zip",
+      "sha256": "e340760b3776e4e3585fcb4463ce9a1cb00ba4315912777ee71152d665469c2b",
+      "members": 314,
+      "uncompressed_bytes": 70559827,
+      "sample_members": [
+        "PACKAGE_SHA256SUMS.txt",
+        "SHA256SUMS.txt",
+        "plan-segmentacion/metodos-v8/launch-preparation/pool-use-attestation.v2.20261022.002.json",
+        "plan-segmentacion/metodos-v8/launch-preparation/protocols/pool-v2-isic2018-task1-2594.retrospective.draft.20261023.json",
+        "plan-segmentacion/metodos-v8/launch-preparation/run-chains/ccam-sled-pool-v2-20261023/configs/sled.pool-v2.draft.json"
+      ],
+      "decision": "local_historical_transfer_bundle_no_delete",
+      "basis": "packaging role and dated preflight scope; not semantic approval of members"
+    },
+    {
+      "path": "plan-segmentacion/metodos-v8/launch-preparation/run-chains/ccam-sled-pool-v2-20261023/preflight/source-bank-runtime-attempt03-package.zip",
+      "sha256": "344be9d84447558f9ed619bfe47a5662540f39e52b036bb02589d0205a697033",
+      "members": 260,
+      "uncompressed_bytes": 31523153,
+      "sample_members": [
+        "PACKAGE_SHA256SUMS.txt",
+        "SHA256SUMS.txt",
+        "plan-segmentacion/metodos-v8/launch-preparation/pool-use-attestation.v2.20261022.002.json",
+        "plan-segmentacion/metodos-v8/launch-preparation/protocols/pool-v2-isic2018-task1-2594.retrospective.draft.20261023.json",
+        "plan-segmentacion/metodos-v8/launch-preparation/run-chains/ccam-sled-pool-v2-20261023/configs/sled.pool-v2.draft.json"
+      ],
+      "decision": "local_historical_transfer_bundle_no_delete",
+      "basis": "packaging role and dated preflight scope; not semantic approval of members"
+    },
+    {
+      "path": "plan-segmentacion/metodos-v8/launch-preparation/run-chains/ccam-sled-pool-v2-20261023/preflight/source-snapshot.zip",
+      "sha256": "89914fd8f3155e3457df6d77063acfde085b130ae521137a217e6bd75364a9d5",
+      "members": 221,
+      "uncompressed_bytes": 1475094,
+      "sample_members": [
+        "snapshot/run_source_bank_cuda_preflight.py",
+        "snapshot/plan-segmentacion/camino-b-cnn/pseudo-mascaras/ccam_engine.py",
+        "snapshot/src/dermssl/__init__.py",
+        "snapshot/src/dermssl/c1_cell_gates.py",
+        "snapshot/src/dermssl/c1_cell_store.py"
+      ],
+      "decision": "local_historical_transfer_bundle_no_delete",
+      "basis": "packaging role and dated preflight scope; not semantic approval of members"
+    }
+  ],
+  "exception": {
+    "path": "resultados/preparacion_v8/patient_independence_audit_20261031/solicitud_isic/ISIC_linkage_request.zip",
+    "sha256": "ef69683267d78879e370594d6a2b308b12c655acc560ec801a79625f2dc279b4",
+    "members": [
+      "pool_image_ids.csv",
+      "evaluation_image_ids.csv",
+      "known_group_links.csv",
+      "request_manifest.json"
+    ],
+    "decision": "explicit_exception_keep_visible",
+    "reason": "Linkage request supports unresolved patient independence; it is an evidence/request deliverable, not a code deployment package. No contents or IDs printed."
+  }
+}

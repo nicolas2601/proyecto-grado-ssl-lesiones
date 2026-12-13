@@ -1,5 +1,13 @@
 # Sesión 2026-11-05: registro completo
 
+> **Registro histórico con correcciones posteriores:** consultar
+> [auditoría del 2026-11-05](auditoria-claude-20261105.md) antes de reutilizar
+> conclusiones. DDI reduce disparidad absoluta puntual por empeoramiento del
+> grupo oscuro; 12,5 es dosis nominal; causa del negativo e independencia de
+> cohortes no demostradas. El punto 6 de «seis defectos arreglados» se declara
+> sin arreglo en el propio texto. Progreso de corridas y deuda Git corresponden
+> al corte del autor, no al estado presente. El cuerpo se conserva como historia.
+
 Estado: vigente. Escrito al cierre de la sesión para que nada quede solo en la
 conversación.
 

@@ -1,0 +1,92 @@
+{
+  "observed_utc": "2026-11-05T16:01:08.883845+00:00",
+  "prepared_path": "/home/jovyan/work/source-fit-revision-20261104/launch_tono_nocc_s42.reviewed.json",
+  "prepared_sha256": "d4f45bdb5b501e9a26cefc734b9744af2a1a45cdf80cdaa131ed9d859add70fc",
+  "configuration_pair_gate": "passed",
+  "changed_fields": [
+    "adaptation_mode",
+    "tone_consistency_weight",
+    "transformed_data_revision",
+    "transformed_image_root",
+    "transformed_manifest_path"
+  ],
+  "prerequisites": {
+    "ctrl_nocc_s42_6000": {
+      "status": "COMPLETE",
+      "steps": 6000,
+      "result_sha256": "fad04cea4f3801cd96e495dfec60a3db2b27527b72daa54cfd8f001f1b9d3be8",
+      "backbone_sha256_verified": "a499b84a83824e12cad87babab329decfac543214de38b168f01feb3aa9db1bb"
+    },
+    "tono_026_w01_s42_6000": {
+      "status": "COMPLETE",
+      "steps": 6000,
+      "result_sha256": "79164e7f88a1c9bb89c32d5a4dc77aaf1dd6c77a760ce98b75fdc6ac273bc362",
+      "backbone_sha256_verified": "84efbc7480f513db1243c116229bab294ac13d7f02bf526dbf1157786e1b7da2"
+    }
+  },
+  "treated_output_exists": false,
+  "trainer_executed_by_this_action": false,
+  "launch_time_runtime_and_resource_gates": "not_executed",
+  "configuration": {
+    "manifest": "/home/jovyan/work/clf1_clinical_reference_20261024/results/content-exclusion-overlay-v1-mirror/mixed-fit.jsonl",
+    "manifest_sha256": "bddfad110f8b0bbb56b202d9e3312b33980489cdd5ab8663ff3cb3891a47f0f7",
+    "overlay_receipt": "/home/jovyan/work/clf1_clinical_reference_20261024/results/content-exclusion-overlay-v1-mirror/receipt.json",
+    "overlay_receipt_sha256": "4cc78dbb521192abdee1c709ccca3d62414ba837e6552290c292ba57b345656d",
+    "lr_multiplier": 1,
+    "training_gpu_hours_limit": 4.0,
+    "base_config": {
+      "method": "simsiam_dinov2",
+      "image_root": "/home/jovyan/work/tone-mirror-20261103/full/mirror",
+      "output_dir": "/home/jovyan/work/clf1_clinical_reference_20261024/runs/tono_nocc_w1_s42_6000",
+      "split_hash": "8a83773bcbad5d9ba82e2aae103bede195cab7881975d9db6d03d09305897863",
+      "backbone": "dinov2_vitb14",
+      "initial_weights": "/home/jovyan/.cache/torch/hub/checkpoints/dinov2_vitb14_pretrain.pth",
+      "resume_checkpoint": "",
+      "data_revision": "60ae7343e883c232f1d39b97ea4518fc30acac761ad28b65ceeceb405d22b2fe",
+      "transformed_image_root": "/home/jovyan/work/tone-mirror-20261103/full/tone_s42",
+      "transformed_manifest_path": "/home/jovyan/work/tone-mirror-20261103/full/tone_s42/tone_transform_manifest.pool34754.json",
+      "transformed_data_revision": "71ddea783f7e6dc7df5862cb36e38cc7b0a895bd77d8839d1f3999168c3c4bb8",
+      "adaptation_mode": "original_transformed_consistency",
+      "consistency_weight": 1.0,
+      "max_steps": 6000,
+      "resolution": 224,
+      "local_resolution": 98,
+      "n_local_crops": 6,
+      "batch_size_per_gpu": 16,
+      "checkpoint_fractions": [
+        1.0
+      ],
+      "warmup_fraction": 0.05,
+      "weight_decay": 0.0001,
+      "momentum_teacher": 0.996,
+      "seed": 42,
+      "num_workers": 0,
+      "precision": "bf16",
+      "color_constancy_probs": [
+        [
+          "identity",
+          1.0
+        ]
+      ],
+      "lesion_guided_crops": false,
+      "freeze_blocks": 8,
+      "layer_decay": 0.75,
+      "anchor_l2sp": 0.0001,
+      "anchor_distill": 1.0,
+      "tone_consistency_weight": 1.0,
+      "head_warmup_steps": 32,
+      "hue_jitter": 0.02,
+      "grad_checkpoint": false,
+      "checkpoint_every_steps": 500,
+      "exclude_ids_file": "",
+      "sampling_plan": "/home/jovyan/work/clf1_clinical_reference_20261024/config/ssl-overlay-v1/mixed-uniform.npz",
+      "sampling_plan_sha256": "d0491ef4d02799a018f5df9e804ce2d15c2b1c056c01838da787d734028a9e14",
+      "clinical_batch_quota": 4,
+      "mlflow_experiment": "obj2-ssl-pretraining",
+      "tracking_uri": "",
+      "budget_gpu_hours": 8.0
+    },
+    "control_resolved_params": "/home/jovyan/work/clf1_clinical_reference_20261024/runs/ctrl_nocc_s42_6000/resolved-params.json",
+    "control_resolved_params_sha256": "0f077d419beed0da660e4b9523f8993a613024a06523710edd1e6c471a28d017"
+  }
+}

@@ -1,4 +1,8 @@
-# Aporte propio: la medibilidad del ITA depende del diagnóstico, y el desplazamiento logrado en grados
+# Aporte propio: asociación de medibilidad ITA con diagnóstico y dosis nominal de la transformación
+
+> **Corrección auditada, 2026-11-05:** asociación descriptiva por imagen y
+> dosis nominal; no replicación independiente ni desplazamiento ITA realizado.
+> [Evidencia, límites y pendientes](estado/auditoria-claude-20261105.md).
 
 Estado: vigente. Escrito el 2026-11-05.
 
@@ -8,7 +12,7 @@ qué no, y trae la tabla de cifras retiradas.
 Este documento reúne **dos resultados que no dependen de que el contraste de
 tono salga positivo o negativo**. Los dos se sostienen solos, los dos están
 medidos sobre artefactos que ya estaban en disco, y ninguno de los dos aparece
-reportado en la literatura que se revisó.
+reportado en la literatura que se revisó. Esto no acredita prioridad ni novedad universal.
 
 Reproducible con `scripts/measure_ita_measurability_vs_diagnosis.py`, que deriva
 cada cifra de los JSON y no copia ninguna a mano.
@@ -20,11 +24,12 @@ cada cifra de los JSON y no copia ninguna a mano.
 ### El problema que esto expone
 
 El ITA (*Individual Typology Angle*) no se puede calcular sobre cualquier imagen.
-Cuando el `b*` de la piel sana es demasiado bajo, el ángulo queda indeterminado y
-el caso se abstiene. Eso es correcto y es lo que hace cualquier implementación
-responsable.
+Esta implementación se abstiene cuando `b*` de piel está por debajo del
+umbral de estabilidad declarado. No es una imposibilidad matemática universal:
+para b* distinto de cero la fórmula puede evaluarse, aunque resulte inestable
+o inadecuada como proxy. La selección analizada depende de esta política.
 
-**Lo que nadie reporta es a quién se le abstiene.** Toda métrica de equidad por
+**En esta implementación se debe reportar a quién se le abstiene.** Toda métrica de equidad por
 tono de piel que descarte lo no medible publica su resultado sobre el
 subconjunto que queda. Si ese subconjunto no es una muestra aleatoria de los
 diagnósticos, la métrica describe una población distinta de la que el lector
@@ -71,9 +76,10 @@ Fuente:
 es condicional al **39,6 %** del pool que trae etiqueta (594 de 1.500), no al
 pool completo.
 
-Esta cohorte es independiente de la A en dataset, en ruta de enmascarado y en
-etiquetado, así que la coincidencia de dirección es **replicación**, no la misma
-medición reportada dos veces.
+La dirección coincide en una segunda cohorte y ruta de enmascarado. No se
+acredita aquí disyunción por paciente/lesión/imagen entre HAM e ISIC: no debe
+presentarse como replicación independiente sin auditar ese cruce. Fisher usa
+imágenes como unidades; su p nominal no incorpora dependencia por lesión.
 
 ### El tamaño de la lesión no lo explica
 
@@ -86,8 +92,9 @@ el efecto sería un proxy del área. Se controló por tercil de área de lesión
 | 1 | 14,47 % | 19,67 % |
 | 2 (mayores) | **18,82 %** | **38,39 %** |
 
-El efecto **va en la misma dirección en los tres terciles**, así que el área no
-lo explica. Pero sí lo modula: la brecha es mayor en el tercil superior, lo que
+La asociación **va en la misma dirección en los tres terciles**. Esto reduce
+la plausibilidad de una explicación simple por área, pero no descarta confusión
+residual dentro de terciles ni por otras variables. Pero sí lo modula: la brecha es mayor en el tercil superior, lo que
 es consistente con que parte del mecanismo sea la piel sana disponible.
 
 ### Qué NO afirma este resultado
@@ -113,11 +120,11 @@ La consecuencia es metodológica y aplica fuera de este proyecto: **cualquier
 auditoría de equidad por tono que abstenga sobre lo no medible debe reportar la
 composición diagnóstica del subconjunto que analiza**, o su métrica no es
 interpretable. Con un odds ratio de 0,30 y p del orden de 1e-22 en una cohorte y
-replicación independiente en otra, no es un detalle de borde.
+coincidencia de dirección en otra cohorte, no es un detalle de borde.
 
 ---
 
-## 2. Aporte dos: el desplazamiento tonal logrado, en grados de ITA
+## 2. Caracterización de la dosis nominal, en unidades de parametrización ITA
 
 ### El hueco
 
@@ -140,7 +147,8 @@ transformadas por semilla, tres semillas:
 
 Las dos columnas hacen falta y dicen cosas distintas:
 
-- la **media absoluta de 12,5°** es la dosis: el desplazamiento típico aplicado;
+- la **media absoluta de 12,5** es la dosis nominal sorteada y recortada; no mide
+  el cambio angular ITA realizado sobre los píxeles de salida;
 - la **media con signo cercana a cero** dice que el muestreador no está sesgado
   hacia aclarar ni hacia oscurecer, que es una propiedad deseada del diseño;
 - mediana ≈ media ≈ 12,5 con máximo en 25,0 es la firma de una **distribución
@@ -158,8 +166,10 @@ la tabla de cifras retiradas de `docs/63` y no se reutiliza. Corregido el
 
 El **recorrido alcanzable por imagen** tiene mediana **70,117°** (p05 50,9, p95
 87,6, n=792), medido en `pool_tone_eligibility`. Así que la dosis típica es
-alrededor del **18 %** de lo que las imágenes soportan físicamente, y el tope de
-25° es alrededor del 36 %.
+un parámetro nominal y no una fracción medida de ese recorrido angular.
+El cociente 12,5/70,117 (o 25/70,117) no acredita que se haya entregado un 18 %
+(o un 36 %) del cambio ITA físicamente alcanzable: falta calibrar el parámetro
+contra ITA antes/después de la imagen transformada.
 
 Y la fidelidad del canal `b*` —cuánto del desplazamiento pedido sobrevive al
 gamut— es **plana en 0,976 hasta el borde del rango**, así que el tope de 25° no
@@ -173,9 +183,10 @@ derivación es doblemente problemática, está en
   **nunca estima el ITA de una imagen**: aplica `delta_b` y `delta_l` en Lab
   derivados del grado pedido. El ITA acá es **unidad de parametrización**, que
   es el único uso que sobrevive al análisis de `docs/63`.
-- **No afirma que 12,5° sea la dosis correcta.** Afirma que es la dosis
-  aplicada, medida, que es lo que nadie reporta. Si es la adecuada es una
-  pregunta abierta, y está registrada como tal.
+- **No afirma que 12,5 sea la dosis correcta ni el cambio ITA realizado.** Caracteriza
+  la media absoluta del parámetro nominal sorteado y recortado. El cambio angular
+  ITA realizado en los píxeles de salida no se midió en este análisis; la dosis
+  adecuada sigue abierta.
 
 ---
 
@@ -189,14 +200,14 @@ Escribe `resultados/segmentacion/v8/ita_measurability_vs_diagnosis/summary.json`
 y verifica que su recomputación del lado ISIC coincida con la del análisis
 original, de modo que una divergencia de lectura se detecte en vez de pasar.
 
-Las cifras del desplazamiento salen de los
+Las cifras de la dosis nominal salen de los
 `tone_transform_manifest.pool34754.json` de cada espejo, campo
 `summary.ita_delta_applied_abs_mean`, válido solo en manifiestos posteriores al
 2026-11-04 (los anteriores traen el valor con signo bajo ese nombre).
 
 ## 4. Deuda conocida
 
-`src/dermssl/ddi.py`, que contiene la agrupación canónica `HAM_MALIGNANT` que
+**Antecedente resuelto en `eb009f0`:** `src/dermssl/ddi.py`, que contiene la agrupación canónica `HAM_MALIGNANT` que
 este análisis importa, **no estaba versionado** al momento de escribir este
 documento. Es un ejemplo del problema que motivó el trabajo de versionado: la
 definición de referencia de un resultado vivía en un archivo que un

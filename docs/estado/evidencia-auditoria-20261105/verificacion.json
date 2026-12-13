@@ -1,0 +1,11 @@
+{
+  "json_valid": true,
+  "ddi_arithmetic_verified": true,
+  "new_and_modified_markdown_local_links_broken": [],
+  "unrelated_preexisting_git_status_changes": [],
+  "numbered_docs": 65,
+  "files_checked": 15,
+  "tests_passed": 68,
+  "python_changed_ast_valid": 129,
+  "source_code_modified_by_audit": false
+}

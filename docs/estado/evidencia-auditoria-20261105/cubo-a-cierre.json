@@ -1,0 +1,15 @@
+{
+  "A_untracked_visible": [
+    "resultados/preparacion_v8/patient_independence_audit_20261031/solicitud_isic/ISIC_linkage_request.zip"
+  ],
+  "all_remaining_have_explicit_exception": true,
+  "protected_source_and_receipt_paths_not_ignored": [
+    "plan-segmentacion/metodos-v8/launch-preparation/run-chains/ccam-sled-pool-v2-20261023/preflight/example.json",
+    "src/dermssl/segmentation_methods/sled/pipeline.py",
+    "src/dermssl/segmentation_methods/usl_net/model.py",
+    "scripts/train_dermlip_semi.py",
+    "resultados/preparacion_v8/patient_independence_audit_20261031/solicitud_isic/ISIC_linkage_request.zip"
+  ],
+  "deleted_files": 0,
+  "transferred_packages": 0
+}

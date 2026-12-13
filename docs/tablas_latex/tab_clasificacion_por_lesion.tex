@@ -1,0 +1,20 @@
+% Generado automaticamente por scripts/build_latex_tables.py desde resultados/clasificacion/v7/*.probas.npz y *.json
+\begin{table*}[t]
+\centering
+\small
+\caption{\textbf{Rendimiento por patología en HAM10000 (split lesión-disjunto, $n=2004$, media de semillas 42/43/44).} F1-score por clase ($\uparrow$), sensibilidad y AUC uno-contra-el-resto para melanoma (\textsc{mel}), y Macro-F1 global calculados directamente desde \texttt{final\_eval.probas.npz}. Los mejores valores por columna se muestran en \textbf{negrita}.}
+\label{tab:clasificacion_por_lesion_ham10000}
+\begin{tabular}{l c c c c c c c c c c}
+\toprule
+ & \multicolumn{7}{c}{\textbf{F1-Score por Patología (\%)} $\uparrow$} & \multicolumn{2}{c}{\textbf{Melanoma}} & \\
+\cmidrule(lr){2-8} \cmidrule(lr){9-10}
+\textbf{Modelo / Brazo (v7)} & \textbf{AKIEC} & \textbf{BCC} & \textbf{BKL} & \textbf{DF} & \textbf{MEL} & \textbf{NV} & \textbf{VASC} & \textbf{Rec. (\%)} $\uparrow$ & \textbf{AUC} $\uparrow$ & \textbf{Macro-F1 (\%)} $\uparrow$ \\
+\midrule
+DINOv2 público (Meta) & 48.5 & 63.8 & 59.2 & \textbf{58.5} & 44.7 & 89.7 & \textbf{66.7} & 42.8 & 0.833 & 61.6 \\
+V7 Plain A* (ISIC SSL, media 3 sem.) & \textbf{62.2} & \textbf{73.7} & 70.0 & 52.8 & \textbf{56.0} & \textbf{92.6} & 63.0 & \textbf{48.8} & \textbf{0.907} & \textbf{67.2} \\
+V7 Proposed B* (media 3 sem.) & 59.9 & 72.4 & \textbf{70.0} & 54.4 & 53.3 & 92.4 & 63.4 & 46.8 & 0.903 & 66.6 \\
+\midrule
+\multicolumn{11}{l}{\footnotesize Soporte en validación ($n=2004$): AKIEC: 66 (3.3\,\%), BCC: 103 (5.1\,\%), BKL: 220 (11.0\,\%), DF: 23 (1.1\,\%), MEL: 222 (11.1\,\%), NV: 1341 (66.9\,\%), VASC: 29 (1.4\,\%).} \\
+\bottomrule
+\end{tabular}
+\end{table*}

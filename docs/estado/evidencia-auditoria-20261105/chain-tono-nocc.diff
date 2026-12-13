@@ -1,0 +1,79 @@
+--- chain_tono_nocc.sh.original
++++ prepare_nocc_chain.sh.preparation_only
+@@ -1,42 +1,37 @@
+-#!/bin/bash
+-# Lanza el brazo tratado sin constancia de color en cuanto la GPU 1 se libere.
+-# Encadenado en vez de supervisado a mano: el brazo de dosis ocupa la GPU 1 y el
+-# control nuevo tiene que haber escrito sus resolved-params antes de que el gate
+-# pareado pueda compararse contra ellos.
++#!/usr/bin/env bash
++# Prepare a successor only. Training is a separate, explicitly authorized action.
+ set -euo pipefail
+-B=/home/jovyan/work/source-fit-revision-20261104
+-R=/home/jovyan/work/clf1_clinical_reference_20261024
+-DOSE=$R/runs/tono_026_w01_s42_6000/result.json
+-CTRL=$R/runs/ctrl_nocc_s42_6000/resolved-params.json
++if [ "$#" -ne 5 ]; then
++    echo "Usage: $0 REVISION_DIR EXPERIMENT_ROOT PREPARER_PY OUTPUT_JSON NEW_RUN_DIR" >&2
++    exit 2
++fi
++BASE=$1
++ROOT=$2
++PREPARER=$3
++OUTPUT=$4
++RUN_DIR=$5
++DOSE="$ROOT/runs/tono_026_w01_s42_6000/result.json"
++CONTROL="$ROOT/runs/ctrl_nocc_s42_6000"
++PYTHON=${PYTHON:-python3}
+ 
+-echo "esperando que cierre el brazo de dosis..."
+-while [ ! -f "$DOSE" ]; do sleep 30; done
+-echo "dosis cerrada"
+-echo "esperando resolved-params del control sin cc..."
+-while [ ! -f "$CTRL" ]; do sleep 20; done
+-sleep 10
+-SHA=$(sha256sum "$CTRL" | cut -d" " -f1)
+-echo "control resolved-params sha: $SHA"
++# Never delete or reuse a destination. The Python writer repeats this check
++# and uses exclusive creation to reject a race while waiting.
++if [ -e "$OUTPUT" ] || [ -e "$RUN_DIR" ]; then
++    echo "Refusing existing successor destination" >&2
++    exit 1
++fi
++while [ ! -f "$DOSE" ] || [ ! -f "$CONTROL/result.json" ]; do
++    echo "Waiting for dose and control completion receipts; no training launched"
++    sleep "${POLL_SECONDS:-30}"
++done
+ 
+-/opt/conda/bin/python3 -c "
+-import json
+-from pathlib import Path
+-src=json.loads(Path(/launch_tono_s42.json).read_text())
+-c=dict(src[base_config])
+-c[color_constancy_probs]=[[identity,1.0]]
+-c[output_dir]=/runs/tono_nocc_w1_s42_6000
+-out={**src,base_config:c,
+-     control_resolved_params:,
+-     control_resolved_params_sha256:}
+-Path(/launch_tono_nocc_s42.json).write_text(json.dumps(out,indent=2,ensure_ascii=False)+chr(10))
+-print(cc:,c[color_constancy_probs],peso:,c[tone_consistency_weight])
+-"
+-cd $R
+-rm -rf runs/tono_nocc_w1_s42_6000
+-export GIT_COMMIT=9024b49
+-CUDA_VISIBLE_DEVICES=1 /opt/conda/bin/python3 -c "
+-import sys
+-sys.path.insert(0, \"scripts\")
+-from tone_overlay_ssl_runtime import run
+-run(\"$B/launch_tono_nocc_s42.json\")
+-"
++# A FAILED or partial receipt terminates preparation rather than admitting it.
++"$PYTHON" "$PREPARER" \
++    --template "$BASE/launch_tono_s42.json" \
++    --control-launch "$BASE/launch_ctrl_nocc_s42.json" \
++    --control-params "$CONTROL/resolved-params.json" \
++    --control-result "$CONTROL/result.json" \
++    --dose-result "$DOSE" \
++    --output "$OUTPUT" \
++    --run-dir "$RUN_DIR"
++printf 'Successor configuration prepared: %s. Training was not launched.\n' "$OUTPUT"

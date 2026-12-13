@@ -1,5 +1,7 @@
 # Que hay que cambiar en el envoltorio para correr el contraste de tono
 
+> **Registro histórico:** conserva el contrato/diagnóstico de su fecha; no es instrucción de lanzamiento vigente. Para decisiones y cifras actuales consultar [ESTADO](../ESTADO.md) y [CIFRAS](../CIFRAS.md). Las afirmaciones de causa, dosis ITA realizada o disponibilidad de máscaras deben leerse con las correcciones posteriores.
+
 Estado: vigente. Escrito el 2026-11-04 tras leer
 `overlay_ssl_runtime.py` completo (198 lineas) y el codigo congelado que maneja.
 

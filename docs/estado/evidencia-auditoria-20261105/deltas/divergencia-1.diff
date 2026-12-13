@@ -1,0 +1,113 @@
+--- plan-segmentacion/metodos-v8/launch-preparation/run-chains/ccam-sled-pool-v2-20261023/preflight/source-bank-runtime-attempt02.config.snapshot.json
++++ plan-segmentacion/metodos-v8/launch-preparation/run-chains/ccam-sled-pool-v2-20261023/configs/usl_net.ccam.pool-v2.draft.json
+@@ -45,20 +45,20 @@
+   "encoder_micro_batch_size": 2,
+   "epochs": 30,
+   "evaluation_manifest": {
+-    "completion_marker_path": "/home/jovyan/work/ccam_sled_v8/pool-v2-20261023/manifest-attempt-20261023-004/manifest-envelopes.complete.json",
+-    "path": "/home/jovyan/work/ccam_sled_v8/pool-v2-20261023/manifest-attempt-20261023-004/evaluation.isic2018-task1-2594.protocol-bound.envelope.json",
++    "completion_marker_path": "/home/jovyan/work/ccam_sled_v8/run-packages/ccam-sled-pool-v2-20261023-001/attempt009/extracted/plan-segmentacion/metodos-v8/launch-preparation/run-chains/ccam-sled-pool-v2-20261023/preflight/manifest-attempt-20261023-009/manifest-envelopes.complete.json",
++    "path": "/home/jovyan/work/ccam_sled_v8/run-packages/ccam-sled-pool-v2-20261023-001/attempt009/extracted/plan-segmentacion/metodos-v8/launch-preparation/run-chains/ccam-sled-pool-v2-20261023/preflight/manifest-attempt-20261023-009/evaluation.isic2018-task1-2594.protocol-bound.envelope.json",
+     "record_count": 2594,
+     "role": "evaluation_only_protocol_bound_envelope",
+-    "sha256": null,
++    "sha256": "720c364f1179a2567f6b0e660d3319fffdf91b4cae273917912a88b3fd8082f1",
+     "source_manifest_path": "/home/jovyan/work/dermlip_slic_v8/evaluations/dermlip_isic2018_eval_2594_009_20261023_001/inputs/images/manifest.eval-descriptive.json",
+     "source_manifest_sha256": "ba00754d280662656aaa58fe1647d963a6b660ee298c20be845c2505d146c787"
+   },
+   "evaluation_protocol": {
+-    "path": "/home/jovyan/work/validation_v8/plan-segmentacion/metodos-v8/launch-preparation/protocols/pool-v2-isic2018-task1-2594.retrospective.draft.20261023.json",
++    "path": "/home/jovyan/work/ccam_sled_v8/run-packages/ccam-sled-pool-v2-20261023-001/attempt009/extracted/plan-segmentacion/metodos-v8/launch-preparation/protocols/pool-v2-isic2018-task1-2594.retrospective.draft.20261023.json",
+     "protocol_id": "v8_pool_v2_isic2018_task1_2594_retrospective_draft_20261023",
+-    "sha256": "50d86e7d31157193cc191f107ea5d88af2f78c1ad85970f59fb5e4f7ea3a55ff"
++    "sha256": "a2cf5e78a35ad83333102ffe9c067ebd74c6061bb039d6a78411cc1660ce4359"
+   },
+-  "execution_enabled": false,
++  "execution_enabled": true,
+   "fusion_profile": {
+     "axes": [
+       1,
+@@ -77,8 +77,8 @@
+     "kind": "raw_spatial_logits"
+   },
+   "learning_rate": 0.001,
+-  "manifest_envelopes_completion_marker": "/home/jovyan/work/ccam_sled_v8/pool-v2-20261023/manifest-attempt-20261023-004/manifest-envelopes.complete.json",
+-  "manifest_envelopes_completion_marker_sha256": null,
++  "manifest_envelopes_completion_marker": "/home/jovyan/work/ccam_sled_v8/run-packages/ccam-sled-pool-v2-20261023-001/attempt009/extracted/plan-segmentacion/metodos-v8/launch-preparation/run-chains/ccam-sled-pool-v2-20261023/preflight/manifest-attempt-20261023-009/manifest-envelopes.complete.json",
++  "manifest_envelopes_completion_marker_sha256": "173af0146a8a92fc09b8a9a5189a35790dad2924861dbec451f144584861a930",
+   "method": "usl_net",
+   "pool_contract": {
+     "base_protocol_id": "v8_conservative_retrospective_20261016",
+@@ -105,12 +105,10 @@
+   "pool_use_attestation": null,
+   "preparation_state": {
+     "blocked_on": [
+-      "independent_protocol_receipt_and_run_identity_review",
+-      "ccam_source_bank_runtime_preflight",
+-      "current_ccam_gpu0_resource_preflight",
+-      "manifest_attempt_20261023_004_envelopes_and_completion_marker_materialization",
+       "fresh_ccam_run_specific_gate_review",
+-      "separate_execution_authorization"
++      "current_attempt009_config_exact_source_bank_runtime_receipt_and_external_approval",
++      "attempt009_exact_config_source_bank_runtime_receipt_and_external_approval",
++      "attempt009_identity_reviewed_config_exact_runtime_receipt_approval_and_resource_snapshot_pending"
+     ],
+     "controller_input": true,
+     "execution_enabled": false,
+@@ -137,19 +135,52 @@
+   "source_bank": "/home/jovyan/work/public_ssl_v8_preparation/source-bank.usl-net.reviewed-candidate.json",
+   "source_bank_review": {
+     "candidate_path_and_manifest_hash_confirmed": true,
++    "runtime_preflight_config_binding": "historical_attempt02_snapshot_exact; current_run_preflight_approval_remains_false",
++    "runtime_preflight_config_sha256": "a4da4abb5acf9c44e29db25fd7a74ac761f2068ecf69eafb67f20896546f1843",
++    "runtime_preflight_config_snapshot": {
++      "path": "plan-segmentacion/metodos-v8/launch-preparation/run-chains/ccam-sled-pool-v2-20261023/preflight/source-bank-runtime-attempt02.config.snapshot.json",
++      "sha256": "a4da4abb5acf9c44e29db25fd7a74ac761f2068ecf69eafb67f20896546f1843"
++    },
++    "runtime_preflight_config_snapshot_remote_path": "/home/jovyan/work/validation_v8/plan-segmentacion/metodos-v8/launch-preparation/run-chains/ccam-sled-pool-v2-20261023/preflight/source-bank-runtime-attempt02.config.snapshot.json",
+     "runtime_preflight_for_this_run": false,
+-    "upstream_simclr_equivalence_verified": false
++    "runtime_preflight_receipt": {
++      "path": "plan-segmentacion/metodos-v8/launch-preparation/run-chains/ccam-sled-pool-v2-20261023/preflight/source-bank-runtime-attempt02.receipt.json",
++      "sha256": "f1c024e9421127b1d58e9013b7e7a9f16287a6b02214a9c3fab599e343f6432d"
++    },
++    "runtime_preflight_remote_path": "/home/jovyan/work/ccam_sled_v8/preflight/source-bank-runtime-20261023-001/runtime-preflight-attempt02.receipt.json",
++    "runtime_preflight_script_sha256": "fa88180861d5b853d68a63ef96a50767ebd9fb018b4227f0fcc45a86cc1bd7bb",
++    "runtime_preflight_source_preserved": false,
++    "snapshot_artifacts": {
++      "checksums": {
++        "path": "plan-segmentacion/metodos-v8/launch-preparation/run-chains/ccam-sled-pool-v2-20261023/preflight/SHA256SUMS.txt",
++        "sha256": "322411fe22f3b3a30449fb8ce41f4e219a17c6feb753e54f57ba5c327c22c0c4"
++      },
++      "integrity_receipt": {
++        "path": "plan-segmentacion/metodos-v8/launch-preparation/run-chains/ccam-sled-pool-v2-20261023/preflight/snapshot-verification.receipt.json",
++        "sha256": "53ccd2be6f8e8c6e0bbd27a7d4658bf9da4db3ad6756d7f99e835e66d0e6b90a"
++      },
++      "zip": {
++        "path": "plan-segmentacion/metodos-v8/launch-preparation/run-chains/ccam-sled-pool-v2-20261023/preflight/source-snapshot.zip",
++        "sha256": "89914fd8f3155e3457df6d77063acfde085b130ae521137a217e6bd75364a9d5"
++      }
++    },
++    "snapshot_checksum_manifest_sha256": "322411fe22f3b3a30449fb8ce41f4e219a17c6feb753e54f57ba5c327c22c0c4",
++    "snapshot_integrity_receipt_sha256": "53ccd2be6f8e8c6e0bbd27a7d4658bf9da4db3ad6756d7f99e835e66d0e6b90a",
++    "snapshot_root": "/home/jovyan/work/ccam_sled_v8/preflight/source-bank-runtime-20261023-001/snapshot",
++    "snapshot_zip_sha256": "89914fd8f3155e3457df6d77063acfde085b130ae521137a217e6bd75364a9d5",
++    "upstream_simclr_equivalence_verified": false,
++    "verified_snapshot_file_count": 220
+   },
+   "source_bank_sha256": "306136b3abd29ae32ac8be2a1456cf411c3f1422f93b39f05d46636141cce6f6",
+   "stages": [
+     "ccam"
+   ],
+   "training_manifest": {
+-    "completion_marker_path": "/home/jovyan/work/ccam_sled_v8/pool-v2-20261023/manifest-attempt-20261023-004/manifest-envelopes.complete.json",
+-    "path": "/home/jovyan/work/ccam_sled_v8/pool-v2-20261023/manifest-attempt-20261023-004/selection.protocol-bound.envelope.json",
++    "completion_marker_path": "/home/jovyan/work/ccam_sled_v8/run-packages/ccam-sled-pool-v2-20261023-001/attempt009/extracted/plan-segmentacion/metodos-v8/launch-preparation/run-chains/ccam-sled-pool-v2-20261023/preflight/manifest-attempt-20261023-009/manifest-envelopes.complete.json",
++    "path": "/home/jovyan/work/ccam_sled_v8/run-packages/ccam-sled-pool-v2-20261023-001/attempt009/extracted/plan-segmentacion/metodos-v8/launch-preparation/run-chains/ccam-sled-pool-v2-20261023/preflight/manifest-attempt-20261023-009/selection.protocol-bound.envelope.json",
+     "record_count": 34330,
+     "role": "selection_pool_protocol_bound_envelope",
+-    "sha256": null,
++    "sha256": "8e92ddfc4d0c84625c3d1ad164d3f17ab067708b330f2dca676ac555d6430779",
+     "source_manifest_path": "/home/jovyan/work/dermlip_slic_v8/preflight/shared-segmentation-pools-v2-20261022-001/selection.manifest.json",
+     "source_manifest_sha256": "222fb1eabe5813ce5e5de328d91cba6c6ee2225a36c552f83e96b61f4d627809"
+   },

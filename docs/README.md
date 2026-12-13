@@ -1,5 +1,12 @@
 # Índice de documentación
 
+> **Entrada para trabajo actual:** [único corte vivo](ESTADO.md), [registro de cifras](CIFRAS.md) y
+> [auditoría del 2026-11-05](estado/auditoria-claude-20261105.md), antes de elegir
+> una familia o corrida. Los estados de la tabla son relativos al alcance de
+> cada documento; «Vigente» no acredita vigencia operativa ni validez de cada
+> inferencia. Los docs 63–65 tienen precisiones de esta auditoría. El recorrido
+> v7 recomendado más abajo sirve para reproducir v7, no para retomar v8 actual.
+
 Una línea por documento, en orden numérico. La columna Estado indica si el documento es la referencia vigente o si otro lo reemplazó. Los superados se conservan sin editar, porque cuentan cómo se llegó al diseño actual. Este índice puede quedar detrás de los documentos nuevos: para una versión activa, descubre también los archivos recientes en `docs/` y verifica su fecha y alcance antes de tratarlos como vigentes.
 
 Para empezar: [27 · Plan v7](27-plan-v7-mejoras-ssl.md), después [28 · Rediseño v7](28-rediseno-brazo-propuesto-v7.md) y el [resultado v7](../resultados/clasificacion/v7/README.md). Para el cierre de lo que pidieron el profesor y Pau, con veredicto por regla: [tabla de cierre](../resultados/TABLA_CIERRE.md) (generada).

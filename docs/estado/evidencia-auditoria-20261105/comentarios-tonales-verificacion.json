@@ -1,0 +1,18 @@
+[
+  {
+    "path": "src/dermssl/pretrain/tone_augment_pairs.py",
+    "before_sha256": "d6d1b37474417d194de09fc2d9c4a7c124c6842d0489aa57c3751ec0323278b8",
+    "after_sha256": "e383731fd6d03abec5a5ae7aa9bcf2e77ca10366c71fb6642526f0718e3bf4ec",
+    "statements_and_numeric_constants_ast_equal": true,
+    "only_documentation_intentionally_changed": true,
+    "newline_style_preserved": true
+  },
+  {
+    "path": "src/dermssl/tone_augment_lab.py",
+    "before_sha256": "dced8713738ef40ac7fd30027b466ea853bd34573b5143f86a611627abe86753",
+    "after_sha256": "f2fd8b294264cd555644bf56b98f36f447e87a6680263dadb97f19b3db1d6061",
+    "statements_and_numeric_constants_ast_equal": true,
+    "only_documentation_intentionally_changed": true,
+    "newline_style_preserved": true
+  }
+]

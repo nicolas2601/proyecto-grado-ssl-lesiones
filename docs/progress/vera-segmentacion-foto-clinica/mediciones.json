@@ -1,0 +1,251 @@
+{
+ "date": "2026-11-16",
+ "endpoint": "POST https://vera.tikno.pro/api/analyze?model=MOCO_HAM7",
+ "source": "huggingface.co/datasets/SalmaneExploring/pad-ufes-20 (third-party mirror, not verified against Mendeley)",
+ "selection": "random.seed(42), sampled per region from metadata.csv sorted by img_id",
+ "rows": [
+  {
+   "img_id": "PAT_844_1605_308.png",
+   "region": "LIP",
+   "diagnostic": "SCC",
+   "image_sha256": "4ca54ce2bbf61faec15e6d305cb648d338778db5cacb6ffa460d1e9179004358",
+   "pred": "akiec",
+   "confidence": 0.855242,
+   "model_key": "MOCO_HAM7",
+   "seg_status": "ok",
+   "threshold": 0.5,
+   "area_fraction": 0.4674,
+   "mask_shape": [
+    305,
+    305
+   ],
+   "n_components": 5,
+   "n_components_significant": 3,
+   "largest_component_share": 0.8866,
+   "border_pixels": 470,
+   "segmenter_identity": {
+    "model_id": "dermlip-resnet34-unet-teacher",
+    "run": "abl026-resnet34-ima0-s42",
+    "release": "v10.4.1",
+    "model_sha256": "8077055de03956c077f52970221a1e96dfd330f8eb2b956c05be9a95368203b1",
+    "input_size": 224
+   }
+  },
+  {
+   "img_id": "PAT_181_281_54.png",
+   "region": "LIP",
+   "diagnostic": "BCC",
+   "image_sha256": "1e50837897679f2bfb4197e471ad3f882192659c0ef2b5c38ee367a7b42cce60",
+   "pred": "akiec",
+   "confidence": 0.533258,
+   "model_key": "MOCO_HAM7",
+   "seg_status": "ok",
+   "threshold": 0.5,
+   "area_fraction": 0.68,
+   "mask_shape": [
+    425,
+    425
+   ],
+   "n_components": 6,
+   "n_components_significant": 1,
+   "largest_component_share": 0.9978,
+   "border_pixels": 700,
+   "segmenter_identity": {
+    "model_id": "dermlip-resnet34-unet-teacher",
+    "run": "abl026-resnet34-ima0-s42",
+    "release": "v10.4.1",
+    "model_sha256": "8077055de03956c077f52970221a1e96dfd330f8eb2b956c05be9a95368203b1",
+    "input_size": 224
+   }
+  },
+  {
+   "img_id": "PAT_1451_1560_616.png",
+   "region": "LIP",
+   "diagnostic": "NEV",
+   "image_sha256": "e9ab3d7338c1cdb4dfe8b980ab5abb9ec383ef4feb6681176d30db7ddeacf3f0",
+   "pred": "nv",
+   "confidence": 0.772755,
+   "model_key": "MOCO_HAM7",
+   "seg_status": "ok",
+   "threshold": 0.5,
+   "area_fraction": 0.0819,
+   "mask_shape": [
+    512,
+    512
+   ],
+   "n_components": 1,
+   "n_components_significant": 1,
+   "largest_component_share": 1.0,
+   "border_pixels": 0,
+   "segmenter_identity": {
+    "model_id": "dermlip-resnet34-unet-teacher",
+    "run": "abl026-resnet34-ima0-s42",
+    "release": "v10.4.1",
+    "model_sha256": "8077055de03956c077f52970221a1e96dfd330f8eb2b956c05be9a95368203b1",
+    "input_size": 224
+   }
+  },
+  {
+   "img_id": "PAT_380_1540_525.png",
+   "region": "NOSE",
+   "diagnostic": "SCC",
+   "image_sha256": "04ee96e0c61e85cab2fdfb8c420d253429ca5bed3b36c31b162ddbf6c989d3e6",
+   "pred": "bcc",
+   "confidence": 0.74754,
+   "model_key": "MOCO_HAM7",
+   "seg_status": "ok",
+   "threshold": 0.5,
+   "area_fraction": 0.1699,
+   "mask_shape": [
+    512,
+    512
+   ],
+   "n_components": 6,
+   "n_components_significant": 2,
+   "largest_component_share": 0.9739,
+   "border_pixels": 0,
+   "segmenter_identity": {
+    "model_id": "dermlip-resnet34-unet-teacher",
+    "run": "abl026-resnet34-ima0-s42",
+    "release": "v10.4.1",
+    "model_sha256": "8077055de03956c077f52970221a1e96dfd330f8eb2b956c05be9a95368203b1",
+    "input_size": 224
+   }
+  },
+  {
+   "img_id": "PAT_31_43_129.png",
+   "region": "NOSE",
+   "diagnostic": "BCC",
+   "image_sha256": "035e6c54fa431e240968a2b2104d11fea41c93c70db4a673a3db21313a76cddf",
+   "pred": "bcc",
+   "confidence": 0.727763,
+   "model_key": "MOCO_HAM7",
+   "seg_status": "ok",
+   "threshold": 0.5,
+   "area_fraction": 0.2478,
+   "mask_shape": [
+    512,
+    511
+   ],
+   "n_components": 4,
+   "n_components_significant": 2,
+   "largest_component_share": 0.9673,
+   "border_pixels": 0,
+   "segmenter_identity": {
+    "model_id": "dermlip-resnet34-unet-teacher",
+    "run": "abl026-resnet34-ima0-s42",
+    "release": "v10.4.1",
+    "model_sha256": "8077055de03956c077f52970221a1e96dfd330f8eb2b956c05be9a95368203b1",
+    "input_size": 224
+   }
+  },
+  {
+   "img_id": "PAT_299_1455_759.png",
+   "region": "EAR",
+   "diagnostic": "BCC",
+   "image_sha256": "a8c10545344bb61edbcc9b7a5169d6d2a09aae5fd3e1b770d3528ac5138725c6",
+   "pred": "bcc",
+   "confidence": 0.812297,
+   "model_key": "MOCO_HAM7",
+   "seg_status": "ok",
+   "threshold": 0.5,
+   "area_fraction": 0.4629,
+   "mask_shape": [
+    512,
+    511
+   ],
+   "n_components": 4,
+   "n_components_significant": 4,
+   "largest_component_share": 0.4938,
+   "border_pixels": 328,
+   "segmenter_identity": {
+    "model_id": "dermlip-resnet34-unet-teacher",
+    "run": "abl026-resnet34-ima0-s42",
+    "release": "v10.4.1",
+    "model_sha256": "8077055de03956c077f52970221a1e96dfd330f8eb2b956c05be9a95368203b1",
+    "input_size": 224
+   }
+  },
+  {
+   "img_id": "PAT_1414_1433_570.png",
+   "region": "HAND",
+   "diagnostic": "ACK",
+   "image_sha256": "f996cd3e8aaaa4a25f63ac0867c1c275393e15fd6edb91796086aeff4475a85a",
+   "pred": "akiec",
+   "confidence": 0.96276,
+   "model_key": "MOCO_HAM7",
+   "seg_status": "ok",
+   "threshold": 0.5,
+   "area_fraction": 0.3426,
+   "mask_shape": [
+    512,
+    512
+   ],
+   "n_components": 2,
+   "n_components_significant": 1,
+   "largest_component_share": 0.9959,
+   "border_pixels": 238,
+   "segmenter_identity": {
+    "model_id": "dermlip-resnet34-unet-teacher",
+    "run": "abl026-resnet34-ima0-s42",
+    "release": "v10.4.1",
+    "model_sha256": "8077055de03956c077f52970221a1e96dfd330f8eb2b956c05be9a95368203b1",
+    "input_size": 224
+   }
+  },
+  {
+   "img_id": "PAT_904_1737_511.png",
+   "region": "FOREARM",
+   "diagnostic": "BCC",
+   "image_sha256": "bed9a120c7bc8ad311b10008eecf8f498857350da7eef7aa023f601bfa45ddc8",
+   "pred": "akiec",
+   "confidence": 0.929594,
+   "model_key": "MOCO_HAM7",
+   "seg_status": "ok",
+   "threshold": 0.5,
+   "area_fraction": 0.2517,
+   "mask_shape": [
+    512,
+    512
+   ],
+   "n_components": 4,
+   "n_components_significant": 2,
+   "largest_component_share": 0.9765,
+   "border_pixels": 0,
+   "segmenter_identity": {
+    "model_id": "dermlip-resnet34-unet-teacher",
+    "run": "abl026-resnet34-ima0-s42",
+    "release": "v10.4.1",
+    "model_sha256": "8077055de03956c077f52970221a1e96dfd330f8eb2b956c05be9a95368203b1",
+    "input_size": 224
+   }
+  },
+  {
+   "img_id": "PAT_1275_955_131.png",
+   "region": "FOREARM",
+   "diagnostic": "ACK",
+   "image_sha256": "b4e51177faeeb60ace996f83c86a5624b89bd2b639c51ce8c264fe8df3abac7b",
+   "pred": "akiec",
+   "confidence": 0.673094,
+   "model_key": "MOCO_HAM7",
+   "seg_status": "ok",
+   "threshold": 0.5,
+   "area_fraction": 0.0771,
+   "mask_shape": [
+    512,
+    512
+   ],
+   "n_components": 1,
+   "n_components_significant": 1,
+   "largest_component_share": 1.0,
+   "border_pixels": 0,
+   "segmenter_identity": {
+    "model_id": "dermlip-resnet34-unet-teacher",
+    "run": "abl026-resnet34-ima0-s42",
+    "release": "v10.4.1",
+    "model_sha256": "8077055de03956c077f52970221a1e96dfd330f8eb2b956c05be9a95368203b1",
+    "input_size": 224
+   }
+  }
+ ]
+}

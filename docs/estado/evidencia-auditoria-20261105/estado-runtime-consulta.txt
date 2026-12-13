@@ -1,0 +1,3 @@
+Thu Nov  5 18:48:38 UTC 2026
+1837470 Rl   /opt/conda/bin/python3 -c  import sys sys.path.insert(0, "scripts") from tone_overlay_ssl_runtime import run run("/home/jovyan/work/source-fit-revision-20261104/launch_tono_nocc_s42.reviewed.json") 
+{"key": "images_per_gpu_hour", "value": 58188.06368389143, "step": 900}

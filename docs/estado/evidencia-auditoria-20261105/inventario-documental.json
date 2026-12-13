@@ -1,0 +1,396 @@
+{
+  "scope": "65 documentos numerados: cabecera y estado declarado, no certificacion de vigencia. Enlaces: todos los Markdown de docs, solo rutas locales explicitas.",
+  "numbered": [
+    {
+      "path": "docs/00-fuentes-y-ramas.md",
+      "heading": "# Fuentes y ramas",
+      "declared_status_not_verified": "No declarado en cabecera",
+      "sha256": "87c0255fe9d27241fad312a48788ac49e0b62a870958a86c7a157f47255a014f"
+    },
+    {
+      "path": "docs/01-contexto-y-objetivos.md",
+      "heading": "# 01 — Contexto y objetivos",
+      "declared_status_not_verified": "No declarado en cabecera",
+      "sha256": "a09fa8a9d9558254816252391c88bef3a216238078ca30d70dbd87dff0de5a1f"
+    },
+    {
+      "path": "docs/02-datasets.md",
+      "heading": "# 02 — Datasets",
+      "declared_status_not_verified": "No declarado en cabecera",
+      "sha256": "1e97288cc2724a7a8f258b850476c897e40b1b603e2af15c063803d891a8a30d"
+    },
+    {
+      "path": "docs/03-metodologia-crisp-mlq.md",
+      "heading": "# 03 — Metodología: CRISP-ML(Q)",
+      "declared_status_not_verified": "No declarado en cabecera",
+      "sha256": "1ca2dbd48852add3772094c4460a362c6e4e0318072e1e9f4a3ceffd891eaee3"
+    },
+    {
+      "path": "docs/04-decisiones-tecnicas.md",
+      "heading": "# 04 — Decisiones técnicas (ADR-style)",
+      "declared_status_not_verified": "No declarado en cabecera",
+      "sha256": "f0910d4de530a81f42396d8150c1df984fa907262877ea25cb6a6dc9bf68a568"
+    },
+    {
+      "path": "docs/05-pipeline-objetivo2.md",
+      "heading": "# 05 — Pipeline del Objetivo 2 (notebook `v4`)",
+      "declared_status_not_verified": "No declarado en cabecera",
+      "sha256": "87e62622a831972407b82637a0193ecc1c13df8de07a23330096f8106af221e5"
+    },
+    {
+      "path": "docs/06-problematicas.md",
+      "heading": "# 06 — Problemáticas abiertas y resueltas",
+      "declared_status_not_verified": "No declarado en cabecera",
+      "sha256": "d49b508d9f00d65c1fc6833fab9f0f73f751b97852b08b7641d988f04c678f89"
+    },
+    {
+      "path": "docs/07-fiabilidad-y-sesgo.md",
+      "heading": "# 07 — Fiabilidad y sesgo",
+      "declared_status_not_verified": "No declarado en cabecera",
+      "sha256": "802bd8e74916a21ac3f379798e24b8c981abd88c51986784e1a4ab7757a6ab9f"
+    },
+    {
+      "path": "docs/08-estado-actual-y-next-steps.md",
+      "heading": "# 08 — Estado actual y próximos pasos",
+      "declared_status_not_verified": "No declarado en cabecera",
+      "sha256": "a4c1eb9b3b3c7f7301160637bdffaed3e21d5a5520070ef5dcc30cf17fc067f0"
+    },
+    {
+      "path": "docs/09-referencias.md",
+      "heading": "# 09 — Referencias",
+      "declared_status_not_verified": "No declarado en cabecera",
+      "sha256": "cca08eebdb335cad27851a796f0e9405aacfac78cf8a09d8f63a4b834ac957af"
+    },
+    {
+      "path": "docs/10-glosario-eli5.md",
+      "heading": "# 10 — Glosario ELI5 (explicado sencillo)",
+      "declared_status_not_verified": "No declarado en cabecera",
+      "sha256": "0ef25f66b4463df890861fad5cf974da2d7767d0bf59e4e0c633f6b4e7d89a05"
+    },
+    {
+      "path": "docs/11-resultados-finales.md",
+      "heading": "# 11 — Resultados finales (corrida definitiva v4 · 2026-07-12)",
+      "declared_status_not_verified": "No declarado en cabecera",
+      "sha256": "335258fff2d90968c9030d6fb35dc18f9c84348ae0b1e40f430287bd89d16cbc"
+    },
+    {
+      "path": "docs/12-model-card.md",
+      "heading": "# 12 — Model Card",
+      "declared_status_not_verified": "No declarado en cabecera",
+      "sha256": "e7b683c8cfbe73f74e418bb4f0a0af74de1cb859e1b19415f13dc4e22203db3c"
+    },
+    {
+      "path": "docs/13-por-que-estas-decisiones.md",
+      "heading": "# 13 — ¿Por qué estas decisiones? (arquitectura y método, explicado)",
+      "declared_status_not_verified": "No declarado en cabecera",
+      "sha256": "eb2e89aabd7a4c62ab9aa6ee6ed2366c91a666907f7a6b8d4c368dca48f185f2"
+    },
+    {
+      "path": "docs/14-mejoras-pipeline.md",
+      "heading": "# 14 — Mejoras del pipeline (para que el SSL gane)",
+      "declared_status_not_verified": "No declarado en cabecera",
+      "sha256": "ed9081b39036dfb2e4e24b06cccd71786aa3c89ecfda457862d525c1929fbd1e"
+    },
+    {
+      "path": "docs/15-auditoria-ssl-puro-y-plan-v5.md",
+      "heading": "# 15 — Auditoría del pipeline y plan v5: hacia una evaluación 100 % auto-supervisada",
+      "declared_status_not_verified": "No declarado en cabecera",
+      "sha256": "dc571626db1b3bb500386b949d711bae37bfd8205ca3ce8187ed815a3ff52001"
+    },
+    {
+      "path": "docs/16-plan-v6-pretraining-gpu.md",
+      "heading": "# 16. Plan v6: pre-entrenamiento SSL en GPU con trazabilidad MLflow",
+      "declared_status_not_verified": "No declarado en cabecera",
+      "sha256": "66e902d85f3421a3838654e9782dffbe00f180d3d3422dd33da04fc0a73835df"
+    },
+    {
+      "path": "docs/18-estructura-visual-y-tests-baseline.md",
+      "heading": "# 18. Estructura visual del pipeline y tests de baseline",
+      "declared_status_not_verified": "No declarado en cabecera",
+      "sha256": "1e31a5ba0d5236475f3ab27cc7febc8585f78f035b7d774187b33045a6a4943b"
+    },
+    {
+      "path": "docs/19-resultados-bancos-congelados.md",
+      "heading": "# 19. Resultados de los bancos congelados y como leerlos",
+      "declared_status_not_verified": "No declarado en cabecera",
+      "sha256": "27d3fa4e059935a9a82c18bc32afdad3eec5e54c84e71a50c5f4c8cdb3cfcda8"
+    },
+    {
+      "path": "docs/20-esquema-fst-manifest.md",
+      "heading": "# 20. Esquema de fst_manifest.csv (Fase 3, costura GPU/CPU)",
+      "declared_status_not_verified": "No declarado en cabecera",
+      "sha256": "d480449fe2cbb70aace9f1ae580b5dc02233b9f3f4372baa13c296b797a3b33e"
+    },
+    {
+      "path": "docs/20-falsear-los-guards.md",
+      "heading": "# 20. Falsear los guards: por que un test puede no existir aunque pase",
+      "declared_status_not_verified": "No declarado en cabecera",
+      "sha256": "94c9ef906b0eebdaeb47eef3130715f8f361b4fd88ca5645f5bb18e3dbb4e143"
+    },
+    {
+      "path": "docs/20-validacion-externa-fst-fitzpatrick17k.md",
+      "heading": "# 20. Validación externa del estimador FST y calibración del umbral ITA",
+      "declared_status_not_verified": "No declarado en cabecera",
+      "sha256": "b3434353db4f74e48fec1e81909bdee5f1d163c8d7c1f1fb83906e9d61a367c7"
+    },
+    {
+      "path": "docs/21-checkpoint-manual-circle-stage2.md",
+      "heading": "# Checkpoint manual: Stage 2 CIRCLe (baseline vs. regularizacion vs. blend sintetico)",
+      "declared_status_not_verified": "No declarado en cabecera",
+      "sha256": "7a81493d995ecfc0af7cf5f30e6debbcd53abe1092715a1d166f533f2b6233e5"
+    },
+    {
+      "path": "docs/22-pipeline-propuesto-segmentacion-tono-clasificador.md",
+      "heading": "# 22. Pipeline propuesto: segmentacion sin etiquetas, tono de piel y clasificador",
+      "declared_status_not_verified": "No declarado en cabecera",
+      "sha256": "7c5176dd7224fec03c3ff9587e31cf7103cd557218eb84b0eceded3d273970c6"
+    },
+    {
+      "path": "docs/23-modelo-descargable-y-uso.md",
+      "heading": "# 23. Modelo descargable: que se publica, como se descarga y como se prueba",
+      "declared_status_not_verified": "No declarado en cabecera",
+      "sha256": "31fed5e755f6d65b81ea04c446dca7cbea0594447ede47f4e5715088b71eee0a"
+    },
+    {
+      "path": "docs/24-analisis-final-resultados-y-escenarios-ada.md",
+      "heading": "# Análisis final de resultados y escenarios para segmentación y ADA",
+      "declared_status_not_verified": "No declarado en cabecera",
+      "sha256": "f85ffd526fbdc98a24eafba8e1a89836a4d24ade117edec7faa384b1c210ed1e"
+    },
+    {
+      "path": "docs/26-plan-correccion-segmentacion-y-clasificador.md",
+      "heading": "# Plan de corrección: ruido de segmentación y ruta de decisión del clasificador",
+      "declared_status_not_verified": "No declarado en cabecera",
+      "sha256": "810d094594ee59abf276ed7c624e9ab27f63a344d3f69dbcbd05172107a665ff"
+    },
+    {
+      "path": "docs/27-plan-v7-mejoras-ssl.md",
+      "heading": "# Plan v7 — mejoras SSL: segmentación, clasificación y comparativa justa",
+      "declared_status_not_verified": "No declarado en cabecera",
+      "sha256": "8ba7ba8ea3b7129b040a3bb29fa8ece2cf58e2be44ede047fd2f3221dc37b6dd"
+    },
+    {
+      "path": "docs/28-rediseno-brazo-propuesto-v7.md",
+      "heading": "# Rediseño del brazo propuesto (v7) — SimSiam anclado sobre DINOv2 ViT-B",
+      "declared_status_not_verified": "No declarado en cabecera",
+      "sha256": "c430e486efcbbb28cbc8b604804fb0f4de5044edf729d28c408dbcf88399af4c"
+    },
+    {
+      "path": "docs/29-plan-v7.1.md",
+      "heading": "# 29. Plan v7.1: sacar más de las finales existentes",
+      "declared_status_not_verified": "No declarado en cabecera",
+      "sha256": "266b98e7aa79d43fa6e2be13ebe04f911b060659e877a83443ee2462284a4a44"
+    },
+    {
+      "path": "docs/30-pad-ufes-zero-shot.md",
+      "heading": "# 30. PAD-UFES-20: prueba externa sin entrenar de las finales v7",
+      "declared_status_not_verified": "No declarado en cabecera",
+      "sha256": "fbc8908970edb5c9f44a47506ff45c2a55f550f7c94f7f22be43f87eb7f6cba6"
+    },
+    {
+      "path": "docs/31-t4-shades-of-gray.md",
+      "heading": "# 31. T4 (exploratorio): constancia de color Shades of Gray antes de DINOv2",
+      "declared_status_not_verified": "No declarado en cabecera",
+      "sha256": "06bb1c946f0348e06b02d30c0b80f8465fdfed91b243e2120379e1964e43c384"
+    },
+    {
+      "path": "docs/33-banco-completo-multidataset.md",
+      "heading": "# 33. Banco completo multi-dataset: re-preentrenamiento limpio y lo que faltaba",
+      "declared_status_not_verified": "No declarado en cabecera",
+      "sha256": "b6673a7bcd8f6529681f71f59b512438695d888826afbbd4bd5d301a47c3f4b1"
+    },
+    {
+      "path": "docs/34-entorno-cluster.md",
+      "heading": "# 34. Entorno del clúster y datos",
+      "declared_status_not_verified": "No declarado en cabecera",
+      "sha256": "2a3d1551e1d5a40528c4509d652f3eb3269665c6ce6fe0a1d30467a21da4abdf"
+    },
+    {
+      "path": "docs/35-auditoria-modular-v8.md",
+      "heading": "# 35. Auditoría modular v8 y experimentos sin etiquetas",
+      "declared_status_not_verified": "No declarado en cabecera",
+      "sha256": "5991b9f736baed52e93face05630bbd67db253d68102f26ee5350cbbdd5994cb"
+    },
+    {
+      "path": "docs/36-pilotos-v8-desarrollo.md",
+      "heading": "# Pilotos de desarrollo W0–W2",
+      "declared_status_not_verified": "No declarado en cabecera",
+      "sha256": "6f43598669dd2e19fdcd7bb2c57fbef25d2310aa9ddb4bd968816b647087f106"
+    },
+    {
+      "path": "docs/37-s4-inferencia-pareada.md",
+      "heading": "# S4: inferencia pareada del mismo maestro",
+      "declared_status_not_verified": "No declarado en cabecera",
+      "sha256": "ee26874f988172eeb9e920dd81b08bb69860e3b88466947ef92c0f15a3f9e892"
+    },
+    {
+      "path": "docs/38-evaluacion-semillas-v8.md",
+      "heading": "# Evaluación anatómica exploratoria de semillas v8",
+      "declared_status_not_verified": "No declarado en cabecera",
+      "sha256": "fc45c94e46a858627a06ad52d447b8cc1a4e5199d42c23dbd39bb47c5913212d"
+    },
+    {
+      "path": "docs/39-resultados-y-puertas-v8.md",
+      "heading": "# Auditoría modular v8: ejecución y decisiones",
+      "declared_status_not_verified": "No declarado en cabecera",
+      "sha256": "516969c054cd1054d7671871553894949449fc0bcf4b9d859eb606339871d680"
+    },
+    {
+      "path": "docs/40-wandb-netrc-configurable-v8.md",
+      "heading": "# 40. Credenciales W&B desde una ruta netrc configurable",
+      "declared_status_not_verified": "No declarado en cabecera",
+      "sha256": "ce50df30d664428d0f27c5ee5c3dbd636f0a2e6f92a96c169ac656a872087a5e"
+    },
+    {
+      "path": "docs/41-w3-reproducibilidad-y-protocolo.md",
+      "heading": "# 41. W3: revisión de reproducibilidad y preparación de comparación",
+      "declared_status_not_verified": "No declarado en cabecera",
+      "sha256": "b5a7f2a475b5cf975d300079f51f53a5761c53e7c8fe07c6f1b31aaf96036bfa"
+    },
+    {
+      "path": "docs/42-w3-sled-usl-rpi-texto-completo.md",
+      "heading": "# 42. W3: SLED corregido, USL-Net según texto y revisión completa de RPI-Net",
+      "declared_status_not_verified": "No declarado en cabecera",
+      "sha256": "4cacdbfe579dd97faa7406fa3871022a96727cf3f62bfe07dfa8273c5c39b8e9"
+    },
+    {
+      "path": "docs/43-cuatro-metodos-segmentacion-v8.md",
+      "heading": "# 43. Cuatro adaptaciones de segmentación en v8",
+      "declared_status_not_verified": "No declarado en cabecera",
+      "sha256": "e519c559a767d074abfa0925e91fb7f486470d0decb1561984b581915d3f5995"
+    },
+    {
+      "path": "docs/44-preparacion-cluster-y-cuda-v8.md",
+      "heading": "# 44. Preparación del clúster y compatibilidad CUDA de RPI",
+      "declared_status_not_verified": "No declarado en cabecera",
+      "sha256": "69ef7186ebe62b9a8f6867906a6d06bfa699fa65c75b271879a90f55e27e1e79"
+    },
+    {
+      "path": "docs/45-flujo-preparacion-ejecucion-cuatro-metodos-v8.md",
+      "heading": "# 45. Flujo de preparación y ejecución de los cuatro métodos V8",
+      "declared_status_not_verified": "No declarado en cabecera",
+      "sha256": "f74bb9c7d45b2dacf3daf110efc8797de39d0e039ae4529c7e31b4db3ad17d67"
+    },
+    {
+      "path": "docs/46-pendientes-por-metodo-v8.md",
+      "heading": "# Pendientes por método para V8",
+      "declared_status_not_verified": "No declarado en cabecera",
+      "sha256": "89b9e9f6bfb09ab0c74ca6c93198c2e7821310726cf4161cbbdcc0360763361c"
+    },
+    {
+      "path": "docs/47-criterio-no-supervisado-y-controlador-v8.md",
+      "heading": "# Criterio no supervisado, pesos públicos y controlador V8",
+      "declared_status_not_verified": "Estado: preparación; no habilita entrenamiento ni descargas. V7 y sus pesos quedan excluidos.",
+      "sha256": "263d0c0df474c6e5c7be0c55c3878e971907832cc4e09e3d7077100017a834e8"
+    },
+    {
+      "path": "docs/48-preparacion-reanudable-pesos-v8.md",
+      "heading": "# Preparación reanudable de pesos públicos V8",
+      "declared_status_not_verified": "No declarado en cabecera",
+      "sha256": "762f257c296dc81f584716008238ea13559fbd6f38bbe0c81d5eb7599c60143d"
+    },
+    {
+      "path": "docs/49-revision-fuentes-pesos-reales-v8.md",
+      "heading": "# Revisión de fuentes para pesos reales V8",
+      "declared_status_not_verified": "No declarado en cabecera",
+      "sha256": "b6a3fda8a8da9a40e5f607152bf1cb8ce479d81bdd1ac0cf8abea4f240fd9941"
+    },
+    {
+      "path": "docs/50-intento-transferencia-y-revision-preparacion-v8.md",
+      "heading": "# Revisión para preparación e intento de transferencia al clúster",
+      "declared_status_not_verified": "No declarado en cabecera",
+      "sha256": "e8f4bf58b2c97bf691f1f8301476a03050d40ed7ec60ad4a682680e5a2739506"
+    },
+    {
+      "path": "docs/51-cierre-preparacion-y-bloqueos-lanzamiento-v8.md",
+      "heading": "# 51. Revisión de preparación y requisitos de lanzamiento V8",
+      "declared_status_not_verified": "No declarado en cabecera",
+      "sha256": "c51fcb1c85d2613c0ea8d31e89259926de35690ba2e2bdab50c7e76e6be965d2"
+    },
+    {
+      "path": "docs/52-simclr-huggingface-validacion-local-v8.md",
+      "heading": "# SimCLR: descarga Hugging Face y validación local V8",
+      "declared_status_not_verified": "No declarado en cabecera",
+      "sha256": "c7ad2cc4569eb85a346152501241bc085c972626d8f0e46921d06e856fded998"
+    },
+    {
+      "path": "docs/53-simclr-despliegue-parche-cluster-v8.md",
+      "heading": "# Despliegue del parche SimCLR SAME al runtime del clúster",
+      "declared_status_not_verified": "No declarado en cabecera",
+      "sha256": "4a1238183f9d0364d873eb0d152228b3cfdeff8fa1d38c2de1bfdaaeca9f4590"
+    },
+    {
+      "path": "docs/54-usl-net-banco-pesos-v8.md",
+      "heading": "# Banco USL-Net y forward sintético verificados en UNABIA",
+      "declared_status_not_verified": "No declarado en cabecera",
+      "sha256": "bb1eb63d5e68ccdc09738bb0071bbab7c349859e0122ec53de6b27ba6009222c"
+    },
+    {
+      "path": "docs/55-flujo-v7-para-corridas-v8-en-unabia.md",
+      "heading": "# Flujo de corridas V7 de Nicolás: referencia operativa para V8 en UNABIA",
+      "declared_status_not_verified": "No declarado en cabecera",
+      "sha256": "734667d8bedb2c0735266d7316144c4c55f0c61b4756b9eed25cb1f48f39fe20"
+    },
+    {
+      "path": "docs/56-propuesta-semisupervisada-dermlip-slic.md",
+      "heading": "# Propuesta Técnica: Segmentación Semisupervisada de Lesiones Cutáneas mediante Calibración Semántica de Superpíxeles con DermLIP y Destilación Docente-Estudiante",
+      "declared_status_not_verified": "No declarado en cabecera",
+      "sha256": "5c0a51c9891aff1e4318e5f8b2bbafbf169c3c7303b3b3536e1e640915c8bd4c"
+    },
+    {
+      "path": "docs/57-banco-uslnet-preparacion-v8.md",
+      "heading": "# Paso 4: banco de pesos USL-Net",
+      "declared_status_not_verified": "Estado: preparación del candidato completada localmente; carga conjunta en el clúster pendiente. Este trabajo no depende de que termine ISIC2018 y no modifica ni detiene esa descarga.",
+      "sha256": "0e9c2a5ca5fa22803ddc4f934218d2da3f5f166e2697cba7c511327511587f25"
+    },
+    {
+      "path": "docs/58-analisis-casos-fallidos-y-rescate-literatura.md",
+      "heading": "# Analysis of Edge-Case Failures and Literature-Guided Mitigations in Unsupervised & Weakly-Supervised Skin Lesion Segmentation",
+      "declared_status_not_verified": "No declarado en cabecera",
+      "sha256": "b9e63fe20e9ef07503d8af9307dc52e68da4ab53433a42e67ca4df7f0b4503ec"
+    },
+    {
+      "path": "docs/59-propuesta-arquitectonica-derm-tripleprior.md",
+      "heading": "# Propuesta Arquitectónica: Derm-TriplePrior — Segmentación Semisupervisada de Lesiones Cutáneas con Guía Multimodal Especializada y Afinidad Morfológica Diferenciable",
+      "declared_status_not_verified": "No declarado en cabecera",
+      "sha256": "535d30f52bcfd56b19417dfbcedda811d62dd9c6644cdba0f16ec7827c3e08e4"
+    },
+    {
+      "path": "docs/60-guia-presentacion-cientifica.md",
+      "heading": "# 60 — Guía de presentación científica (anotada, no aplicar todavía)",
+      "declared_status_not_verified": "No declarado en cabecera",
+      "sha256": "44499f3ad143b7629eac679cb987c1728635a4cf91356114e4c607470b14e72d"
+    },
+    {
+      "path": "docs/61-decision-entregable-algoritmo.md",
+      "heading": "# 61 — Decisión pendiente: qué se entrega como algoritmo de la tesis",
+      "declared_status_not_verified": "No declarado en cabecera",
+      "sha256": "afe8154ba69e1c00758ec175da522a37a4f1cb3fb08ecf18d2cac1418703b640"
+    },
+    {
+      "path": "docs/62-validacion-cielab-segmentacion-v8.md",
+      "heading": "# 62. Validación CIELAB de la línea de segmentación v8 y cierre de la procedencia de IMA++",
+      "declared_status_not_verified": "No declarado en cabecera",
+      "sha256": "5f1caad1aef738758594254bbf3e185f0a38e4e1f30b0ae1439b50a175cd6b75"
+    },
+    {
+      "path": "docs/63-instrumento-ita-alcance-y-limites.md",
+      "heading": "# 63. El instrumento ITA: qué mide, qué no, y qué cifras quedaron retiradas",
+      "declared_status_not_verified": "Estado: vigente (2026-11-04). Reemplaza el uso informal del ITA que circulaba en",
+      "sha256": "718337e524b3debf69121780105b255977b540593949e727d18afb384feca49d"
+    },
+    {
+      "path": "docs/64-aporte-medibilidad-ita-y-desplazamiento-logrado.md",
+      "heading": "# Aporte propio: asociación de medibilidad ITA con diagnóstico y dosis nominal de la transformación",
+      "declared_status_not_verified": "Estado: vigente. Escrito el 2026-11-05.",
+      "sha256": "d06543cb22279a71beebfb44acfb3bf54233d65c84dc82e1b5cd9fc9092c95dd"
+    },
+    {
+      "path": "docs/65-resultado-contraste-tono-y-que-prueba.md",
+      "heading": "# 65. Resultado del contraste de tono: qué salió, qué prueba, y qué quedó sin probar",
+      "declared_status_not_verified": "Estado: registro del contraste s42, con correcciones de interpretación del 2026-11-05.",
+      "sha256": "7429af9a44a78730bb030f24633103784d20fae2b696113f2649baba149a2653"
+    }
+  ],
+  "broken_local_links": []
+}

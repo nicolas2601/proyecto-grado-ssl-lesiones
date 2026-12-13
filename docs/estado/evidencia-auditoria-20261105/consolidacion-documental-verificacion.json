@@ -1,0 +1,23 @@
+{
+  "source_hashes": {
+    "docs/estado/evidencia-auditoria-20261105/ddi-v2-round-result.json": "13cc380ea6d5c0119db523a80b17987fc9b250eed93199b470f4352d74c55397",
+    "resultados/segmentacion/v8/ita_measurability_vs_diagnosis/summary.json": "462dc3498a878176d82a2a2423aabee7ce547600b64300d3e3e0254dacebc31d",
+    "docs/estado/evidencia-auditoria-20261105/delta_tono.source.json": "e2b3903138578fa7997f8fed0ad36bcb9221c1a56db92f37ff517d30c4ea9a8a",
+    "docs/estado/evidencia-auditoria-20261105/nocc-preparacion-verificada.json": "df4b6e9ed143de7cb0ca16b9838df5d509198900204d7736e343e30fb59b5643"
+  },
+  "CIFRAS_ids": [
+    "F1",
+    "F2",
+    "F3",
+    "F4",
+    "F5",
+    "F6",
+    "F7",
+    "F8",
+    "F9"
+  ],
+  "broken_local_markdown_links": [],
+  "numbered_documents_missing_in_index": [],
+  "previous_state_preserved_sha256": "7e74d643e15602ea77d1dea82d4d4cad891c389f4601b8d090b12e47835ac322",
+  "scope": "Active ESTADO claims use CIFRAS F1-F9; historical metrics outside current state not silently promoted."
+}

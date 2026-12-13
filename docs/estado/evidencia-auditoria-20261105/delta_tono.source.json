@@ -1,0 +1,88 @@
+{
+  "ham_dev": {
+    "PRESPECIFIED_SENSITIVITY_subset_ge_090": {
+      "bootstrap": {
+        "ci95_high": 0.006427938362667318,
+        "ci95_low": -0.03138940225791643,
+        "fraction_below_zero": 0.887,
+        "mean": -0.011287076176611588,
+        "n_boot": 2000
+      },
+      "control_macro_f1": 0.5049332210619193,
+      "delta": -0.010935516602189554,
+      "treated_macro_f1": 0.49399770445972974
+    },
+    "PRIMARY_full_set": {
+      "bootstrap": {
+        "ci95_high": 0.0063738688097267964,
+        "ci95_low": -0.031527429385610144,
+        "fraction_below_zero": 0.895,
+        "mean": -0.011390335784874537,
+        "n_boot": 2000
+      },
+      "control_macro_f1": 0.513984060916227,
+      "delta": -0.011202130190232307,
+      "treated_macro_f1": 0.5027819307259946
+    },
+    "grouping_unit": "identity_component_id",
+    "kind": "HAM",
+    "n_full": 1528,
+    "n_groups": 1152,
+    "n_subset_ge_090": 1454,
+    "per_cv_seed_full": {
+      "control": [
+        0.5004221143540695,
+        0.5115720204581679,
+        0.5299580479364433
+      ],
+      "treated": [
+        0.47878958742668365,
+        0.49272227696403786,
+        0.5368339277872624
+      ]
+    }
+  },
+  "pad_adapt": {
+    "PRESPECIFIED_SENSITIVITY_subset_ge_090": {
+      "bootstrap": {
+        "ci95_high": 0.0029232404000362274,
+        "ci95_low": -0.0202736937863916,
+        "fraction_below_zero": 0.9315,
+        "mean": -0.0087215914943465,
+        "n_boot": 2000
+      },
+      "control_macro_f1": 0.6042398929282927,
+      "delta": -0.008630164662710937,
+      "treated_macro_f1": 0.5956097282655818
+    },
+    "PRIMARY_full_set": {
+      "bootstrap": {
+        "ci95_high": -0.0014723992173186796,
+        "ci95_low": -0.024882626962272315,
+        "fraction_below_zero": 0.986,
+        "mean": -0.012938282926249439,
+        "n_boot": 2000
+      },
+      "control_macro_f1": 0.6063311423774919,
+      "delta": -0.012928194435804286,
+      "treated_macro_f1": 0.5934029479416876
+    },
+    "grouping_unit": "identity_component_id",
+    "kind": "PAD",
+    "n_full": 1134,
+    "n_groups": 682,
+    "n_subset_ge_090": 874,
+    "per_cv_seed_full": {
+      "control": [
+        0.6046499977082573,
+        0.6205597686181774,
+        0.5937836608060406
+      ],
+      "treated": [
+        0.5920089366491774,
+        0.6099950568275133,
+        0.578204850348372
+      ]
+    }
+  }
+}

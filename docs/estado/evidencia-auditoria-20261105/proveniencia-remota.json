@@ -1,0 +1,149 @@
+{
+  "observed_utc": "2026-11-05T18:39:54.038704+00:00",
+  "files": [
+    {
+      "receipt": "cluster.json",
+      "pointer": "/sources//home/jovyan/work/ddi-20261105/ddi_tone_gap.json",
+      "declared_path": "/home/jovyan/work/ddi-20261105/ddi_tone_gap.json",
+      "expected_sha256": "1f68f6ec907379243491859424f10eb4f29b21990ad74808285dceee3b76201b",
+      "actual_sha256": "1f68f6ec907379243491859424f10eb4f29b21990ad74808285dceee3b76201b",
+      "status": "acreditado"
+    },
+    {
+      "receipt": "cluster.json",
+      "pointer": "/sources//home/jovyan/work/source-fit-revision-20261104/delta_tono.json",
+      "declared_path": "/home/jovyan/work/source-fit-revision-20261104/delta_tono.json",
+      "expected_sha256": "e2b3903138578fa7997f8fed0ad36bcb9221c1a56db92f37ff517d30c4ea9a8a",
+      "actual_sha256": "e2b3903138578fa7997f8fed0ad36bcb9221c1a56db92f37ff517d30c4ea9a8a",
+      "status": "acreditado"
+    },
+    {
+      "receipt": "cluster.json",
+      "pointer": "/sources//home/jovyan/work/source-fit-revision-20261104/circle_fiel/circle_fiel_pad.json",
+      "declared_path": "/home/jovyan/work/source-fit-revision-20261104/circle_fiel/circle_fiel_pad.json",
+      "expected_sha256": "63e08a94c3e012c5b15fef4e673ecde5e039984a75a8406d725d41dcd320c3c4",
+      "actual_sha256": "63e08a94c3e012c5b15fef4e673ecde5e039984a75a8406d725d41dcd320c3c4",
+      "status": "acreditado"
+    },
+    {
+      "receipt": "cluster.json",
+      "pointer": "/sources//home/jovyan/work/source-fit-revision-20261104/circle_fiel/run_circle.py",
+      "declared_path": "/home/jovyan/work/source-fit-revision-20261104/circle_fiel/run_circle.py",
+      "expected_sha256": "6f197c42df88730b9662531f850da4466f5f1cfe5e10fcba246311499566b491",
+      "actual_sha256": "6f197c42df88730b9662531f850da4466f5f1cfe5e10fcba246311499566b491",
+      "status": "acreditado"
+    },
+    {
+      "receipt": "cluster.json",
+      "pointer": "/sources//home/jovyan/work/ita-ladder-20261104/contrast.py",
+      "declared_path": "/home/jovyan/work/ita-ladder-20261104/contrast.py",
+      "expected_sha256": "14eab252c125991db1eb5c7cfb09d97d00fc2edb0725ee7012d4d0c11b540aa0",
+      "actual_sha256": "14eab252c125991db1eb5c7cfb09d97d00fc2edb0725ee7012d4d0c11b540aa0",
+      "status": "acreditado"
+    },
+    {
+      "receipt": "cluster.json",
+      "pointer": "/nocc_chain",
+      "declared_path": "/home/jovyan/work/source-fit-revision-20261104/chain_tono_nocc.sh",
+      "expected_sha256": "4ef290bd5ebb0f5b6a7673fa6994129723b9e1114f7506f1fdcd9bf30d733437",
+      "actual_sha256": "4ef290bd5ebb0f5b6a7673fa6994129723b9e1114f7506f1fdcd9bf30d733437",
+      "status": "acreditado"
+    },
+    {
+      "receipt": "entradas-y-preparador-actuales.json",
+      "pointer": "/inputs//home/jovyan/work/ddi-20261105/manifest.json",
+      "declared_path": "/home/jovyan/work/ddi-20261105/manifest.json",
+      "expected_sha256": "510f7c3d310eb8d9048c5f330a5bc87000af2503feca1d8501ae55a0c11a7e1f",
+      "actual_sha256": "510f7c3d310eb8d9048c5f330a5bc87000af2503feca1d8501ae55a0c11a7e1f",
+      "status": "acreditado"
+    },
+    {
+      "receipt": "entradas-y-preparador-actuales.json",
+      "pointer": "/inputs//home/jovyan/work/ddi-20261105/ddi.control.npz",
+      "declared_path": "/home/jovyan/work/ddi-20261105/ddi.control.npz",
+      "expected_sha256": "6f484509296b14b86653df45ea4bc81d189d09fd4a7479b51ab8c7a02da36d7f",
+      "actual_sha256": "6f484509296b14b86653df45ea4bc81d189d09fd4a7479b51ab8c7a02da36d7f",
+      "status": "acreditado"
+    },
+    {
+      "receipt": "entradas-y-preparador-actuales.json",
+      "pointer": "/inputs//home/jovyan/work/ddi-20261105/ddi.tono_w1.npz",
+      "declared_path": "/home/jovyan/work/ddi-20261105/ddi.tono_w1.npz",
+      "expected_sha256": "7bdf27f19a4d9110fb58f54a4fb749599139247a0d1cc42decc64d40fc8bbdc2",
+      "actual_sha256": "7bdf27f19a4d9110fb58f54a4fb749599139247a0d1cc42decc64d40fc8bbdc2",
+      "status": "acreditado"
+    },
+    {
+      "receipt": "entradas-y-preparador-actuales.json",
+      "pointer": "/inputs//home/jovyan/work/validation_v8/clf-ab-repro-20261103-001/ham_dev.npz",
+      "declared_path": "/home/jovyan/work/validation_v8/clf-ab-repro-20261103-001/ham_dev.npz",
+      "expected_sha256": "d182f927e16b83eb390ad6eb58b19bf768272e6ed15317c2d7c61397fa7922a9",
+      "actual_sha256": "d182f927e16b83eb390ad6eb58b19bf768272e6ed15317c2d7c61397fa7922a9",
+      "status": "acreditado"
+    },
+    {
+      "receipt": "entradas-y-preparador-actuales.json",
+      "pointer": "/inputs//home/jovyan/work/validation_v8/clf-ab-repro-20261103-001/pad_adapt.npz",
+      "declared_path": "/home/jovyan/work/validation_v8/clf-ab-repro-20261103-001/pad_adapt.npz",
+      "expected_sha256": "a36946ebfc2b765e06285b640d4bdec265f040d5e30c4234c02c05a806de8921",
+      "actual_sha256": "a36946ebfc2b765e06285b640d4bdec265f040d5e30c4234c02c05a806de8921",
+      "status": "acreditado"
+    },
+    {
+      "receipt": "entradas-y-preparador-actuales.json",
+      "pointer": "/inputs//home/jovyan/work/source-fit-revision-20261104/readout_tono_s42/ham_dev.npz",
+      "declared_path": "/home/jovyan/work/source-fit-revision-20261104/readout_tono_s42/ham_dev.npz",
+      "expected_sha256": "97262de3c40759a074472589b4f77f57ffc53b15822ed3971ed67e46884b2681",
+      "actual_sha256": "97262de3c40759a074472589b4f77f57ffc53b15822ed3971ed67e46884b2681",
+      "status": "acreditado"
+    },
+    {
+      "receipt": "entradas-y-preparador-actuales.json",
+      "pointer": "/inputs//home/jovyan/work/source-fit-revision-20261104/readout_tono_s42/pad_adapt.npz",
+      "declared_path": "/home/jovyan/work/source-fit-revision-20261104/readout_tono_s42/pad_adapt.npz",
+      "expected_sha256": "4a1b5b23979b18c4109e179930a746a93995a64a546a2c36f8f70d3389564a91",
+      "actual_sha256": "4a1b5b23979b18c4109e179930a746a93995a64a546a2c36f8f70d3389564a91",
+      "status": "acreditado"
+    },
+    {
+      "receipt": "entradas-y-preparador-actuales.json",
+      "pointer": "/inputs//home/jovyan/work/clf1_clinical_reference_20261024/results/content-exclusion-overlay-v1/ham_dev.jsonl",
+      "declared_path": "/home/jovyan/work/clf1_clinical_reference_20261024/results/content-exclusion-overlay-v1/ham_dev.jsonl",
+      "expected_sha256": "8baeef21e380fa7b4d0609afb183d13743fa603d61e17294461fce81eb790275",
+      "actual_sha256": "8baeef21e380fa7b4d0609afb183d13743fa603d61e17294461fce81eb790275",
+      "status": "acreditado"
+    },
+    {
+      "receipt": "entradas-y-preparador-actuales.json",
+      "pointer": "/inputs//home/jovyan/work/clf1_clinical_reference_20261024/results/content-exclusion-overlay-v1/pad_adapt.jsonl",
+      "declared_path": "/home/jovyan/work/clf1_clinical_reference_20261024/results/content-exclusion-overlay-v1/pad_adapt.jsonl",
+      "expected_sha256": "9c4fd238e67c8e654fe35b7603902fe8c3c1393bac478243c0ed2ff59fd371c6",
+      "actual_sha256": "9c4fd238e67c8e654fe35b7603902fe8c3c1393bac478243c0ed2ff59fd371c6",
+      "status": "acreditado"
+    },
+    {
+      "receipt": "entradas-y-preparador-actuales.json",
+      "pointer": "/inputs//home/jovyan/work/datos/ham10000/HAM10000_metadata.csv",
+      "declared_path": "/home/jovyan/work/datos/ham10000/HAM10000_metadata.csv",
+      "expected_sha256": "06aee5e603d313ba69de38263053c792a1dff030eb9c44a96ceb477ceefb99a5",
+      "actual_sha256": "06aee5e603d313ba69de38263053c792a1dff030eb9c44a96ceb477ceefb99a5",
+      "status": "acreditado"
+    },
+    {
+      "receipt": "entradas-y-preparador-actuales.json",
+      "pointer": "/inputs//home/jovyan/work/pad_ufes_20/metadata.csv",
+      "declared_path": "/home/jovyan/work/pad_ufes_20/metadata.csv",
+      "expected_sha256": "14d145235cedb022548257acb0d84dcd949e2c916f65d2baa7c38ed5339e9527",
+      "actual_sha256": "14d145235cedb022548257acb0d84dcd949e2c916f65d2baa7c38ed5339e9527",
+      "status": "acreditado"
+    },
+    {
+      "receipt": "nocc-preparacion-verificada.json",
+      "pointer": "",
+      "declared_path": "/home/jovyan/work/source-fit-revision-20261104/launch_tono_nocc_s42.reviewed.json",
+      "expected_sha256": "d4f45bdb5b501e9a26cefc734b9744af2a1a45cdf80cdaa131ed9d859add70fc",
+      "actual_sha256": "d4f45bdb5b501e9a26cefc734b9744af2a1a45cdf80cdaa131ed9d859add70fc",
+      "status": "acreditado"
+    }
+  ]
+}
