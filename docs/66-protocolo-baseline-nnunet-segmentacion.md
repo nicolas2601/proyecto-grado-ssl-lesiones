@@ -228,4 +228,6 @@ disponibilidad del código (sección 9).
 
 ## 12. Desviaciones registradas
 
-Ninguna a la fecha de congelamiento.
+- 2026-12-12, antes de cualquier corrida: se agregaron la cita de TiSage, la ubicación exacta de
+  los brazos 1/8 en Drive, la lectura secundaria de costo de despliegue y el contraste de contexto
+  contra el teacher 026. No cambian los contrastes primarios, las métricas ni las reglas de lectura.
