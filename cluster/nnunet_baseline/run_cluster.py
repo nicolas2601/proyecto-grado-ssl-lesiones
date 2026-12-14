@@ -29,6 +29,8 @@ from dermssl.segmentation_baselines import nnunet_protocol as npr  # noqa: E402
 
 PY = str(BASE / "venv" / "bin" / "python")
 BIN = BASE / "venv" / "bin"
+NNUNET = [PY, str(REPO / "cluster" / "nnunet_baseline" / "nnunet_entry.py")]  # see its docstring
+STOP_FILE = BASE / "STOP"  # touch it to stop every worker at the next epoch; signals are denied here
 CLI = [PY, str(REPO / "scripts" / "nnunet_baseline.py")]
 FROZEN = BASE / "frozen" / "tisage_clinical_v8_results"
 WORK = BASE / "work"
@@ -48,7 +50,9 @@ ISIC_GT = BASE / "isic2018" / "ISIC2018_Task1_Training_GroundTruth"
 
 os.environ["nnUNet_raw"] = str(WORK / "nnUNet_raw")
 os.environ["nnUNet_preprocessed"] = str(WORK / "nnUNet_preprocessed")
-os.environ.setdefault("nnUNet_n_proc_DA", "4")   # 8 CPUs shared by two GPU workers
+os.environ.setdefault("DA_THREADS", "3")   # 8 CPUs shared by two GPU workers
+os.environ.setdefault("nnUNet_def_n_proc", "8")
+os.environ["STOP_FILE"] = str(STOP_FILE)
 os.environ["PATH"] = f"{BIN}:{os.environ['PATH']}"
 
 
@@ -71,7 +75,7 @@ def env_info() -> dict:
             "gpu": torch.cuda.get_device_name(0) if torch.cuda.is_available() else None,
             "cuda_visible_devices": os.environ.get("CUDA_VISIBLE_DEVICES"),
             "python": platform.python_version(), "host": platform.node(), "fold": FOLD,
-            "platform": "UNABIA cluster", "nnUNet_n_proc_DA": os.environ["nnUNet_n_proc_DA"]}
+            "platform": "UNABIA cluster", "da_threads": os.environ["DA_THREADS"]}
 
 
 def cmd_prepare(_a) -> None:
@@ -87,7 +91,7 @@ def cmd_prepare(_a) -> None:
         n_cases = json.loads((ds / "dataset.json").read_text())["numTraining"]
         pre = WORK / "nnUNet_preprocessed" / ds.name / "nnUNetPlans_2d"
         if not (pre.is_dir() and len(list(pre.glob("*.pkl"))) == n_cases):
-            sh([BIN / "nnUNetv2_plan_and_preprocess", "-d", did, "-c", "2d", "--verify_dataset_integrity"])
+            sh(NNUNET + ["plan", "-d", did, "-c", "2d", "--verify_dataset_integrity"])
         shutil.copy(ds / "splits_final.json", WORK / "nnUNet_preprocessed" / ds.name / "splits_final.json")
         shutil.copy(ds / "splits_final.json", OUT / f"splits_final_{did:03d}.json")
         if not (OUT / f"train_area_{did:03d}.json").is_file():
@@ -121,7 +125,7 @@ def predict(did, images, out_dir, chk, rep_dir):
     ckpt = npr.find_checkpoint(fold_dir_of(rep_dir, did), chk)
     if ckpt is None:
         raise FileNotFoundError(f"{chk} not found for Dataset{did} in {rep_dir}")
-    sh([BIN / "nnUNetv2_predict", "-i", images, "-o", out_dir, "-d", did, "-c", "2d", "-f", FOLD, "-tr", TRAINER,
+    sh(NNUNET + ["predict", "-i", images, "-o", out_dir, "-d", did, "-c", "2d", "-f", FOLD, "-tr", TRAINER,
         "-chk", ckpt.name, "--save_probabilities", "--disable_tta"])
 
 
@@ -142,7 +146,7 @@ def run_repetition(did: int, rep: int, worker: str) -> None:
     fd = fold_dir_of(rep_dir, did)
     if npr.find_checkpoint(fd, "checkpoint_final") is None:
         cont = ["--c"] if fd and any(fd.glob("checkpoint_latest.*")) else []
-        sh([BIN / "nnUNetv2_train", did, "2d", FOLD, "-tr", TRAINER] + cont, log=rep_dir / "train.log")
+        sh(NNUNET + ["train", did, "2d", FOLD, "-tr", TRAINER] + cont, log=rep_dir / "train.log")
         fd = fold_dir_of(rep_dir, did)
     t_train = time.time() - t0
     sh(CLI + ["curves", "--fold-dir", fd, "--out-json", rep_dir / "learning_curves.json",
@@ -200,6 +204,9 @@ def cmd_worker(a) -> None:
     locks.mkdir(parents=True, exist_ok=True)
     order = [(did, rep) for did in ARMS for rep in range(1, REPETITIONS + 1)]
     for did, rep in order:
+        if STOP_FILE.exists():
+            print(f"[{a.name}] STOP file present, leaving", flush=True)
+            return
         lock = locks / f"{did}_rep{rep}"
         try:
             lock.mkdir()

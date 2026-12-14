@@ -402,6 +402,16 @@ disponibilidad del código (sección 9).
   desde cero. Ahora se detecta la extensión real (`find_checkpoint`, con test de regresión). Antes
   de las corridas definitivas se ejecuta una prueba de punta a punta con 5 épocas (`SMOKE=1`) que
   usa las imágenes de validación en lugar de las de test.
+- **2026-12-14, desviación 6: adaptación de nnU-Net al contenedor de UNABIA.** La política AppArmor
+  del contenedor prohíbe enviar señales entre procesos y `/dev/shm` tiene 64 MB; las dos cosas
+  rompen nnU-Net 2.8.1 sin modificar. `cluster/nnunet_baseline/nnunet_entry.py` cierra los grupos de
+  procesos en lugar de terminarlos, hace el aumento de datos con 3 hilos dentro del mismo proceso,
+  predice en el modo secuencial propio de nnU-Net y omite la validación final interna, porque el
+  protocolo evalúa la validación por su cuenta. No cambian los datos, las transformaciones, el
+  muestreo ni la optimización. Como no se puede terminar un proceso, se detiene con un archivo
+  `STOP`, que se consulta al final de cada época. Piloto con las dos GPUs a la vez: unos 44 s por
+  época, contra 82,6 s en Colab. El piso de la elipse calculado en el clúster coincide dígito a
+  dígito con el de Colab en validación (0,56783) y en el test clínico (0,51654).
 - **2026-12-14, auditoría independiente de las particiones** (sin usar el módulo del protocolo).
   PAD: 1.485 imágenes / 919 pacientes de entrenamiento, 295 / 184 de validación y 313 / 184 de
   test, con cero pacientes compartidos. Cero archivos idénticos y cero casi duplicados (dHash de
