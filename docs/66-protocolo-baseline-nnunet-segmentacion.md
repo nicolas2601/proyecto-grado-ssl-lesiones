@@ -319,6 +319,18 @@ disponibilidad del código (sección 9).
   conjuntos de entrenamiento ni de test, las métricas, los contrastes primarios ni las reglas de
   lectura. La decisión de 1.000 épocas se conserva: el tiempo por época se midió con la misma
   cantidad de iteraciones de validación (50 por época).
+- **2026-12-14, desviación 3: 250 épocas, antes de cualquier resultado de test.** El piloto midió
+  57,5 s por época en una máquina virtual de Colab. La corrida real de N-1/8 (repetición 1, en otra
+  máquina virtual de la misma clase L4) midió **82,6 s** de mediana en 45 épocas. Con ese tiempo, la
+  misma regla de la sección 4 proyecta 383,6 unidades para 1.000 épocas frente a un límite de 351,6
+  (85 % de 413,6 disponibles), y 102,0 para 250, así que la regla elige **250 épocas**
+  (`nnUNetTrainer_250epochs`). Se aplica en el notebook leyendo el log real
+  (`epoch_decision_remeasured.json`), no a mano. La corrida de 1.000 épocas quedó guardada como
+  `rep1_aborted_nnUNetTrainer`. Sus curvas, sobre la validación retenida, mostraban que el pseudo-Dice
+  seguía subiendo despacio (0,707 → 0,734 de media entre las épocas 0–9 y 40–44), mientras la pérdida
+  de validación estaba estancada desde la época 4 y la de entrenamiento seguía bajando (brecha de
+  0,45): la primera señal de sobreajuste en la calibración. Las 6 repeticiones usan el mismo número
+  de épocas.
 - Prepare N-1/8 verificado en Colab: 345 de entrenamiento (189 PAD + 156 PH2), 2.907 de
   evaluación (313 + 2.594), cero solapamiento de imágenes y de grupos, `verify_dataset_integrity`
   sin errores, y todos los hashes de datos coincidentes.
