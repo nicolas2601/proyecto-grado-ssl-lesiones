@@ -487,3 +487,13 @@ def test_audit_reports_validation_by_domain_against_its_own_floor():
     assert res["val_by_domain"]["clinical"]["n"] == 20 and res["val_by_domain"]["dermoscopy"]["n"] == 5
     assert res["checks"]["val_clinical_learns_beyond_center_prior"]["status"] == "pass"
     assert res["checks"]["val_dermoscopy_learns_beyond_center_prior"]["status"] == "fail"
+
+
+@pytest.mark.parametrize("ext", [".pth", ".safetensors"])
+def test_find_checkpoint_recognises_a_finished_training_with_either_extension(tmp_path, ext):
+    """Regression: assuming .safetensors made nnU-Net 2.8.1 runs (.pth) look unfinished."""
+    assert npr.find_checkpoint(None, "checkpoint_final") is None
+    assert npr.find_checkpoint(tmp_path, "checkpoint_final") is None
+    (tmp_path / f"checkpoint_final{ext}").write_bytes(b"x")
+    assert npr.find_checkpoint(tmp_path, "checkpoint_final").name == f"checkpoint_final{ext}"
+    assert npr.find_checkpoint(tmp_path, "checkpoint_best") is None

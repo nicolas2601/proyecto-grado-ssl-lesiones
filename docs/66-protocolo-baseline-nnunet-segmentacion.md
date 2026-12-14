@@ -391,6 +391,23 @@ disponibilidad del código (sección 9).
   versión de la sección 4b (caída medida después del pico, dos señales separadas y un mínimo de 100
   épocas), cubierta por tests de regresión. La auditoría recalcula la convergencia desde las curvas
   guardadas con la regla vigente, sin usar el resumen escrito durante la corrida.
+- **2026-12-14, desviación 5: las corridas pasan al clúster UNABIA, antes de cualquier resultado de
+  test.** Dos NVIDIA RTX PRO 4000 Blackwell de 24 GB, torch 2.11.0+cu128, nnU-Net 2.8.1. Las 6
+  repeticiones corren desde cero en el mismo hardware; no se mezclan con las de Colab. Se mantienen
+  las 250 épocas aunque ya no rija el presupuesto de Colab: cambiarlas después de ver curvas sería
+  decidir a posteriori.
+- **2026-12-14, corrección de una falla del lanzador, antes de que afectara a una corrida
+  terminada.** El código buscaba checkpoints `.safetensors`, pero nnU-Net 2.8.1 escribe `.pth`. Al
+  terminar el entrenamiento la predicción habría fallado, y un relanzamiento lo habría repetido
+  desde cero. Ahora se detecta la extensión real (`find_checkpoint`, con test de regresión). Antes
+  de las corridas definitivas se ejecuta una prueba de punta a punta con 5 épocas (`SMOKE=1`) que
+  usa las imágenes de validación en lugar de las de test.
+- **2026-12-14, auditoría independiente de las particiones** (sin usar el módulo del protocolo).
+  PAD: 1.485 imágenes / 919 pacientes de entrenamiento, 295 / 184 de validación y 313 / 184 de
+  test, con cero pacientes compartidos. Cero archivos idénticos y cero casi duplicados (dHash de
+  256 bits, distancia ≤ 20) entre particiones sobre 4.882 imágenes de PAD, PH2 e ISIC 2018. Control
+  positivo del detector: 53 de 53 copias reducidas y recomprimidas detectadas; la distancia mínima
+  entre pacientes distintos en una muestra de 200 imágenes fue 30.
 - Prepare N-1/8 verificado en Colab: 345 de entrenamiento (189 PAD + 156 PH2), 2.907 de
   evaluación (313 + 2.594), cero solapamiento de imágenes y de grupos, `verify_dataset_integrity`
   sin errores, y todos los hashes de datos coincidentes.

@@ -911,3 +911,18 @@ def audit_repetitions(test_means: Sequence[float], thresholds: Mapping[str, obje
     return {"n": int(len(a)), "means": a.round(4).tolist(), "cv": cv,
             "status": "pass" if len(a) > 1 and cv <= thresholds["max_cv_across_repetitions"] else "fail",
             "rule": f"CV of test Dice across repetitions <= {thresholds['max_cv_across_repetitions']}"}
+
+
+def find_checkpoint(fold_dir: Optional[Path], name: str) -> Optional[Path]:
+    """Checkpoint file whatever its extension: 2.8.1 writes ``.pth``, later versions ``.safetensors``.
+
+    Assuming one extension made a finished training look unfinished, and a relaunch would have
+    retrained over it.
+    """
+    if fold_dir is None:
+        return None
+    for ext in (".pth", ".safetensors"):
+        f = Path(fold_dir) / f"{name}{ext}"
+        if f.is_file():
+            return f
+    return None
