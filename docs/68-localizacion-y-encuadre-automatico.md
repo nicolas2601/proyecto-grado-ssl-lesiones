@@ -99,3 +99,38 @@ región. La mayor distancia que queda está en las lesiones chicas.
 sin una caída relevante en PAD (−0,002 [−0,010; +0,005]). **No** se puede afirmar que el filtro de presencia
 sea seguro sobre este encuadre (se confirmó solo con encuadre asistido), ni que el resultado valga para una
 tercera institución. DDI ya no es un banco intacto para decisiones de encuadre.
+
+## 7. Localizador entrenado con fotos alejadas simuladas (fijado el 2026-12-14, antes de entrenar)
+
+**Objetivo.** Encontrar las lesiones que la primera pasada no ve y mejorar las chicas, sin usar DDI para
+entrenar ni para elegir.
+
+**Simulación** (`cluster/localizer/far_sim.py`). Una lesión de PAD entrenamiento se achica hasta ocupar entre
+0,05 % y 5 % de la foto y se mezcla sobre piel sin lesión de PAD entrenamiento, con el tono ajustado. Cada
+foto lleva de uno a cuatro **señuelos**: parches de piel sin lesión mezclados con el mismo procedimiento, para
+que el borde de la mezcla no indique dónde está la lesión. Se agregan reglas, trazos de marcador y bandas de
+fondo. El 20 % de las fotos no tiene lesión. Se revisó a ojo una hoja de 40.
+
+**Entrenamiento** (`cluster/localizer/train_localizer.py`). El del brazo C del doc 67, con el mismo lote base,
+semillas (42, 43 y 44), duración y elección de punto de control, más dos fotos alejadas por paso con peso 0,5.
+El codificador sigue congelado.
+
+**Uso.** El localizador reemplaza solo la primera pasada de V3; los dos recortes los segmenta el DPT del
+artículo. Dos formas de armar la primera pasada:
+
+- **L1:** la probabilidad del localizador.
+- **L2:** el promedio entre el localizador y el DPT del artículo.
+
+**Reglas.**
+
+1. *Elección sin DDI:* mayor Dice medio en 300 fotos alejadas simuladas con pacientes de **validación**,
+   entre las formas que no bajan más de 0,005 contra V3 en validación de PAD. Ante una diferencia
+   menor de 0,005 se elige L1, que usa una inferencia menos. Si ninguna supera a V3 en las simuladas o
+   las dos dañan PAD, se descarta y no se corre DDI.
+2. *Prueba en DDI, una sola corrida:* se adopta si el límite inferior del intervalo del 95 % de la
+   diferencia contra V3, en las 333 fotos, es mayor que cero **y** no aumentan las lesiones sin tocar en las
+   tres semillas. Bootstrap por grupo, 10.000, semilla 20261215.
+
+**Límites.** DDI ya se usó para elegir V3 y motivó este localizador, así que un resultado positivo será
+evidencia de desarrollo avanzado, no una confirmación independiente. Las simulaciones no
+reproducen manos, pliegues, ropa real ni la pérdida de nitidez de una foto tomada de lejos.
