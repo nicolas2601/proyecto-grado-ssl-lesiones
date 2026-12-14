@@ -216,6 +216,23 @@ Cubre la limitación de la sección 4e (un test de celular de la misma fuente qu
   por imagen, porque la agrupación por paciente de DDI no está verificada.
 - **Lectura.** Descriptiva. Ningún contraste primario cambia. El objetivo es medir si la
   segmentación generaliza a otra institución y si cae en piel oscura.
+- **Geometría (verificada el 2026-12-14, antes de predecir sobre DDI).** Las 333 máscaras miden
+  256×256 y corresponden a la foto completa **estirada**, no recortada ni con relleno: es la
+  hipótesis con mejor ajuste de bordes en el 98,1 % de las 259 fotos no cuadradas (contraste de
+  borde 6,62, contra 2,48 y 2,60). Se llevan al tamaño original por vecino más próximo. No hay
+  copias contradictorias ni máscaras sin lesión. Por fototipo: 104 (I–II), 125 (III–IV) y 104 (V–VI).
+- **Dos condiciones, fijadas antes de predecir.** En DDI la lesión ocupa una mediana del 0,6 % de
+  la foto, un orden de magnitud menos que en PAD, así que la foto completa mezcla el cambio de
+  institución con el de encuadre.
+  - *Foto completa:* uso sin asistencia.
+  - *Encuadre asistido:* recorte cuadrado alrededor de la lesión de referencia, con lado elegido para
+    que la lesión ocupe la mediana de área de las máscaras de entrenamiento de PAD, recortado a los
+    bordes de la foto y con el centro desplazado al azar hasta un 15 % del lado (semilla 20261214).
+    Imita a una persona que encuadra la lesión. Usa la referencia para ubicar el recorte, por lo que
+    **no** es un resultado automático y se rotula siempre así.
+  - El piso de la elipse se calcula en cada condición por separado.
+  - La comparación por fototipo se lee en el encuadre asistido; en la foto completa la confunde el
+    tamaño relativo de la lesión.
 - **Limitaciones declaradas.** Las máscaras de FEDD tuvieron una revisión secundaria de calidad,
   pero no está documentada la validación por un dermatólogo. El repositorio no tiene licencia
   explícita: se cita y, antes de publicar, se consulta al autor. DDI es foto clínica, no
