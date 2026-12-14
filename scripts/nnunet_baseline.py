@@ -220,6 +220,7 @@ def cmd_audit(a: argparse.Namespace) -> None:
     floors = {name: json.loads((Path(a.sanity_dir) / f"{a.dataset_id}_{name}_sanity_summary.json")
                                .read_text(encoding="utf-8"))["ellipse"]["mean_dice"]
               for name in ("val", "clinical", "isic2018")}
+    floors["val_rows"] = npr.read_csv_rows(Path(a.sanity_dir) / f"{a.dataset_id}_val_ellipse.csv")
     res = npr.audit_repetition(
         npr.read_csv_rows(rep / f"val_{chosen}.csv"),
         {d: npr.read_csv_rows(rep / f"{d}_test_predictions.csv") for d in ("clinical", "isic2018")},

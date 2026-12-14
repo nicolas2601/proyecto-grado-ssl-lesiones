@@ -146,6 +146,27 @@ evaluación se traslada así:
 Además se reporta el Dice por diagnóstico, región anatómica, anatomía difícil y tercil de tamaño
 de lesión, los 20 peores casos, y se guardan las máscaras predichas para revisión visual.
 
+### 4e. Dominio: dermatoscopia frente a foto de celular (fijado el 2026-12-14, antes de cualquier resultado de test)
+
+El segmentador tiene que funcionar en los dos dominios, así que cada número se reporta por dominio:
+
+- **Validación por dominio.** La validación retenida tiene 295 fotos de celular (PAD) y 39
+  dermatoscopias (PH2), así que la curva y la elección de checkpoint pesan 88 % celular. La
+  auditoría reporta además el Dice de validación de cada dominio contra **su propio** piso de
+  elipse, y marca `fail` si alguno de los dos no lo supera por al menos 0,05.
+- **Test por dominio.** Test primario de celular (PAD, 313) y test secundario de dermatoscopia
+  (ISIC 2018, 2.594). No se reporta un Dice mezclando los dos.
+- **Dilución de dominio (secundario, preregistrado).** N-FULL entrena con 1.485 fotos de celular y
+  156 dermatoscopias (90/10), y N-1/8 con 189 y 156 (55/45). nnU-Net muestrea casos de forma
+  uniforme, mientras que el lado A usa muestreo 50/50 por dominio. Se contrasta el Dice de ISIC 2018
+  de N-FULL contra el de N-1/8 (pareado por imagen, bootstrap por imagen). Si N-FULL es peor en
+  dermatoscopia teniendo más etiquetas, hay dilución de dominio, y esa diferencia de muestreo entra
+  como explicación en la comparación C1.
+- **Limitación declarada.** El test de celular viene de la misma fuente que el entrenamiento (PAD:
+  mismo programa y protocolo de captura, con pacientes separados). La generalización a otro teléfono
+  u otra clínica **no está medida**. Hace falta un banco externo de foto clínica con máscaras;
+  todavía no se identificó ni se verificó ninguno.
+
 ### 4d. Auditoría crítica de cada corrida (fijada el 2026-12-14, antes de cualquier resultado de test)
 
 Ninguna cifra de test de una repetición se usa sin pasar estos controles

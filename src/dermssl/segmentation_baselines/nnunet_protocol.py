@@ -813,6 +813,18 @@ def _mean(rows: Sequence[Mapping[str, str]], col: str = "dice") -> float:
     return float(np.mean([float(r[col]) for r in rows]))
 
 
+def infer_domain(img_id: str) -> str:
+    """PAD-UFES-20 smartphone photos are named PAT_*; every other id here is dermoscopy."""
+    return "clinical" if str(img_id).startswith("PAT_") else "dermoscopy"
+
+
+def by_domain(rows: Sequence[Mapping[str, str]]) -> Dict[str, List[Mapping[str, str]]]:
+    out: Dict[str, List[Mapping[str, str]]] = {}
+    for r in rows:
+        out.setdefault(r.get("domain") or infer_domain(r["img_id"]), []).append(r)
+    return out
+
+
 def audit_repetition(val_rows: Sequence[Mapping[str, str]], test_rows: Mapping[str, Sequence[Mapping[str, str]]],
                      floors: Mapping[str, float], convergence: Mapping[str, object],
                      thresholds: Mapping[str, object] = AUDIT_THRESHOLDS) -> Dict[str, object]:
@@ -844,6 +856,16 @@ def audit_repetition(val_rows: Sequence[Mapping[str, str]], test_rows: Mapping[s
     put("pseudo_dice_not_misleading", pseudo_gap <= th["max_pseudo_vs_real_gap"], round(pseudo_gap, 4),
         "best EMA pseudo Dice (nnU-Net log) - per-image val Dice; large gap = the log overstates", warn_only=True)
     out: Dict[str, object] = {"val_dice": val_dice, "val_floor": floors["val"], "checks": checks, "domains": {}}
+    val_floor_rows = floors.get("val_rows")
+    floor_by_dom = ({d: _mean(rs) for d, rs in by_domain(val_floor_rows).items()} if val_floor_rows else {})
+    out["val_by_domain"] = {}
+    for d, rs in by_domain(val_rows).items():
+        m = _mean(rs)
+        info = {"n": len(rs), "dice": m, "floor_ellipse": floor_by_dom.get(d)}
+        out["val_by_domain"][d] = info
+        if d in floor_by_dom:
+            put(f"val_{d}_learns_beyond_center_prior", m - floor_by_dom[d] >= th["min_gain_over_ellipse_val"],
+                round(m - floor_by_dom[d], 4), f"{d} val Dice - {d} ellipse floor >= {th['min_gain_over_ellipse_val']}")
     for dom, rows in test_rows.items():
         d = np.array([float(r["dice"]) for r in rows])
         pa = np.array([float(r["pred_area"]) for r in rows])

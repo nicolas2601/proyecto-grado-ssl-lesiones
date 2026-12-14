@@ -472,3 +472,18 @@ def test_audit_marks_insufficient_epochs_as_fail():
                                {"val": 0.5, "clinical": 0.5, "isic2018": 0.5}, dict(conv, best_ema_pseudo_dice=0.8))
     assert res["checks"]["no_overfitting_signature"]["value"] == "insufficient_epochs"
     assert res["verdict"] == "fail"
+
+
+def test_audit_reports_validation_by_domain_against_its_own_floor():
+    conv = {"overfitting_signature": False, "late_ema_degradation": 0.0, "late_val_loss_rise": 0.0,
+            "calibration_divergence": False, "best_ema_pseudo_dice": 0.8, "rule": "r"}
+    val = ([{"img_id": f"PAT_{k}_1_1.png", "dice": "0.80", "gt_area": "0.2", "pred_area": "0.2"} for k in range(20)]
+           + [{"img_id": f"IMD{k:03d}", "dice": "0.60", "gt_area": "0.2", "pred_area": "0.2"} for k in range(5)])
+    floor_rows = ([{"img_id": f"PAT_{k}_1_1.png", "dice": "0.55"} for k in range(20)]
+                  + [{"img_id": f"IMD{k:03d}", "dice": "0.58"} for k in range(5)])
+    gt = np.full(30, 0.2)
+    res = npr.audit_repetition(val, {"clinical": _rows([0.78] * 30, gt, gt), "isic2018": _rows([0.8] * 30, gt, gt)},
+                               {"val": 0.55, "clinical": 0.5, "isic2018": 0.5, "val_rows": floor_rows}, conv)
+    assert res["val_by_domain"]["clinical"]["n"] == 20 and res["val_by_domain"]["dermoscopy"]["n"] == 5
+    assert res["checks"]["val_clinical_learns_beyond_center_prior"]["status"] == "pass"
+    assert res["checks"]["val_dermoscopy_learns_beyond_center_prior"]["status"] == "fail"
