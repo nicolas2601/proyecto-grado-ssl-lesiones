@@ -23,7 +23,7 @@ y no uno opcional.
 
 | Id | Método | Etiquetas | Fuente de predicciones por imagen |
 |---|---|---|---|
-| U-FULL | DINOv2-DPT unificado 50/50, supervisado | 156 PH2 + 1.485 PAD | `resultados/segmentacion/v8/unified_50_50_protocol_a/seed_{42,43,44}/` (versionado) |
+| U-FULL | DINOv2-DPT unificado 50/50, supervisado | 156 PH2 + 1.485 PAD | `resultados/segmentacion/v8/unified_50_50_protocol_a/seed_{42,43,44}/` en la copia local (**no versionado**: lo tapa la regla `*.csv` del `.gitignore`; las 6 copias locales coinciden byte a byte con las de Drive, verificado el 2026-12-14) |
 | U-1/8-C | Control 1/8, supervisado | 156 PH2 + 189 PAD | Drive `tisage_clinical_v8_results`, brazo `sup_1_8_control` (no versionado) |
 | U-1/8-UM | UniMatch-V2 50/50 | 156 PH2 + 189 PAD + no etiquetadas | Drive, brazo `unimatch_50_50` (no versionado) |
 | U-1/8-TS | TiSage-DermLIP 50/50 | 156 PH2 + 189 PAD + no etiquetadas | Drive, brazo `tisage_dermlip_50_50` (no versionado) |
@@ -48,7 +48,7 @@ Este protocolo **no las corrige ni las recalcula**: las usa como lado A de cada 
 | PAD-UFES-20, `test` | **evaluación primaria** | 313 imágenes / 184 pacientes | `patient_id` | `pad_ufes_valid_splits.csv` |
 | ISIC 2018 Task 1 (training oficial) | evaluación secundaria, cero-shot | 2.594 | imagen | Codella et al. 2019 |
 
-**Integridad verificada el 2026-12-12 sobre los artefactos versionados** (`regimes.json` y los CSV
+**Integridad verificada el 2026-12-12 sobre las copias locales** (no versionadas: las tapa el `.gitignore`) (`regimes.json` y los CSV
 de predicciones de U-FULL): en los cuatro regímenes, cero imágenes y cero pacientes compartidos
 entre etiquetadas y test; las etiquetadas de cada régimen son subconjunto de las de `full`. Los 313 casos de
 test son idénticos en las tres semillas de U-FULL.
@@ -213,7 +213,7 @@ con tp/fp/fn sumados de todas las imágenes, que pondera por área y favorece la
 y desglosado por tercil de tamaño. Las cifras de la literatura de ISIC 2018 que usan el Jaccard
 con umbral del desafío (IoU < 0,65 cuenta como 0) no son comparables con estas.
 
-**Aplicado al comparador el 2026-12-14** (DPT unificado, 3 semillas, CSV versionados):
+**Aplicado al comparador el 2026-12-14** (DPT unificado, 3 semillas, CSV locales idénticos a los de Drive):
 - Predicciones vacías: 0,32 % en clínica y ≤ 0,04 % en ISIC. Más de 90 % del cuadro: 0.
 - Área mediana predicha/referencia: 1,05–1,06 en clínica y 0,90–0,92 en ISIC.
 - Referencias vacías: 0.
