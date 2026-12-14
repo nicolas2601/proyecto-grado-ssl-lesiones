@@ -278,3 +278,53 @@ un segundo decodificador, no un segundo modelo completo; la latencia no se midi�
 
 **No es un resultado confirmado.** Para adoptarlo hace falta fijar la regla de antemano y probarla en
 imágenes externas. Códigos: `cluster/dpt_negatives/e1_look.py` y `e1_gate.py`.
+
+## 10. Prueba externa del filtro en DDI (fijada el 2026-12-14, antes de cualquier predicción sobre DDI)
+
+Responde dos preguntas: si el filtro de la sección 9a funciona en fotos de otra institución, y cómo se
+comparan el DPT unificado y nnU-Net fuera de PAD (doc 66, sección 4f). Hasta esta fecha solo se miraron
+las fotos y las máscaras, no las predicciones.
+
+**Regla del filtro, sin umbral que ajustar.** La salida es la máscara del modelo original. Si E1, con la
+misma semilla, no marca ningún píxel (probabilidad ≥ 0,5), la salida queda vacía.
+
+**Cuatro conjuntos, todos de las 333 fotos con máscara de FEDD:**
+
+| Conjunto | Cómo se arma | Para qué |
+|---|---|---|
+| Foto completa | Sin cambios | Uso sin asistencia |
+| Encuadre asistido | Doc 66, 4f. La mediana de área de PAD entrenamiento es 0,0896 | Uso con la lesión encuadrada |
+| **Piel sin lesión, misma escala** | Cuadrado del mismo lado que el encuadre asistido de esa foto, en un lugar al azar (semilla 20261214), con al menos 90 % de la clase piel y a más del 6 % del lado corto de la lesión | **Primaria** |
+| Zona sin lesión amplia | El mayor cuadrado sin lesión, con el procedimiento de la sección 6; puede incluir regla, marcador o fondo | Secundaria |
+
+Los recortes sin lesión se revisan a ojo **antes** de predecir y se descartan los que muestran otra
+lesión o no dejan verlo. La lista queda versionada. La foto donde no cabe el recorte no entra.
+
+**Criterios.** Promedio de las semillas 42, 43 y 44; bootstrap por imagen (10.000, semilla 20261214).
+
+1. *Beneficio:* en piel sin lesión a la misma escala baja la proporción de recortes con ≥ 0,5 % de área
+   marcada, y el intervalo del 95 % queda por debajo de cero.
+2. *Seguridad:* fotos con lesión que el original marcaba y el filtro deja vacías en **al menos una**
+   semilla. El límite superior exacto (Clopper-Pearson, unilateral 95 %) no supera el 3 %.
+3. *Calidad:* el límite inferior del intervalo de la diferencia de Dice no baja de −0,01.
+
+Los criterios 2 y 3 se evalúan por separado en encuadre asistido y en foto completa:
+
+- Pasan 1, 2 y 3 con encuadre: el filtro queda confirmado **solo para fotos encuadradas**.
+- Además pasan 2 y 3 en foto completa: queda confirmado también sin encuadrar.
+- Falla 1, o fallan 2 o 3 con encuadre: el filtro se descarta. No se prueban otros umbrales en DDI.
+
+**Modelos.** Primario: el control C de la sección 6, el mismo par en el que surgió la idea. Secundario:
+el DPT unificado del artículo (ONNX, semillas 42 a 44) con el mismo filtro. Si los dos no coinciden, se
+informa y no se adopta para el modelo del artículo.
+
+**Comparación externa, descriptiva.** DPT unificado contra nnU-Net con todas las etiquetas (3 repeticiones
+y el punto de control ya elegido en validación), en foto completa y en encuadre asistido, con el piso de
+la elipse. No cambia los contrastes primarios del doc 66.
+
+**Descriptivo, sin decidir:** silenciadas por diagnóstico maligno y por fototipo, Dice por fototipo en el
+encuadre asistido, y recortes marcados por nnU-Net.
+
+**Límites.** El encuadre asistido usa la máscara de referencia para ubicar el recorte: no es un resultado
+automático. Las lesiones de DDI son chicas (mediana de 0,6 % de la foto), así que muchos recortes tendrán
+pocos píxeles; se informa el tamaño. No hay agrupación por paciente verificada.
