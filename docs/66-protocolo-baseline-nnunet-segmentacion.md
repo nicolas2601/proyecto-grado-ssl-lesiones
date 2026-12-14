@@ -231,3 +231,15 @@ disponibilidad del código (sección 9).
 - 2026-12-12, antes de cualquier corrida: se agregaron la cita de TiSage, la ubicación exacta de
   los brazos 1/8 en Drive, la lectura secundaria de costo de despliegue y el contraste de contexto
   contra el teacher 026. No cambian los contrastes primarios, las métricas ni las reglas de lectura.
+- 2026-12-14, aplicación de la regla de épocas (no es desviación). Colab Pro, NVIDIA L4 de 23 GB,
+  commit `4885cc0`, nnU-Net 2.8.1, torch 2.14.1. Piloto de 5 épocas en N-1/8: 171,13 s la primera
+  y 57,89 · 57,43 · 57,46 · 57,47 s las siguientes; mediana 57,465 s. Con 2,73 unidades por hora
+  (leídas del panel, sin confirmar que correspondan a la L4) y 420 disponibles: 1.000 épocas
+  proyectan 269,7 unidades frente a un límite de 357, así que se eligen **1.000 épocas**
+  (`nnUNetTrainer`). El "Mean Validation Dice" que imprime el piloto se calcula sobre las imágenes
+  de entrenamiento (fold `all`) y no es un resultado. Lo que la regla no contempló: cada corrida
+  dura unas 16 h de reloj y las seis unos 4 días, con reanudaciones por corte de sesión. La
+  usuaria eligió mantener 1.000 épocas antes de ver cualquier resultado de test.
+- Prepare N-1/8 verificado en Colab: 345 de entrenamiento (189 PAD + 156 PH2), 2.907 de
+  evaluación (313 + 2.594), cero solapamiento de imágenes y de grupos, `verify_dataset_integrity`
+  sin errores, y todos los hashes de datos coincidentes.
