@@ -252,8 +252,8 @@ entrenar. E3, que exigía que E1 pasara, queda descartada como estaba escrita.
 
 - La mejora viene de los recortes sin lesión, no de ampliar la foto: Z, que solo amplía, empeora.
 - La caída en ACK aparece en las tres semillas (−0,014, −0,003 y −0,025), pero el intervalo incluye el
-  cero y la mediana por foto es −0,001. Se concentra en pocas fotos. En las cinco que más empeoran, los
-  dos modelos de la sección 7 ya coincidían poco con la máscara; no se puede separar un daño real de una
+  cero y la mediana por foto es −0,001. Se concentra en pocas fotos. En las cinco que más empeoran,
+  el DPT original ya coincidía poco con la máscara (Dice de 0,33 a 0,54); no se puede separar un daño real de una
   referencia dudosa hasta tener P2.
 - En fotos completas con lesión la precisión no mejora (−0,004 [−0,010; +0,002]). E1 reduce las marcas
   en piel sin lesión vista de cerca; no demuestra que limpie las marcas sueltas alrededor de una lesión.
