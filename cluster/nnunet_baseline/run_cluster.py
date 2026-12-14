@@ -64,7 +64,7 @@ def sh(cmd, log=None):
 
 def env_info() -> dict:
     import torch
-    commit = subprocess.run(["git", "-C", str(REPO), "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
+    commit = (REPO / "SOURCE_COMMIT").read_text().strip()  # code snapshot, never a clone on UNABIA
     return {"commit": commit, "nnunetv2": "2.8.1", "torch": torch.__version__,
             "gpu": torch.cuda.get_device_name(0) if torch.cuda.is_available() else None,
             "cuda_visible_devices": os.environ.get("CUDA_VISIBLE_DEVICES"),

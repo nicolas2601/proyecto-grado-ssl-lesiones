@@ -2,12 +2,12 @@
 # Environment and data for the nnU-Net baseline (docs/66) on UNABIA. Idempotent: rerun at will.
 set -euo pipefail
 BASE=${BASE:-/home/jovyan/work/nnunet_baseline_v1}
-REF=${REF:-experiment/modular-audit-v8}
 cd "$BASE"
 
-[ -d repo ] || git clone --depth 50 --branch "$REF" https://github.com/nicolas2601/proyecto-grado-ssl-lesiones.git repo
-git -C repo fetch --depth 50 origin "$REF" && git -C repo checkout -q FETCH_HEAD
-echo "repo commit $(git -C repo rev-parse HEAD)"
+# Project convention: never git clone on UNABIA. The code arrives as a snapshot of one commit
+# (git archive from the local machine) with SOURCE_COMMIT inside; see memory "v8 canonical clone".
+[ -f repo/SOURCE_COMMIT ] || { echo "missing code snapshot in $BASE/repo (send it with git archive)"; exit 1; }
+echo "code snapshot of commit $(cat repo/SOURCE_COMMIT)"
 
 [ -x venv/bin/python ] || /opt/conda/bin/python3 -m venv venv
 venv/bin/pip install -q --upgrade pip
