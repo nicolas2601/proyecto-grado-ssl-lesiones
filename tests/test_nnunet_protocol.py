@@ -227,8 +227,9 @@ def test_cli_contrast_end_to_end(tmp_path):
 
 
 def test_cli_prepare_and_evaluate_end_to_end_on_synthetic_data(tmp_path):
-    """prepare -> fake nnU-Net probabilities from ground truth -> evaluate gives Dice ~1."""
+    """prepare (train/val/test, splits_final) -> fake probabilities -> evaluate, sanity, report."""
     pytest.importorskip("torch")
+    pytest.importorskip("scipy")
     import subprocess
     import sys
     drive, pad_img, pad_mask = tmp_path / "drive", tmp_path / "pad_img", tmp_path / "pad_mask"
@@ -236,22 +237,24 @@ def test_cli_prepare_and_evaluate_end_to_end_on_synthetic_data(tmp_path):
     for d in (drive / "splits", pad_img, pad_mask, ph2, isic_in, isic_gt):
         d.mkdir(parents=True)
     rows = []
-    for k, (split, pat) in enumerate([("train", "P1"), ("train", "P2"), ("test", "P3"), ("test", "P3")]):
+    plan = [("train", "P1"), ("train", "P2"), ("val", "P4"), ("test", "P3"), ("test", "P3")]
+    for k, (split, pat) in enumerate(plan):
         iid = f"PAT_{k}_0_{k}.png"
         _img(pad_img / iid, 300, 200, seed=k)
         _mask(pad_mask / f"PAT_{k}_0_{k}_mask.png", 300, 200)
         rows.append({"img_id": iid, "stem": Path(iid).stem, "split": split, "patient_id": pat,
-                     "is_hard_region": str(k % 2)})
+                     "is_hard_region": str(k % 2), "region": "FACE", "diagnostic": "BCC"})
     with (drive / "splits" / "pad_ufes_valid_splits.csv").open("w", newline="") as fh:
         wr = csv.DictWriter(fh, fieldnames=list(rows[0]))
         wr.writeheader()
         wr.writerows(rows)
     (drive / "splits" / "regimes.json").write_text(json.dumps(
-        {"1_8": {"labeled_ids": ["PAT_0_0_0.png"]}, "full": {"labeled_ids": ["PAT_0_0_0.png", "PAT_1_0_1.png"]}}))
+        {"1_8": {"labeled_ids": ["PAT_0_0_0.png"]},
+         "full": {"labeled_ids": ["PAT_0_0_0.png", "PAT_1_0_1.png"]}}))
     recs = []
-    for k in range(2):
+    for k, split in enumerate(["train", "train", "val"]):
         ip, mp = _img(ph2 / f"IMD{k}.bmp", 120, 90, seed=10 + k), _mask(ph2 / f"IMD{k}_lesion.bmp", 120, 90)
-        recs.append({"image_id": f"IMD{k}", "case_group_id": f"IMD{k}", "split": "train",
+        recs.append({"image_id": f"IMD{k}", "case_group_id": f"IMD{k}", "split": split,
                      "image_path": ip.name, "mask_path": mp.name,
                      "image_sha256": npr.sha256_file(ip), "mask_sha256": npr.sha256_file(mp)})
     (drive / "ph2_156_39_manifest.json").write_text(json.dumps({"records": recs}))
@@ -265,35 +268,43 @@ def test_cli_prepare_and_evaluate_end_to_end_on_synthetic_data(tmp_path):
                           "--drive-root", str(drive), "--pad-images", str(pad_img), "--pad-masks", str(pad_mask),
                           "--ph2-root", str(ph2), "--isic-input", str(isic_in), "--isic-gt", str(isic_gt),
                           "--out", str(out), "--expect-clinical-test", "2", "--expect-ph2-train", "2",
-                          "--expect-isic", "2",
+                          "--expect-ph2-val", "1", "--expect-isic", "2",
                           "--pad-splits-sha256", npr.sha256_file(drive / "splits" / "pad_ufes_valid_splits.csv")],
                    check=True)
     ds = out / "nnUNet_raw" / "Dataset702_T"
-    assert json.loads((ds / "dataset.json").read_text())["numTraining"] == 4  # 2 PAD + 2 PH2
-    assert len(list((ds / "labelsTr").glob("*.png"))) == 4
-    for domain, sub, extra in (
-            ("clinical", "clinical", ["--splits-csv", str(drive / "splits" / "pad_ufes_valid_splits.csv"),
-                                      "--pad-images", str(pad_img), "--pad-masks", str(pad_mask)]),
-            ("isic2018", "isic2018", ["--isic-input", str(isic_in), "--isic-gt", str(isic_gt)])):
-        cmap = json.loads((out / "test_images" / sub / "case_map.json").read_text())
-        pred = tmp_path / f"pred_{domain}"
+    assert json.loads((ds / "dataset.json").read_text())["numTraining"] == 6  # 4 train + 2 val
+    split = json.loads((ds / "splits_final.json").read_text())
+    assert len(split) == 1 and len(split[0]["train"]) == 4 and len(split[0]["val"]) == 2
+    assert not set(split[0]["train"]) & set(split[0]["val"])
+    for name in ("val", "clinical", "isic2018"):
+        cmap_path = out / "test_images" / name / "case_map.json"
+        cmap = json.loads(cmap_path.read_text())
+        pred = tmp_path / f"pred_{name}"
         pred.mkdir()
-        src = pad_mask if domain == "clinical" else isic_gt
         for r in cmap:
-            name = (f"{Path(r['img_id']).stem}_mask.png" if domain == "clinical"
-                    else f"{r['img_id']}_segmentation.png")
-            gt = np.asarray(Image.open(src / name).convert("L").resize((r["nnunet_w"], r["nnunet_h"]),
+            gt = np.asarray(Image.open(r["mask_path"]).convert("L").resize((r["nnunet_w"], r["nnunet_h"]),
                             Image.Resampling.NEAREST)) > 127
             np.savez_compressed(pred / f"{r['case_key']}.npz",
                                 probabilities=np.stack([1.0 - gt, gt]).astype(np.float32)[:, None])
-        out_csv = tmp_path / f"{domain}.csv"
-        subprocess.run(cli + ["evaluate", "--domain", domain, "--case-map",
-                              str(out / "test_images" / sub / "case_map.json"), "--pred-dir", str(pred),
-                              "--out-csv", str(out_csv)] + extra, check=True)
+        out_csv = tmp_path / f"{name}.csv"
+        subprocess.run(cli + ["evaluate", "--case-map", str(cmap_path), "--pred-dir", str(pred),
+                              "--out-csv", str(out_csv), "--save-masks", str(tmp_path / "masks" / name)],
+                       check=True)
         got = npr.read_csv_rows(out_csv)
         assert len(got) == 2 and all(float(r["dice"]) > 0.97 for r in got)
-        if domain == "clinical":
-            assert {r["patient_id"] for r in got} == {"P3"} and "is_hard_region" in got[0]
+        assert all(r["area_within_2sd"] in ("True", "False") for r in got)
+        assert len(list((tmp_path / "masks" / name).glob("*.png"))) == 2
+        if name == "clinical":
+            assert {r["patient_id"] for r in got} == {"P3"} and got[0]["diagnostic"] == "BCC"
+    subprocess.run(cli + ["train-area", "--dataset-dir", str(ds), "--out", str(tmp_path / "area.json")], check=True)
+    subprocess.run(cli + ["sanity", "--case-map", str(out / "test_images" / "clinical" / "case_map.json"),
+                          "--train-area-json", str(tmp_path / "area.json"), "--name", "clinical",
+                          "--out-dir", str(tmp_path / "sanity")], check=True)
+    assert set(json.loads((tmp_path / "sanity" / "clinical_sanity_summary.json").read_text())) == {"ellipse", "otsu"}
+    subprocess.run(cli + ["report", "--csv", str(tmp_path / "clinical.csv"), "--out", str(tmp_path / "rep.json")],
+                   check=True)
+    rep = json.loads((tmp_path / "rep.json").read_text())
+    assert rep["n"] == 2 and "lesion_size_tercile" in rep["strata"] and "gate_fragmented" in rep
 
 
 def test_cli_contrast_takes_clusters_from_whichever_side_has_them(tmp_path):
@@ -313,3 +324,85 @@ def test_cli_contrast_takes_clusters_from_whichever_side_has_them(tmp_path):
                     "--spec", str(tmp_path / "spec.json"), "--out", str(out)], check=True)
     res = json.loads(out.read_text())["contrasts"]["S5"]
     assert res["n_clusters"] == 5 and res["delta"] == pytest.approx(-0.1)
+
+
+def test_parse_training_log_and_convergence_detects_overfitting():
+    lines = []
+    for e in range(200):
+        dice = min(0.9, 0.5 + e * 0.004) - (max(0, e - 120) * 0.001)  # rises, then degrades
+        lines += [f"2026-12-14 00:00:{e:02d}.0: Epoch {e}",
+                  f"2026-12-14 00:00:{e:02d}.1: Current learning rate: 0.01",
+                  f"2026-12-14 00:00:{e:02d}.2: train_loss {-0.5 - e * 0.002:.4f}",
+                  f"2026-12-14 00:00:{e:02d}.3: val_loss {-dice:.4f}",
+                  f"2026-12-14 00:00:{e:02d}.4: Pseudo dice [np.float32({dice:.4f})]",
+                  f"2026-12-14 00:00:{e:02d}.5: Epoch time: 57.3 s"]
+    rows = npr.parse_training_log("\n".join(lines))
+    assert len(rows) == 200 and rows[0]["epoch_seconds"] == 57.3
+    s = npr.convergence_summary(rows)
+    assert s["overfitting_signature"] is True
+    assert 90 <= s["best_ema_epoch"] <= 140 and s["epoch_reaching_99pct_of_best"] < s["best_ema_epoch"]
+    flat = [dict(r, pseudo_dice=0.9, val_loss=-0.9) for r in rows]
+    ema = None
+    for r in flat:
+        ema = 0.9 if ema is None else 0.9 * ema + 0.1 * 0.9
+        r["ema_pseudo_dice"] = ema
+    assert npr.convergence_summary(flat)["overfitting_signature"] is False
+
+
+def test_choose_checkpoint_prefers_validation_winner():
+    assert npr.choose_checkpoint({"checkpoint_final": 0.80, "checkpoint_best": 0.82}) == "checkpoint_best"
+    assert npr.choose_checkpoint({"checkpoint_final": 0.82, "checkpoint_best": 0.82}) == "checkpoint_final"
+
+
+def test_trivial_predictors():
+    m = npr.center_ellipse_mask(100, 200, 0.2)
+    assert abs(m.mean() - 0.2) < 0.02
+    img = np.full((50, 50, 3), 200, np.uint8)
+    img[15:35, 15:35] = 40
+    assert npr.seg_metrics(npr.otsu_mask(img), img[..., 0] < 100)["dice"] == 1.0
+
+
+def test_area_uncertainty_first_order():
+    p = np.full((10, 10), 0.5)
+    u = npr.area_uncertainty(p)
+    assert u["expected_area_frac"] == pytest.approx(0.5)
+    assert u["area_sd_frac"] == pytest.approx(np.sqrt(100 * 0.25) / 100)
+    assert npr.area_uncertainty(np.ones((10, 10)))["area_sd_frac"] == 0.0
+
+
+@pytest.mark.parametrize("name", list(npr.INVARIANCE_TRANSFORMS))
+def test_invariance_transforms_round_trip(name):
+    """A perfectly equivariant segmenter must get consistency 1 after the inverse mapping."""
+    h, w = 64, 96
+    mask = np.zeros((h, w), np.float32)
+    mask[20:44, 30:66] = 1.0
+    img = Image.fromarray((np.stack([mask] * 3, -1) * 255).astype(np.uint8))
+    t = np.asarray(npr.apply_transform(img, name).convert("L"), np.float32) / 255.0
+    pred_t = (t > 0.5).astype(np.float32) if not name.startswith(("brightness", "gamma")) else (t > 0.3).astype(np.float32)
+    back, valid = npr.invert_transform(pred_t, name)
+    assert back.shape == (h, w) and valid.shape == (h, w)
+    d = npr.seg_metrics(back[valid] >= 0.5, mask[valid] >= 0.5)["dice"]
+    assert d > 0.93
+
+
+def test_invariance_metrics_flags_unstable_prediction():
+    base = np.zeros((40, 40), np.float32)
+    base[10:30, 10:30] = 1
+    ok = {t: (base.copy(), np.ones_like(base, bool)) for t in ("hflip", "rot90")}
+    assert npr.invariance_metrics(base, ok)["consistency_dice"] == 1.0
+    bad_mask = np.zeros_like(base)
+    bad_mask[0:10, 0:10] = 1
+    bad = dict(ok, gamma_1_5=(bad_mask, np.ones_like(base, bool)))
+    r = npr.invariance_metrics(base, bad)
+    assert r["min_consistency_dice"] == 0.0 and r["area_cv"] > 0.3
+
+
+def test_per_case_report_gates():
+    rows = [{"img_id": f"i{k}", "dice": str(0.9 if k % 4 else 0.1), "gt_area": str(0.1 + k / 100),
+             "pred_area": "0.1", "n_components": "1" if k % 4 else "3", "touches_border": str(k % 4 == 0),
+             "mean_entropy": str(0.05 if k % 4 else 0.4), "uncertain_fraction": "0.1",
+             "diagnostic": "BCC" if k % 2 else "NEV", "region": "FACE"} for k in range(40)]
+    rep = npr.per_case_report(rows)
+    assert rep["gate_fragmented"]["kept_mean_dice"] == pytest.approx(0.9)
+    assert rep["gate_mean_entropy"]["spearman_score_vs_dice"] < -0.5
+    assert rep["worst_cases"][0]["dice"] == "0.1"

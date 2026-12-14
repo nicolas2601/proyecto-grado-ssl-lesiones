@@ -32,64 +32,175 @@ def cmd_prepare(a: argparse.Namespace) -> None:
     regime = npr.REGIMES[a.arm]
     labeled = set(regimes[regime]["labeled_ids"])
     clin_train = npr.pad_cases(rows, img_index, mask_index, "train", keep_ids=labeled)
+    clin_val = npr.pad_cases(rows, img_index, mask_index, "val")
     clin_test = npr.pad_cases(rows, img_index, mask_index, "test")
     derm_train = npr.ph2_cases(ph2_manifest, Path(a.ph2_root), "train")
+    derm_val = npr.ph2_cases(ph2_manifest, Path(a.ph2_root), "val")
     isic_test = npr.isic_cases(Path(a.isic_input), Path(a.isic_gt))
     if len(derm_train) != a.expect_ph2_train or len(isic_test) != a.expect_isic:
         raise RuntimeError(f"expected {a.expect_ph2_train} PH2 train and {a.expect_isic} ISIC, "
                            f"got {len(derm_train)} / {len(isic_test)}")
+    if a.expect_ph2_val and len(derm_val) != a.expect_ph2_val:
+        raise RuntimeError(f"expected {a.expect_ph2_val} PH2 val, got {len(derm_val)}")
     if a.expect_clinical_test and len(clin_test) != a.expect_clinical_test:
         raise RuntimeError(f"expected {a.expect_clinical_test} clinical test images, got {len(clin_test)}")
+    if not clin_val:
+        raise RuntimeError("the frozen splits have no clinical 'val' rows")
 
-    train = clin_train + derm_train
-    audit = npr.assert_disjoint(train, clin_test + isic_test)
+    train, val = clin_train + derm_train, clin_val + derm_val
+    audit = npr.assert_disjoint(train, val + clin_test + isic_test)
+    audit_val = npr.assert_disjoint(val, clin_test + isic_test)
     out = Path(a.out)
     ds_dir = out / "nnUNet_raw" / f"Dataset{a.dataset_id:03d}_{a.dataset_name}"
-    case_rows = npr.write_training_set(train, ds_dir, a.long_side)
+    case_rows = npr.write_training_set(train, ds_dir, a.long_side, val_cases=val)
 
-    test_root = out / "test_images"
-    for name, cases in (("clinical", clin_test), ("isic2018", isic_test)):
-        cmap = test_root / name / "case_map.json"
+    eval_root = out / "test_images"
+    meta = {r["img_id"]: r for r in rows}
+    for name, cases in (("val", val), ("clinical", clin_test), ("isic2018", isic_test)):
+        cmap = eval_root / name / "case_map.json"
         if cmap.is_file() and not a.force_test:
-            continue
-        mrows = [npr.convert_case(c, test_root / name / "images", None, a.long_side) for c in cases]
+            old = json.loads(cmap.read_text(encoding="utf-8"))
+            if old and "mask_path" in old[0] and len(old) == len(cases):
+                continue
+        img_dir = eval_root / name / "images"
+        mrows = []
+        for c in cases:
+            target = img_dir / f"{npr.case_key(c)}_0000.png"
+            if target.is_file() and not a.force_test:
+                mrows.append(npr.case_row(c, target))
+            else:
+                mrows.append(npr.convert_case(c, img_dir, None, a.long_side))
+            for col in npr.CLINICAL_META_COLUMNS:
+                if c.domain == "clinical" and col in meta.get(c.img_id, {}):
+                    mrows[-1][col] = meta[c.img_id][col]
         npr.write_json(cmap, mrows)
 
     npr.write_json(out / f"prepare_receipt_{a.dataset_id:03d}.json", {
         "arm": a.arm, "regime": regime, "dataset_dir": str(ds_dir), "long_side": a.long_side,
         "pad_splits_sha256": a.pad_splits_sha256,
         "n_train_clinical": len(clin_train), "n_train_dermoscopy": len(derm_train),
+        "n_val_clinical": len(clin_val), "n_val_dermoscopy": len(derm_val),
         "n_test_clinical": len(clin_test), "n_test_isic2018": len(isic_test),
-        "leakage_audit": audit, "train_case_keys": [r["case_key"] for r in case_rows],
+        "leakage_audit_train_vs_eval": audit, "leakage_audit_val_vs_test": audit_val,
+        "train_case_keys": [r["case_key"] for r in case_rows if r["role"] == "train"],
+        "val_case_keys": [r["case_key"] for r in case_rows if r["role"] == "val"],
     })
-    print(json.dumps({"arm": a.arm, **audit, "dataset_dir": str(ds_dir)}))
+    print(json.dumps({"arm": a.arm, "train": len(train), "val": len(val),
+                      "test": len(clin_test) + len(isic_test), "overlap": 0, "dataset_dir": str(ds_dir)}))
+
+
+def _case_from_row(r: dict) -> "npr.Case":
+    return npr.Case(r["img_id"], r["domain"], Path(r["image_path"]), Path(r["mask_path"]), r["group_id"])
 
 
 def cmd_evaluate(a: argparse.Namespace) -> None:
     cmap = json.loads(Path(a.case_map).read_text(encoding="utf-8"))
-    meta = {}
-    if a.splits_csv:
-        meta = {r["img_id"]: r for r in npr.read_csv_rows(Path(a.splits_csv))}
-    sources = {}
-    if a.domain == "clinical":
-        rows = npr.read_csv_rows(Path(a.splits_csv))
-        img_index = npr.index_files(Path(a.pad_images), {".png", ".jpg", ".jpeg"})
-        mask_index = npr.index_files(Path(a.pad_masks), {".png", ".jpg", ".jpeg", ".bmp", ".tif"})
-        sources = {c.img_id: c for c in npr.pad_cases(rows, img_index, mask_index, "test")}
-    else:
-        sources = {c.img_id: c for c in npr.isic_cases(Path(a.isic_input), Path(a.isic_gt))}
     out_rows = []
     for r in cmap:
         prob = npr.lesion_probability(Path(a.pred_dir) / f"{r['case_key']}.npz")
         if prob.shape != (r["nnunet_h"], r["nnunet_w"]):
             raise RuntimeError(f"{r['case_key']}: probability {prob.shape} != input "
                                f"{(r['nnunet_h'], r['nnunet_w'])}; axis order changed?")
-        out_rows.append(npr.evaluate_case(prob, sources[r["img_id"]], meta.get(r["img_id"])))
-    if len(out_rows) != len(sources):
-        raise RuntimeError(f"{len(out_rows)} predictions for {len(sources)} cases")
+        save = Path(a.save_masks) / f"{r['case_key']}.png" if a.save_masks else None
+        meta = {k: r[k] for k in npr.CLINICAL_META_COLUMNS if k in r}
+        if r["domain"] == "clinical":
+            meta.setdefault("patient_id", r["group_id"])
+        out_rows.append(npr.evaluate_case(prob, _case_from_row(r), meta, save))
     npr.write_predictions_csv(out_rows, Path(a.out_csv))
     dice = [float(x["dice"]) for x in out_rows]
     print(json.dumps({"n": len(dice), "dice_mean": sum(dice) / len(dice), "out": a.out_csv}))
+
+
+def cmd_curves(a: argparse.Namespace) -> None:
+    logs = sorted(Path(a.fold_dir).glob("training_log_*.txt"))
+    if not logs:
+        raise FileNotFoundError(f"no training_log_*.txt in {a.fold_dir}")
+    rows = npr.parse_training_log("\n".join(p.read_text(encoding="utf-8", errors="replace") for p in logs))
+    summary = npr.convergence_summary(rows)
+    npr.write_json(Path(a.out_json), {"summary": summary, "epochs": rows})
+    npr.plot_learning_curves(rows, Path(a.out_png), a.title)
+    print(json.dumps(summary, indent=2))
+
+
+def cmd_sanity(a: argparse.Namespace) -> None:
+    """Trivial predictors as a floor: centred ellipse (mean training area) and Otsu."""
+    import numpy as np
+    from PIL import Image
+
+    train_area = json.loads(Path(a.train_area_json).read_text(encoding="utf-8"))["mean_area_fraction"]
+    cmap = json.loads(Path(a.case_map).read_text(encoding="utf-8"))
+    out = {"ellipse": [], "otsu": []}
+    for r in cmap:
+        gt = npr.load_binary_mask(Path(r["mask_path"]))
+        h, w = gt.shape
+        out["ellipse"].append({"img_id": r["img_id"], **npr.seg_metrics(npr.center_ellipse_mask(h, w, train_area), gt)})
+        rgb = np.asarray(Image.open(r["image_path"]).convert("RGB"))
+        out["otsu"].append({"img_id": r["img_id"], **npr.seg_metrics(npr.otsu_mask(rgb), gt)})
+    res = {}
+    for k, rows in out.items():
+        npr.write_predictions_csv(rows, Path(a.out_dir) / f"{a.name}_{k}.csv")
+        d = [float(x["dice"]) for x in rows]
+        res[k] = {"n": len(d), "mean_dice": sum(d) / len(d)}
+    npr.write_json(Path(a.out_dir) / f"{a.name}_sanity_summary.json", res)
+    print(json.dumps(res))
+
+
+def cmd_train_area(a: argparse.Namespace) -> None:
+    """Mean lesion area fraction over the training labels (input of the ellipse prior)."""
+    import numpy as np
+    from PIL import Image
+
+    cmap = json.loads((Path(a.dataset_dir) / "case_map.json").read_text(encoding="utf-8"))
+    fr = [float((np.asarray(Image.open(Path(a.dataset_dir) / "labelsTr" / f"{r['case_key']}.png")) > 0).mean())
+          for r in cmap if r.get("role") == "train"]
+    npr.write_json(Path(a.out), {"n": len(fr), "mean_area_fraction": float(np.mean(fr))})
+
+
+def cmd_report(a: argparse.Namespace) -> None:
+    rows = npr.read_csv_rows(Path(a.csv))
+    rep = npr.per_case_report(rows)
+    npr.write_json(Path(a.out), rep)
+    print(json.dumps({k: rep[k] for k in ("n", "mean_dice", "median_dice", "p10_dice", "fail_lt20_pct")}))
+
+
+def cmd_invariance_prepare(a: argparse.Namespace) -> None:
+    from PIL import Image
+
+    cmap = json.loads(Path(a.case_map).read_text(encoding="utf-8"))
+    src = Path(a.images_dir)
+    for t in npr.INVARIANCE_TRANSFORMS:
+        d = Path(a.out_dir) / t
+        d.mkdir(parents=True, exist_ok=True)
+        for r in cmap:
+            f = src / f"{r['case_key']}_0000.png"
+            npr.apply_transform(Image.open(f).convert("RGB"), t).save(d / f.name)
+    print(json.dumps({"cases": len(cmap), "transforms": list(npr.INVARIANCE_TRANSFORMS)}))
+
+
+def cmd_invariance_eval(a: argparse.Namespace) -> None:
+    cmap = json.loads(Path(a.case_map).read_text(encoding="utf-8"))
+    dice_by_id = {r["img_id"]: float(r["dice"]) for r in npr.read_csv_rows(Path(a.eval_csv))}
+    rows = []
+    for r in cmap:
+        base = npr.lesion_probability(Path(a.base_pred_dir) / f"{r['case_key']}.npz")
+        others = {t: npr.invert_transform(npr.lesion_probability(Path(a.pred_root) / t / f"{r['case_key']}.npz"), t)
+                  for t in npr.INVARIANCE_TRANSFORMS}
+        rows.append({"img_id": r["img_id"], "dice": dice_by_id[r["img_id"]], **npr.invariance_metrics(base, others)})
+    cols = list(rows[0])
+    Path(a.out_csv).parent.mkdir(parents=True, exist_ok=True)
+    import csv
+    with Path(a.out_csv).open("w", newline="", encoding="utf-8") as fh:
+        wr = csv.DictWriter(fh, fieldnames=cols)
+        wr.writeheader()
+        wr.writerows(rows)
+    import numpy as np
+    d = [x["dice"] for x in rows]
+    summ = {"n": len(rows), "mean_consistency_dice": float(np.mean([x["consistency_dice"] for x in rows])),
+            "median_area_cv": float(np.nanmedian([x["area_cv"] for x in rows])),
+            "gate_instability": npr.risk_coverage(d, [1 - x["consistency_dice"] for x in rows]),
+            "gate_area_cv": npr.risk_coverage(d, [x["area_cv"] if x["area_cv"] == x["area_cv"] else 9.0 for x in rows])}
+    npr.write_json(Path(a.out_json), summ)
+    print(json.dumps({k: summ[k] for k in ("n", "mean_consistency_dice", "median_area_cv")}))
 
 
 def cmd_contrast(a: argparse.Namespace) -> None:
@@ -153,6 +264,7 @@ def main() -> None:
     p.add_argument("--long-side", type=int, default=npr.LONG_SIDE)
     p.add_argument("--expect-clinical-test", type=int, default=313)
     p.add_argument("--expect-ph2-train", type=int, default=156)
+    p.add_argument("--expect-ph2-val", type=int, default=39)
     p.add_argument("--expect-isic", type=int, default=2594)
     p.add_argument("--pad-splits-sha256", default=npr.EXPECTED_PAD_SPLITS_SHA256,
                    help="only for synthetic tests; real runs keep the frozen value")
@@ -160,16 +272,50 @@ def main() -> None:
     p.set_defaults(fn=cmd_prepare)
 
     e = sub.add_parser("evaluate")
-    e.add_argument("--domain", choices=["clinical", "isic2018"], required=True)
     e.add_argument("--case-map", required=True)
     e.add_argument("--pred-dir", required=True)
     e.add_argument("--out-csv", required=True)
-    e.add_argument("--splits-csv")
-    e.add_argument("--pad-images")
-    e.add_argument("--pad-masks")
-    e.add_argument("--isic-input")
-    e.add_argument("--isic-gt")
+    e.add_argument("--save-masks")
     e.set_defaults(fn=cmd_evaluate)
+
+    cu = sub.add_parser("curves")
+    cu.add_argument("--fold-dir", required=True)
+    cu.add_argument("--out-json", required=True)
+    cu.add_argument("--out-png", required=True)
+    cu.add_argument("--title", default="")
+    cu.set_defaults(fn=cmd_curves)
+
+    ta = sub.add_parser("train-area")
+    ta.add_argument("--dataset-dir", required=True)
+    ta.add_argument("--out", required=True)
+    ta.set_defaults(fn=cmd_train_area)
+
+    sa = sub.add_parser("sanity")
+    sa.add_argument("--case-map", required=True)
+    sa.add_argument("--train-area-json", required=True)
+    sa.add_argument("--name", required=True)
+    sa.add_argument("--out-dir", required=True)
+    sa.set_defaults(fn=cmd_sanity)
+
+    rp = sub.add_parser("report")
+    rp.add_argument("--csv", required=True)
+    rp.add_argument("--out", required=True)
+    rp.set_defaults(fn=cmd_report)
+
+    ip = sub.add_parser("invariance-prepare")
+    ip.add_argument("--case-map", required=True)
+    ip.add_argument("--images-dir", required=True)
+    ip.add_argument("--out-dir", required=True)
+    ip.set_defaults(fn=cmd_invariance_prepare)
+
+    ie = sub.add_parser("invariance-eval")
+    ie.add_argument("--case-map", required=True)
+    ie.add_argument("--base-pred-dir", required=True)
+    ie.add_argument("--pred-root", required=True)
+    ie.add_argument("--eval-csv", required=True)
+    ie.add_argument("--out-csv", required=True)
+    ie.add_argument("--out-json", required=True)
+    ie.set_defaults(fn=cmd_invariance_eval)
 
     c = sub.add_parser("contrast")
     c.add_argument("--spec", required=True)

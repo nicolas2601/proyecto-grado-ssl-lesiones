@@ -8,6 +8,7 @@ from __future__ import annotations
 import csv
 import hashlib
 import json
+import math
 import re
 from dataclasses import dataclass
 from pathlib import Path
@@ -32,6 +33,8 @@ REGIMES = {"N-FULL": "full", "N-1/8": "1_8"}
 PREDICTION_COLUMNS = (
     "img_id", "dice", "iou", "sensitivity", "specificity", "accuracy", "precision",
     "pred_area", "gt_area", "zero_overlap",
+    "mean_entropy", "uncertain_fraction", "n_components", "touches_border",
+    "expected_area_frac", "area_sd_frac", "area_error_frac", "area_within_2sd",
 )
 CLINICAL_META_COLUMNS = ("patient_id", "region", "diagnostic", "is_hard_region")
 
@@ -133,7 +136,8 @@ def convert_case(case: Case, images_dir: Path, labels_dir: Optional[Path],
         labels_dir.mkdir(parents=True, exist_ok=True)
         lab.save(labels_dir / f"{key}.png")
     return {"case_key": key, "img_id": case.img_id, "domain": case.domain,
-            "group_id": case.group_id, "orig_w": w, "orig_h": h, "nnunet_w": nw, "nnunet_h": nh}
+            "group_id": case.group_id, "orig_w": w, "orig_h": h, "nnunet_w": nw, "nnunet_h": nh,
+            "image_path": str(case.image_path), "mask_path": str(case.mask_path)}
 
 
 def dataset_json(num_training: int) -> Dict[str, object]:
@@ -162,14 +166,35 @@ def assert_disjoint(train: Sequence[Case], test: Sequence[Case]) -> Dict[str, in
     return {"train": len(train), "test": len(test), "image_overlap": 0, "group_overlap": 0}
 
 
-def write_training_set(cases: Sequence[Case], dataset_dir: Path,
-                       long_side: int = LONG_SIDE) -> List[Dict[str, object]]:
+def write_training_set(cases: Sequence[Case], dataset_dir: Path, long_side: int = LONG_SIDE,
+                       val_cases: Sequence[Case] = ()) -> List[Dict[str, object]]:
+    """Write imagesTr/labelsTr for train + held-out val, and a one-fold splits_final.json.
+
+    nnU-Net only takes gradients from ``train`` keys of the requested fold; the ``val`` keys feed
+    the per-epoch validation loss and pseudo Dice. Training with fold 0 of this file is what makes
+    the learning curves informative (fold ``all`` validates on the training images themselves).
+    """
+    all_cases = list(cases) + list(val_cases)
     rows = [convert_case(c, dataset_dir / "imagesTr", dataset_dir / "labelsTr", long_side)
-            for c in cases]
+            for c in all_cases]
     (dataset_dir / "dataset.json").write_text(json.dumps(dataset_json(len(rows)), indent=2),
                                               encoding="utf-8")
+    train_ids = {(c.domain, c.img_id) for c in cases}
+    for r, c in zip(rows, all_cases):
+        r["role"] = "train" if (c.domain, c.img_id) in train_ids else "val"
     write_json(dataset_dir / "case_map.json", rows)
+    write_json(dataset_dir / "splits_final.json", splits_final(
+        [case_key(c) for c in cases], [case_key(c) for c in val_cases]))
     return rows
+
+
+def splits_final(train_keys: Sequence[str], val_keys: Sequence[str]) -> List[Dict[str, List[str]]]:
+    """nnU-Net custom split: a list indexed by fold, here a single fold 0."""
+    if set(train_keys) & set(val_keys):
+        raise RuntimeError("train and val keys overlap")
+    if not val_keys:
+        raise ValueError("a held-out validation set is required (protocol docs/66, deviation 2)")
+    return [{"train": sorted(train_keys), "val": sorted(val_keys)}]
 
 
 # ---------------------------------------------------------------------------
@@ -261,12 +286,44 @@ def upsample_bilinear(prob: np.ndarray, width: int, height: int) -> np.ndarray:
     return F.interpolate(t, size=(height, width), mode="bilinear", align_corners=False)[0, 0].numpy()
 
 
+def uncertainty_scores(prob: np.ndarray) -> Dict[str, float]:
+    """Per-image uncertainty from the lesion probability map (nnU-Net resolution).
+
+    ``mean_entropy`` is the mean binary entropy (bits) over all pixels; ``uncertain_fraction`` is
+    the share of pixels with probability in (0.05, 0.95). Both are label-free, so they can act as
+    a quality gate at inference time.
+    """
+    p = np.clip(np.asarray(prob, dtype=np.float64), 1e-7, 1 - 1e-7)
+    ent = -(p * np.log2(p) + (1 - p) * np.log2(1 - p))
+    return {"mean_entropy": float(ent.mean()),
+            "uncertain_fraction": float(((p > 0.05) & (p < 0.95)).mean())}
+
+
+def mask_topology(pred: np.ndarray) -> Dict[str, object]:
+    """Connected components (8-connectivity) and border contact of a binary prediction."""
+    from scipy import ndimage
+
+    pred_b = np.asarray(pred, dtype=bool)
+    _, n = ndimage.label(pred_b, structure=np.ones((3, 3), dtype=int))
+    border = bool(pred_b[0].any() or pred_b[-1].any() or pred_b[:, 0].any() or pred_b[:, -1].any())
+    return {"n_components": int(n), "touches_border": border}
+
+
 def evaluate_case(prob_small: np.ndarray, case: Case, meta: Optional[Mapping[str, str]] = None,
-                  ) -> Dict[str, object]:
+                  save_mask_to: Optional[Path] = None) -> Dict[str, object]:
     gt = load_binary_mask(case.mask_path)
     h, w = gt.shape
     prob = upsample_bilinear(prob_small, w, h)
-    rec: Dict[str, object] = {"img_id": case.img_id, **seg_metrics(prob >= PROB_THRESHOLD, gt)}
+    pred = prob >= PROB_THRESHOLD
+    rec: Dict[str, object] = {"img_id": case.img_id, **seg_metrics(pred, gt),
+                              **uncertainty_scores(prob_small), **mask_topology(pred),
+                              **area_uncertainty(prob_small)}
+    gt_frac = float(gt.mean())
+    rec["area_error_frac"] = rec["expected_area_frac"] - gt_frac
+    rec["area_within_2sd"] = bool(abs(rec["area_error_frac"]) <= 2 * rec["area_sd_frac"])
+    if save_mask_to is not None:
+        save_mask_to.parent.mkdir(parents=True, exist_ok=True)
+        Image.fromarray(pred.astype(np.uint8) * 255, mode="L").convert("1").save(save_mask_to)
     if meta:
         for col in CLINICAL_META_COLUMNS:
             if col in meta and meta[col] not in (None, ""):
@@ -383,3 +440,327 @@ def write_json(path: Path, obj: object) -> None:
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(obj, indent=2, ensure_ascii=False, default=str), encoding="utf-8")
+
+
+# ---------------------------------------------------------------------------
+# Learning curves and convergence (docs/66 section 4b)
+# ---------------------------------------------------------------------------
+
+_LOG_EPOCH = re.compile(r"^\S+ \S+: Epoch (\d+)\s*$")
+_LOG_VALUE = re.compile(r"^\S+ \S+: (train_loss|val_loss) (-?[0-9.]+(?:e-?\d+)?)\s*$")
+_LOG_DICE = re.compile(r"^\S+ \S+: Pseudo dice \[(?:np\.float32\()?(-?[0-9.]+)")
+_LOG_LR = re.compile(r"^\S+ \S+: Current learning rate: ([0-9.eE-]+)")
+EMA_ALPHA = 0.9  # nnU-Net: ema = 0.9 * ema + 0.1 * pseudo_dice
+
+
+def parse_training_log(text: str) -> List[Dict[str, float]]:
+    """Per-epoch train/val loss, pseudo Dice on the held-out keys and learning rate."""
+    rows: Dict[int, Dict[str, float]] = {}
+    current: Optional[int] = None
+    for line in text.splitlines():
+        line = line.rstrip()
+        m = _LOG_EPOCH.match(line)
+        if m:
+            current = int(m.group(1))
+            rows.setdefault(current, {"epoch": current})
+            continue
+        if current is None:
+            continue
+        if (m := _LOG_VALUE.match(line)):
+            rows[current][m.group(1)] = float(m.group(2))
+        elif (m := _LOG_DICE.match(line)):
+            rows[current]["pseudo_dice"] = float(m.group(1))
+        elif (m := _LOG_LR.match(line)):
+            rows[current]["lr"] = float(m.group(1))
+        elif (t := EPOCH_TIME_RE.search(line)):
+            rows[current]["epoch_seconds"] = float(t.group(1))
+    out = [rows[k] for k in sorted(rows) if {"train_loss", "val_loss", "pseudo_dice"} <= set(rows[k])]
+    ema = None
+    for r in out:
+        ema = r["pseudo_dice"] if ema is None else EMA_ALPHA * ema + (1 - EMA_ALPHA) * r["pseudo_dice"]
+        r["ema_pseudo_dice"] = ema
+    return out
+
+
+def convergence_summary(rows: Sequence[Mapping[str, float]], degradation_tol: float = 0.01,
+                        loss_rise_tol: float = 0.02) -> Dict[str, object]:
+    """Where validation converges and whether it degrades late (overfitting signature).
+
+    Pure description of the held-out validation curve; never uses the test set.
+    """
+    if not rows:
+        raise ValueError("no epochs parsed")
+    ema = np.array([r["ema_pseudo_dice"] for r in rows])
+    vloss = np.array([r["val_loss"] for r in rows])
+    tloss = np.array([r["train_loss"] for r in rows])
+    epochs = np.array([r["epoch"] for r in rows])
+    best = int(np.argmax(ema))
+    first_at = lambda frac: int(epochs[np.argmax(ema >= frac * ema.max())])  # noqa: E731
+    vmin = int(np.argmin(vloss))
+    tail = slice(max(0, len(rows) - 50), len(rows))
+    late_degradation = float(ema.max() - ema[tail].mean())
+    loss_rise = float(vloss[tail].mean() - vloss.min())
+    train_improving = bool(tloss[tail].mean() < tloss[vmin])
+    overfit = late_degradation > degradation_tol or (loss_rise > loss_rise_tol and train_improving)
+    return {
+        "epochs_logged": int(len(rows)),
+        "best_ema_epoch": int(epochs[best]), "best_ema_pseudo_dice": float(ema[best]),
+        "final_ema_pseudo_dice": float(ema[-1]),
+        "epoch_reaching_99pct_of_best": first_at(0.99),
+        "epoch_reaching_995pct_of_best": first_at(0.995),
+        "min_val_loss_epoch": int(epochs[vmin]), "min_val_loss": float(vloss[vmin]),
+        "final_val_loss": float(vloss[-1]), "final_train_loss": float(tloss[-1]),
+        "generalization_gap_final": float(vloss[-1] - tloss[-1]),
+        "late_ema_degradation": late_degradation, "late_val_loss_rise": loss_rise,
+        "overfitting_signature": bool(overfit),
+        "rule": (f"overfitting if late EMA drop > {degradation_tol} or late val-loss rise > "
+                 f"{loss_rise_tol} while train loss still improves (last 50 epochs)"),
+    }
+
+
+def plot_learning_curves(rows: Sequence[Mapping[str, float]], path: Path, title: str = "") -> None:
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    ep = [r["epoch"] for r in rows]
+    fig, (a1, a2) = plt.subplots(1, 2, figsize=(11, 4))
+    a1.plot(ep, [r["train_loss"] for r in rows], label="train loss")
+    a1.plot(ep, [r["val_loss"] for r in rows], label="val loss (held-out)")
+    a1.set_xlabel("epoch"); a1.set_ylabel("Dice+CE loss"); a1.legend()  # noqa: E702
+    a2.plot(ep, [r["pseudo_dice"] for r in rows], alpha=0.35, label="pseudo Dice (val)")
+    a2.plot(ep, [r["ema_pseudo_dice"] for r in rows], label="EMA pseudo Dice (val)")
+    a2.set_xlabel("epoch"); a2.set_ylabel("Dice"); a2.legend()  # noqa: E702
+    fig.suptitle(title)
+    fig.tight_layout()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(path, dpi=130)
+    plt.close(fig)
+
+
+def choose_checkpoint(val_dice: Mapping[str, float]) -> str:
+    """Primary checkpoint = higher mean Dice on the held-out validation set (ties -> final)."""
+    if val_dice["checkpoint_best"] > val_dice["checkpoint_final"]:
+        return "checkpoint_best"
+    return "checkpoint_final"
+
+
+# ---------------------------------------------------------------------------
+# "Is it learning?": trivial predictors as a floor
+# ---------------------------------------------------------------------------
+
+def center_ellipse_mask(height: int, width: int, area_fraction: float) -> np.ndarray:
+    """Centred ellipse with the image aspect ratio covering ``area_fraction`` of the image."""
+    yy, xx = np.mgrid[0:height, 0:width]
+    s = math.sqrt(max(area_fraction, 1e-6) / math.pi) * 2.0  # radii as a fraction of the sides
+    ry, rx = s * height / 2.0, s * width / 2.0
+    return ((yy - (height - 1) / 2.0) / ry) ** 2 + ((xx - (width - 1) / 2.0) / rx) ** 2 <= 1.0
+
+
+def otsu_mask(rgb: np.ndarray) -> np.ndarray:
+    """Classic unsupervised baseline: Otsu threshold on luminance, lesion = darker class."""
+    g = np.asarray(Image.fromarray(np.asarray(rgb, dtype=np.uint8)).convert("L"), dtype=np.int64)
+    hist = np.bincount(g.ravel(), minlength=256).astype(np.float64)
+    p = hist / hist.sum()
+    omega, mu = np.cumsum(p), np.cumsum(p * np.arange(256))
+    with np.errstate(divide="ignore", invalid="ignore"):
+        sigma_b = (mu[-1] * omega - mu) ** 2 / (omega * (1 - omega))
+    t = int(np.nanargmax(sigma_b))
+    return g <= t
+
+
+# ---------------------------------------------------------------------------
+# Per-case report and quality gates (risk-coverage)
+# ---------------------------------------------------------------------------
+
+def risk_coverage(dice: Sequence[float], score: Sequence[float]) -> Dict[str, object]:
+    """Keep the most confident cases first (low score = confident); mean Dice per coverage."""
+    d = np.asarray(dice, dtype=np.float64)
+    order = np.argsort(np.asarray(score, dtype=np.float64), kind="stable")
+    cum = np.cumsum(d[order]) / np.arange(1, len(d) + 1)
+    cov = np.arange(1, len(d) + 1) / len(d)
+    pts = {f"{int(c * 100)}%": float(cum[max(0, int(round(c * len(d))) - 1)]) for c in (0.5, 0.8, 0.9, 1.0)}
+    oracle = np.cumsum(np.sort(d)[::-1]) / np.arange(1, len(d) + 1)
+    return {"mean_dice_at_coverage": pts,
+            "area_under_dice_coverage": float(np.trapezoid(cum, cov) if hasattr(np, "trapezoid") else np.trapz(cum, cov)),
+            "oracle_area": float(np.trapezoid(oracle, cov) if hasattr(np, "trapezoid") else np.trapz(oracle, cov)),
+            "spearman_score_vs_dice": spearman(score, d)}
+
+
+def _average_ranks(x: Sequence[float]) -> np.ndarray:
+    a = np.asarray(x, dtype=np.float64)
+    order = np.argsort(a, kind="mergesort")
+    ranks = np.empty(len(a), dtype=np.float64)
+    sa = a[order]
+    i = 0
+    while i < len(a):
+        j = i
+        while j + 1 < len(a) and sa[j + 1] == sa[i]:
+            j += 1
+        ranks[order[i:j + 1]] = (i + j) / 2.0
+        i = j + 1
+    return ranks
+
+
+def spearman(x: Sequence[float], y: Sequence[float]) -> float:
+    """Spearman rank correlation with average ranks for ties."""
+    rx, ry = _average_ranks(x), _average_ranks(y)
+    if rx.std() == 0 or ry.std() == 0:
+        return float("nan")
+    return float(np.corrcoef(rx, ry)[0, 1])
+
+
+def per_case_report(rows: Sequence[Mapping[str, str]], worst_n: int = 20) -> Dict[str, object]:
+    """Dice by stratum (diagnosis, region, hard anatomy, lesion-size tercile) and worst cases."""
+    dice = np.array([float(r["dice"]) for r in rows])
+    out: Dict[str, object] = {
+        "n": len(rows), "mean_dice": float(dice.mean()), "median_dice": float(np.median(dice)),
+        "p10_dice": float(np.percentile(dice, 10)), "fail_lt20_pct": float((dice < 0.2).mean() * 100),
+    }
+    gt_area = np.array([float(r["gt_area"]) for r in rows])
+    cuts = np.percentile(gt_area, [100 / 3, 200 / 3])
+    size = np.where(gt_area <= cuts[0], "small", np.where(gt_area <= cuts[1], "medium", "large"))
+    strata = {"lesion_size_tercile": size}
+    for col in ("diagnostic", "region", "is_hard_region"):
+        if rows and col in rows[0] and all(r.get(col) not in (None, "") for r in rows):
+            strata[col] = np.array([str(r[col]) for r in rows])
+    out["strata"] = {
+        name: {str(k): {"n": int((lab == k).sum()), "mean_dice": float(dice[lab == k].mean())}
+               for k in sorted(set(lab))}
+        for name, lab in strata.items()}
+    order = np.argsort(dice)[:worst_n]
+    keep = ("img_id", "dice", "gt_area", "pred_area", "n_components", "touches_border",
+            "mean_entropy", "diagnostic", "region")
+    out["worst_cases"] = [{k: rows[i][k] for k in keep if k in rows[i]} for i in order]
+    for score in ("mean_entropy", "uncertain_fraction"):
+        if rows and score in rows[0] and rows[0][score] not in (None, ""):
+            out[f"gate_{score}"] = risk_coverage(dice, [float(r[score]) for r in rows])
+    if rows and "n_components" in rows[0] and rows[0]["n_components"] not in (None, ""):
+        frag = np.array([int(r["n_components"]) > 1 for r in rows])
+        border = np.array([str(r["touches_border"]) == "True" for r in rows])
+        out["gate_fragmented"] = {"abstain_n": int(frag.sum()),
+                                  "kept_mean_dice": float(dice[~frag].mean()) if (~frag).any() else None,
+                                  "abstained_mean_dice": float(dice[frag].mean()) if frag.any() else None}
+        out["gate_touches_border"] = {"abstain_n": int(border.sum()),
+                                      "kept_mean_dice": float(dice[~border].mean()) if (~border).any() else None,
+                                      "abstained_mean_dice": float(dice[border].mean()) if border.any() else None}
+    return out
+
+
+# ---------------------------------------------------------------------------
+# First-order area uncertainty (video lesson 4: an error bar per measurement)
+# ---------------------------------------------------------------------------
+
+def area_uncertainty(prob: np.ndarray) -> Dict[str, float]:
+    """Expected lesion area fraction and its first-order standard deviation.
+
+    Treating each pixel as an independent Bernoulli(p_i): E[A] = sum p_i, Var[A] = sum p_i(1-p_i).
+    Independence ignores spatial correlation, so the interval is optimistic; whether it covers the
+    real error is checked empirically (``area_within_2sd``) instead of assumed.
+    """
+    p = np.asarray(prob, dtype=np.float64)
+    n = p.size
+    e = p.sum()
+    sd = math.sqrt(float((p * (1 - p)).sum()))
+    return {"expected_area_frac": float(e / n), "area_sd_frac": float(sd / n)}
+
+
+# ---------------------------------------------------------------------------
+# Label-free invariance test (video lesson 2: the output must not move with nuisances)
+# ---------------------------------------------------------------------------
+
+INVARIANCE_TRANSFORMS = ("hflip", "rot90", "brightness_0.8", "gamma_1.5", "zoom_out_0.8", "zoom_in_1.2")
+
+
+def apply_transform(img: Image.Image, name: str) -> Image.Image:
+    """Nuisance transforms that should not change which pixels are lesion."""
+    w, h = img.size
+    if name == "hflip":
+        return img.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
+    if name == "rot90":
+        return img.transpose(Image.Transpose.ROTATE_90)
+    if name == "brightness_0.8":
+        return Image.fromarray(np.clip(np.asarray(img, np.float64) * 0.8, 0, 255).astype(np.uint8))
+    if name == "gamma_1.5":
+        a = np.asarray(img, np.float64) / 255.0
+        return Image.fromarray(np.clip(255.0 * a ** 1.5, 0, 255).astype(np.uint8))
+    if name.startswith("zoom_out_"):
+        s = float(name.rsplit("_", 1)[1])
+        small = img.resize((max(1, round(w * s)), max(1, round(h * s))), Image.Resampling.BILINEAR)
+        fill = tuple(int(v) for v in np.median(np.asarray(img).reshape(-1, 3), axis=0))
+        canvas = Image.new("RGB", (w, h), fill)
+        canvas.paste(small, ((w - small.width) // 2, (h - small.height) // 2))
+        return canvas
+    if name.startswith("zoom_in_"):
+        s = float(name.rsplit("_", 1)[1])
+        big = img.resize((round(w * s), round(h * s)), Image.Resampling.BILINEAR)
+        x0, y0 = (big.width - w) // 2, (big.height - h) // 2
+        return big.crop((x0, y0, x0 + w, y0 + h))
+    raise ValueError(name)
+
+
+def invert_transform(prob: np.ndarray, name: str) -> Tuple[np.ndarray, np.ndarray]:
+    """Map a probability map predicted on the transformed image back to the original frame.
+
+    Returns (probability, valid) where ``valid`` marks pixels the transformed image actually saw.
+    """
+    p = np.asarray(prob, dtype=np.float32)
+    h, w = p.shape
+    valid = np.ones_like(p, dtype=bool)
+    if name == "hflip":
+        return p[:, ::-1].copy(), valid
+    if name == "rot90":  # PIL ROTATE_90 is counter-clockwise; undo with a clockwise turn
+        back = np.rot90(p, k=-1).copy()
+        return back, np.ones_like(back, dtype=bool)
+    if name in ("brightness_0.8", "gamma_1.5"):
+        return p, valid
+    if name.startswith("zoom_out_"):
+        s = float(name.rsplit("_", 1)[1])
+        sw, sh = max(1, round(w * s)), max(1, round(h * s))
+        x0, y0 = (w - sw) // 2, (h - sh) // 2
+        crop = Image.fromarray(p[y0:y0 + sh, x0:x0 + sw], mode="F").resize((w, h), Image.Resampling.BILINEAR)
+        return np.asarray(crop, dtype=np.float32), valid
+    if name.startswith("zoom_in_"):
+        s = float(name.rsplit("_", 1)[1])
+        bw, bh = round(w * s), round(h * s)
+        x0, y0 = (bw - w) // 2, (bh - h) // 2
+        big = np.zeros((bh, bw), dtype=np.float32)
+        big[y0:y0 + h, x0:x0 + w] = p
+        seen = np.zeros((bh, bw), dtype=np.float32)
+        seen[y0:y0 + h, x0:x0 + w] = 1.0
+        back = np.asarray(Image.fromarray(big, mode="F").resize((w, h), Image.Resampling.BILINEAR))
+        vis = np.asarray(Image.fromarray(seen, mode="F").resize((w, h), Image.Resampling.NEAREST)) > 0.5
+        return back.astype(np.float32), vis
+    raise ValueError(name)
+
+
+def invariance_metrics(base: np.ndarray, others: Mapping[str, Tuple[np.ndarray, np.ndarray]]
+                       ) -> Dict[str, float]:
+    """Self-consistency of one image across nuisance transforms (no ground truth needed).
+
+    ``consistency_dice``: mean Dice between the base mask and each back-mapped mask, on the
+    pixels the transformed view saw. ``area_cv``: coefficient of variation of the lesion area
+    over the full-coverage views (zoom_in is excluded because it crops the frame).
+    """
+    b = np.asarray(base) >= PROB_THRESHOLD
+    dices, areas = [], [float(b.mean())]
+    for name, (prob, valid) in others.items():
+        m = prob >= PROB_THRESHOLD
+        dices.append(float(seg_metrics(m[valid], b[valid])["dice"]))
+        if not name.startswith("zoom_in_"):
+            areas.append(float(m.mean()))
+    a = np.array(areas)
+    cv = float(a.std() / a.mean()) if a.mean() > 0 else float("nan")
+    return {"consistency_dice": float(np.mean(dices)), "min_consistency_dice": float(np.min(dices)),
+            "area_cv": cv, **{f"consistency_{k}": d for k, d in zip(others, dices)}}
+
+
+def case_row(case: Case, converted_image: Path) -> Dict[str, object]:
+    """Case-map row for an image already converted (reads sizes without rewriting pixels)."""
+    with Image.open(case.image_path) as im:
+        w, h = im.size
+    with Image.open(converted_image) as im:
+        nw, nh = im.size
+    return {"case_key": case_key(case), "img_id": case.img_id, "domain": case.domain,
+            "group_id": case.group_id, "orig_w": w, "orig_h": h, "nnunet_w": nw, "nnunet_h": nh,
+            "image_path": str(case.image_path), "mask_path": str(case.mask_path)}

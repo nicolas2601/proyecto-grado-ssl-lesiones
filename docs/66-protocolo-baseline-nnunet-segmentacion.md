@@ -1,6 +1,6 @@
 # 66 — Protocolo preregistrado: baseline nnU-Net para la segmentación dual (dermatoscopia + foto clínica)
 
-**Estado:** preregistro, versión 1, 2026-12-12. Congelado **antes** de cualquier entrenamiento o
+**Estado:** preregistro, versión 2 (2026-12-14; la versión 1 es del 2026-12-12, ver sección 12). Congelado **antes** de cualquier entrenamiento o
 evaluación de nnU-Net. Cualquier cambio posterior se registra en la sección 12 (desviaciones) con
 fecha y motivo, sin reescribir este texto.
 
@@ -83,10 +83,15 @@ Controles que el notebook ejecuta antes de entrenar, y que detienen la corrida s
 
 Configuración fija:
 
-- nnU-Net v2 (Isensee et al. 2021), configuración `2d`, entrenador por defecto, **fold `all`**
-  (entrena con todas las etiquetadas del régimen, sin validación interna). Justificación: el lado A
-  usa las 39 de PH2 y la validación clínica solo para elegir checkpoint, no como gradiente; nnU-Net
-  usa el último checkpoint y no ve ninguna partición de evaluación.
+- nnU-Net v2 (Isensee et al. 2021), configuración `2d`, entrenador por defecto, **fold `0` de un
+  `splits_final.json` propio** (versión 2 del protocolo; ver la desviación del 2026-12-14):
+  entrenamiento = las etiquetadas del régimen; **validación retenida** = PAD `val` + PH2 `val` (39),
+  las mismas particiones que el lado A usó para elegir checkpoint. nnU-Net no toma gradiente de la
+  validación, así que el presupuesto de etiquetas es idéntico al del lado A. La validación es
+  disjunta por paciente del entrenamiento y del test (verificado en `prepare`).
+- **Checkpoint:** se predice la validación con `checkpoint_final` y con `checkpoint_best` y se usa
+  para el test el de mayor Dice medio **en validación** (empate: final). Es el mismo principio que
+  el lado A: seleccionar en validación, nunca en test.
 - Entrada RGB como imagen natural (`NaturalImage2DIO`, `.png`). Etiquetas 0 = fondo, 1 = lesión,
   máscara binarizada con umbral `> 127`, igual que el evaluador del lado A.
 - **Redimensionado previo:** cada imagen y máscara se lleva a lado mayor 512 px conservando el
@@ -105,6 +110,37 @@ tiempo mediano por época (épocas 2–5). Si la proyección de las 6 corridas c
 por defecto de nnU-Net) cabe en el 85 % del presupuesto de unidades de cómputo disponible, se usan
 1.000 épocas; si no, se usan **250 épocas para todas** (`nnUNetTrainer_250epochs`). La decisión se
 toma con el tiempo del piloto, nunca con una métrica de evaluación, y se registra en la sección 12.
+
+### 4b. ¿El modelo aprende? Convergencia, sobreajuste y piso trivial (versión 2)
+
+Todo esto se calcula sobre la **validación retenida** o sin etiquetas; ninguna decisión usa el test.
+
+- **Curvas de aprendizaje** por repetición, leídas del log de nnU-Net: pérdida de entrenamiento,
+  pérdida de validación y pseudo-Dice de validación por época, con su media móvil exponencial
+  (α = 0,9, la misma que usa nnU-Net).
+- **Convergencia:** época en que la media móvil alcanza el 99 % y el 99,5 % de su máximo, y época
+  del máximo. Responde "¿hacían falta 1.000 épocas?" de forma descriptiva.
+- **Firma de sobreajuste**, fijada ahora: caída de la media móvil de más de 0,01 entre su máximo y
+  la media de las últimas 50 épocas, o subida de la pérdida de validación de más de 0,02 desde su
+  mínimo mientras la de entrenamiento sigue bajando. Si aparece, la selección de checkpoint en
+  validación la absorbe, y se reporta.
+- **Piso trivial:** una elipse centrada con el área media de las máscaras de entrenamiento y un
+  umbral de Otsu sobre la luminancia. Un segmentador que aprende tiene que superarlos con holgura
+  en validación y en test.
+
+### 4c. Evaluación inspirada en la metrología (secundaria, descriptiva)
+
+Tomada de un sistema de medición de baches con segmentación de instancias, cuya lógica de
+evaluación se traslada así:
+
+| Idea | Qué se mide aquí |
+|---|---|
+| Invarianza: el área métrica se mantiene (CV 3,5 %) mientras el área en píxeles crece | Prueba **sin etiquetas** sobre el test clínico (repetición 1): espejo, giro de 90°, brillo ×0,8, gamma 1,5, zoom 0,8 y 1,2. La predicción se lleva al marco original y se mide el Dice de consistencia contra la predicción base y el CV del área relativa |
+| Propagación de incertidumbre de primer orden | Área esperada E[A] = Σpᵢ y Var[A] = Σpᵢ(1−pᵢ), suponiendo píxeles independientes; se verifica empíricamente qué fracción de imágenes tiene el error de área dentro de ±2σ, sin suponer que la cota es correcta |
+| Dominio validado y compuertas que no reportan fuera de él | Compuertas sin etiqueta (entropía media, fracción incierta, fragmentación, contacto con el borde, inestabilidad ante las transformaciones) evaluadas con curvas de cobertura contra Dice y correlación de Spearman con el Dice |
+
+Además se reporta el Dice por diagnóstico, región anatómica, anatomía difícil y tercil de tamaño
+de lesión, los 20 peores casos, y se guardan las máscaras predichas para revisión visual.
 
 ## 5. Métricas
 
@@ -240,6 +276,17 @@ disponibilidad del código (sección 9).
   de entrenamiento (fold `all`) y no es un resultado. Lo que la regla no contempló: cada corrida
   dura unas 16 h de reloj y las seis unos 4 días, con reanudaciones por corte de sesión. La
   usuaria eligió mantener 1.000 épocas antes de ver cualquier resultado de test.
+- **2026-12-14, desviación 2 (versión 2 del protocolo), antes de cualquier resultado de test.** La
+  versión 1 entrenaba con `fold all`, y en ese modo nnU-Net valida sobre las mismas imágenes de
+  entrenamiento (`val_keys = tr_keys` en `nnUNetTrainer.do_split`). Verificado en la corrida: a
+  la hora de entrenamiento, el "pseudo Dice de validación" ya marcaba 0,957, que es ajuste al
+  conjunto de entrenamiento y no aprendizaje. Con eso no se podía saber dónde converge el modelo ni
+  si sobreajusta. Se detuvo la repetición 1 de N-1/8 (~1 h de cómputo, guardada como
+  `rep1_aborted_foldall`) y se pasó a `fold 0` con validación retenida por paciente (sección 4),
+  selección de checkpoint en validación y los análisis de las secciones 4b y 4c. No cambian los
+  conjuntos de entrenamiento ni de test, las métricas, los contrastes primarios ni las reglas de
+  lectura. La decisión de 1.000 épocas se conserva: el tiempo por época se midió con la misma
+  cantidad de iteraciones de validación (50 por época).
 - Prepare N-1/8 verificado en Colab: 345 de entrenamiento (189 PAD + 156 PH2), 2.907 de
   evaluación (313 + 2.594), cero solapamiento de imágenes y de grupos, `verify_dataset_integrity`
   sin errores, y todos los hashes de datos coincidentes.
