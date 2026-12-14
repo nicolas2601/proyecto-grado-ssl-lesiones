@@ -203,6 +203,15 @@ def cmd_invariance_eval(a: argparse.Namespace) -> None:
     print(json.dumps({k: summ[k] for k in ("n", "mean_consistency_dice", "median_area_cv")}))
 
 
+def _recomputed_convergence(rep: Path, receipt: dict) -> dict:
+    """Recompute convergence from the stored per-epoch curve with the current rule (never trust a
+    summary written by an older version of the rule)."""
+    curves = rep / "learning_curves.json"
+    if curves.is_file():
+        return npr.convergence_summary(json.loads(curves.read_text(encoding="utf-8"))["epochs"])
+    return receipt["convergence"]
+
+
 def cmd_audit(a: argparse.Namespace) -> None:
     """Critical audit of one repetition from its Drive artefacts (val/test CSVs, curves, floors)."""
     rep = Path(a.rep_dir)
@@ -214,7 +223,7 @@ def cmd_audit(a: argparse.Namespace) -> None:
     res = npr.audit_repetition(
         npr.read_csv_rows(rep / f"val_{chosen}.csv"),
         {d: npr.read_csv_rows(rep / f"{d}_test_predictions.csv") for d in ("clinical", "isic2018")},
-        floors, receipt["convergence"])
+        floors, _recomputed_convergence(rep, receipt))
     res["chosen_checkpoint"] = chosen
     npr.write_json(Path(a.out), res)
     print(json.dumps({"verdict": res["verdict"],

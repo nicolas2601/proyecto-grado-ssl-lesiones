@@ -326,27 +326,43 @@ def test_cli_contrast_takes_clusters_from_whichever_side_has_them(tmp_path):
     assert res["n_clusters"] == 5 and res["delta"] == pytest.approx(-0.1)
 
 
-def test_parse_training_log_and_convergence_detects_overfitting():
+def _log(n, dice_fn, vloss_fn=None):
     lines = []
-    for e in range(200):
-        dice = min(0.9, 0.5 + e * 0.004) - (max(0, e - 120) * 0.001)  # rises, then degrades
-        lines += [f"2026-12-14 00:00:{e:02d}.0: Epoch {e}",
-                  f"2026-12-14 00:00:{e:02d}.1: Current learning rate: 0.01",
-                  f"2026-12-14 00:00:{e:02d}.2: train_loss {-0.5 - e * 0.002:.4f}",
-                  f"2026-12-14 00:00:{e:02d}.3: val_loss {-dice:.4f}",
-                  f"2026-12-14 00:00:{e:02d}.4: Pseudo dice [np.float32({dice:.4f})]",
-                  f"2026-12-14 00:00:{e:02d}.5: Epoch time: 57.3 s"]
-    rows = npr.parse_training_log("\n".join(lines))
+    for e in range(n):
+        d = dice_fn(e)
+        v = vloss_fn(e) if vloss_fn else -d
+        lines += [f"2026-12-14 00:00:00.0: Epoch {e}",
+                  f"2026-12-14 00:00:00.1: Current learning rate: 0.01",
+                  f"2026-12-14 00:00:00.2: train_loss {-0.5 - e * 0.002:.4f}",
+                  f"2026-12-14 00:00:00.3: val_loss {v:.4f}",
+                  f"2026-12-14 00:00:00.4: Pseudo dice [np.float32({d:.4f})]",
+                  f"2026-12-14 00:00:00.5: Epoch time: 57.3 s"]
+    return "\n".join(lines)
+
+
+def test_parse_training_log_and_convergence_detects_dice_overfitting():
+    rows = npr.parse_training_log(_log(200, lambda e: min(0.9, 0.5 + e * 0.004) - max(0, e - 120) * 0.001))
     assert len(rows) == 200 and rows[0]["epoch_seconds"] == 57.3
     s = npr.convergence_summary(rows)
-    assert s["overfitting_signature"] is True
+    assert s["dice_overfitting"] is True and s["verdict"] == "dice_overfitting"
     assert 90 <= s["best_ema_epoch"] <= 140 and s["epoch_reaching_99pct_of_best"] < s["best_ema_epoch"]
-    flat = [dict(r, pseudo_dice=0.9, val_loss=-0.9) for r in rows]
-    ema = None
-    for r in flat:
-        ema = 0.9 if ema is None else 0.9 * ema + 0.1 * 0.9
-        r["ema_pseudo_dice"] = ema
-    assert npr.convergence_summary(flat)["overfitting_signature"] is False
+
+
+def test_convergence_rising_curve_is_not_overfitting_and_short_runs_are_inconclusive():
+    """Regression: a curve still rising was flagged as a drop (seen live at epoch 9)."""
+    rising = npr.parse_training_log(_log(200, lambda e: 0.6 + 0.3 * (1 - np.exp(-e / 60))))
+    s = npr.convergence_summary(rising)
+    assert s["dice_overfitting"] is False and s["late_ema_degradation"] == 0.0
+    short = npr.convergence_summary(npr.parse_training_log(_log(9, lambda e: 0.67 + e * 0.002)))
+    assert short["verdict"] == "insufficient_epochs" and short["overfitting_signature"] is None
+
+
+def test_convergence_separates_calibration_divergence_from_dice_overfitting():
+    rows = npr.parse_training_log(_log(200, lambda e: 0.6 + 0.2 * (1 - np.exp(-e / 40)),
+                                       lambda e: -0.5 + max(0, e - 20) * 0.0005))
+    s = npr.convergence_summary(rows)
+    assert s["dice_overfitting"] is False and s["calibration_divergence"] is True
+    assert s["verdict"] == "calibration_divergence"
 
 
 def test_choose_checkpoint_prefers_validation_winner():
@@ -417,7 +433,7 @@ def test_audit_repetition_passes_a_healthy_run_and_fails_a_blind_one():
     rng = np.random.default_rng(0)
     gt = rng.uniform(0.02, 0.5, 120)
     conv = {"overfitting_signature": False, "late_ema_degradation": 0.0, "late_val_loss_rise": 0.0,
-            "best_ema_pseudo_dice": 0.82, "rule": "r"}
+            "calibration_divergence": False, "best_ema_pseudo_dice": 0.82, "rule": "r"}
     floors = {"val": 0.55, "clinical": 0.52, "isic2018": 0.5}
     good = npr.audit_repetition(_rows([0.80] * 120, gt, gt * 1.02),
                                 {"clinical": _rows([0.78] * 120, gt, gt), "isic2018": _rows([0.85] * 120, gt, gt)},
@@ -434,7 +450,7 @@ def test_audit_repetition_passes_a_healthy_run_and_fails_a_blind_one():
 def test_audit_flags_leakage_like_test_jump_and_degenerate_masks():
     gt = np.full(100, 0.2)
     conv = {"overfitting_signature": False, "late_ema_degradation": 0.0, "late_val_loss_rise": 0.0,
-            "best_ema_pseudo_dice": 0.7, "rule": "r"}
+            "calibration_divergence": False, "best_ema_pseudo_dice": 0.7, "rule": "r"}
     pred = np.where(np.arange(100) < 5, 0.0, 0.2)   # 5 % empty predictions
     res = npr.audit_repetition(_rows([0.70] * 100, gt, gt),
                                {"clinical": _rows([0.80] * 100, gt, pred), "isic2018": _rows([0.8] * 100, gt, gt)},
@@ -446,3 +462,13 @@ def test_audit_flags_leakage_like_test_jump_and_degenerate_masks():
 def test_audit_repetitions_cv():
     assert npr.audit_repetitions([0.74, 0.739, 0.741])["status"] == "pass"
     assert npr.audit_repetitions([0.70, 0.76, 0.80])["status"] == "fail"
+
+
+def test_audit_marks_insufficient_epochs_as_fail():
+    gt = np.full(50, 0.2)
+    conv = npr.convergence_summary(npr.parse_training_log(_log(9, lambda e: 0.7)))
+    res = npr.audit_repetition(_rows([0.8] * 50, gt, gt), {"clinical": _rows([0.78] * 50, gt, gt),
+                               "isic2018": _rows([0.8] * 50, gt, gt)},
+                               {"val": 0.5, "clinical": 0.5, "isic2018": 0.5}, dict(conv, best_ema_pseudo_dice=0.8))
+    assert res["checks"]["no_overfitting_signature"]["value"] == "insufficient_epochs"
+    assert res["verdict"] == "fail"

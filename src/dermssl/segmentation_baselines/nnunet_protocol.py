@@ -482,11 +482,23 @@ def parse_training_log(text: str) -> List[Dict[str, float]]:
     return out
 
 
-def convergence_summary(rows: Sequence[Mapping[str, float]], degradation_tol: float = 0.01,
-                        loss_rise_tol: float = 0.02) -> Dict[str, object]:
-    """Where validation converges and whether it degrades late (overfitting signature).
+MIN_EPOCHS_FOR_VERDICT = 100
+CONVERGENCE_WINDOW = 50
 
-    Pure description of the held-out validation curve; never uses the test set.
+
+def convergence_summary(rows: Sequence[Mapping[str, float]], degradation_tol: float = 0.01,
+                        loss_rise_tol: float = 0.02, window: int = CONVERGENCE_WINDOW,
+                        min_epochs: int = MIN_EPOCHS_FOR_VERDICT) -> Dict[str, object]:
+    """Where validation converges and whether it degrades late. Uses the held-out curve only.
+
+    Two different signals, kept apart on purpose:
+    - ``dice_overfitting``: the EMA of the validation pseudo Dice peaked BEFORE the final window and
+      the final window sits more than ``degradation_tol`` below that peak.
+    - ``calibration_divergence``: the validation loss (Dice + CE) in the final window is more than
+      ``loss_rise_tol`` above its minimum reached BEFORE that window, while the training loss is
+      still improving. It hurts probability calibration (entropy gates), not necessarily Dice.
+    With fewer than ``min_epochs`` epochs both verdicts are ``None`` (insufficient evidence): a
+    rising curve must not be read as a drop.
     """
     if not rows:
         raise ValueError("no epochs parsed")
@@ -494,16 +506,12 @@ def convergence_summary(rows: Sequence[Mapping[str, float]], degradation_tol: fl
     vloss = np.array([r["val_loss"] for r in rows])
     tloss = np.array([r["train_loss"] for r in rows])
     epochs = np.array([r["epoch"] for r in rows])
+    n = len(rows)
     best = int(np.argmax(ema))
     first_at = lambda frac: int(epochs[np.argmax(ema >= frac * ema.max())])  # noqa: E731
     vmin = int(np.argmin(vloss))
-    tail = slice(max(0, len(rows) - 50), len(rows))
-    late_degradation = float(ema.max() - ema[tail].mean())
-    loss_rise = float(vloss[tail].mean() - vloss.min())
-    train_improving = bool(tloss[tail].mean() < tloss[vmin])
-    overfit = late_degradation > degradation_tol or (loss_rise > loss_rise_tol and train_improving)
-    return {
-        "epochs_logged": int(len(rows)),
+    out: Dict[str, object] = {
+        "epochs_logged": int(n),
         "best_ema_epoch": int(epochs[best]), "best_ema_pseudo_dice": float(ema[best]),
         "final_ema_pseudo_dice": float(ema[-1]),
         "epoch_reaching_99pct_of_best": first_at(0.99),
@@ -511,11 +519,30 @@ def convergence_summary(rows: Sequence[Mapping[str, float]], degradation_tol: fl
         "min_val_loss_epoch": int(epochs[vmin]), "min_val_loss": float(vloss[vmin]),
         "final_val_loss": float(vloss[-1]), "final_train_loss": float(tloss[-1]),
         "generalization_gap_final": float(vloss[-1] - tloss[-1]),
-        "late_ema_degradation": late_degradation, "late_val_loss_rise": loss_rise,
-        "overfitting_signature": bool(overfit),
-        "rule": (f"overfitting if late EMA drop > {degradation_tol} or late val-loss rise > "
-                 f"{loss_rise_tol} while train loss still improves (last 50 epochs)"),
+        "rule": (f"needs >= {min_epochs} epochs; dice_overfitting if the EMA peaked before the last "
+                 f"{window} epochs and their mean is > {degradation_tol} below the peak; "
+                 f"calibration_divergence if the val loss of the last {window} epochs is > "
+                 f"{loss_rise_tol} above its earlier minimum while train loss still improves"),
     }
+    if n < min_epochs:
+        out.update({"late_ema_degradation": None, "late_val_loss_rise": None, "dice_overfitting": None,
+                    "calibration_divergence": None, "overfitting_signature": None,
+                    "verdict": "insufficient_epochs"})
+        return out
+    tail = slice(n - window, n)
+    peaked_early = best < n - window
+    degradation = float(ema[best] - ema[tail].mean()) if peaked_early else 0.0
+    pre_min = float(vloss[: n - window].min())
+    rise = float(vloss[tail].mean() - pre_min)
+    train_improving = bool(tloss[tail].mean() < tloss[: n - window].min())
+    dice_overfit = degradation > degradation_tol
+    calib = rise > loss_rise_tol and train_improving
+    out.update({"late_ema_degradation": degradation, "late_val_loss_rise": rise,
+                "train_still_improving": train_improving, "dice_overfitting": bool(dice_overfit),
+                "calibration_divergence": bool(calib), "overfitting_signature": bool(dice_overfit),
+                "verdict": "dice_overfitting" if dice_overfit else (
+                    "calibration_divergence" if calib else "no_overfitting")})
+    return out
 
 
 def plot_learning_curves(rows: Sequence[Mapping[str, float]], path: Path, title: str = "") -> None:
@@ -804,9 +831,15 @@ def audit_repetition(val_rows: Sequence[Mapping[str, str]], test_rows: Mapping[s
     gain = val_dice - floors["val"]
     put("learns_beyond_center_prior", gain >= th["min_gain_over_ellipse_val"], round(gain, 4),
         f"val Dice - ellipse floor >= {th['min_gain_over_ellipse_val']}")
-    put("no_overfitting_signature", not bool(convergence["overfitting_signature"]),
-        {"late_ema_drop": convergence["late_ema_degradation"], "late_val_loss_rise": convergence["late_val_loss_rise"]},
-        str(convergence["rule"]))
+    if convergence.get("overfitting_signature") is None:
+        put("no_overfitting_signature", False, "insufficient_epochs", str(convergence["rule"]))
+    else:
+        put("no_overfitting_signature", not bool(convergence["overfitting_signature"]),
+            {"late_ema_drop": convergence["late_ema_degradation"]}, str(convergence["rule"]))
+        put("no_calibration_divergence", not bool(convergence.get("calibration_divergence")),
+            {"late_val_loss_rise": convergence["late_val_loss_rise"]},
+            "val loss rising while train loss improves: probabilities (entropy gates) less reliable",
+            warn_only=True)
     pseudo_gap = float(convergence["best_ema_pseudo_dice"]) - val_dice
     put("pseudo_dice_not_misleading", pseudo_gap <= th["max_pseudo_vs_real_gap"], round(pseudo_gap, 4),
         "best EMA pseudo Dice (nnU-Net log) - per-image val Dice; large gap = the log overstates", warn_only=True)

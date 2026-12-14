@@ -120,10 +120,14 @@ Todo esto se calcula sobre la **validación retenida** o sin etiquetas; ninguna 
   (α = 0,9, la misma que usa nnU-Net).
 - **Convergencia:** época en que la media móvil alcanza el 99 % y el 99,5 % de su máximo, y época
   del máximo. Responde "¿hacían falta 1.000 épocas?" de forma descriptiva.
-- **Firma de sobreajuste**, fijada ahora: caída de la media móvil de más de 0,01 entre su máximo y
-  la media de las últimas 50 épocas, o subida de la pérdida de validación de más de 0,02 desde su
-  mínimo mientras la de entrenamiento sigue bajando. Si aparece, la selección de checkpoint en
-  validación la absorbe, y se reporta.
+- **Sobreajuste, dos señales separadas** (versión corregida el 2026-12-14; ver desviación 4):
+  - *Sobreajuste del Dice* (`fail`): la media móvil del pseudo-Dice de validación alcanzó su pico
+    **antes** de las últimas 50 épocas, y el promedio de esas 50 cae más de 0,01 por debajo del pico.
+  - *Divergencia de calibración* (`warn`): la pérdida de validación de las últimas 50 épocas supera
+    en más de 0,02 a su mínimo alcanzado antes de ese tramo, mientras la pérdida de entrenamiento
+    sigue mejorando. No invalida el Dice, que se elige en validación, pero sí las probabilidades que
+    usan las compuertas por entropía.
+  - Con menos de 100 épocas el veredicto es "insuficiente": nunca sí ni no.
 - **Piso trivial:** una elipse centrada con el área media de las máscaras de entrenamiento y un
   umbral de Otsu sobre la luminancia. Un segmentador que aprende tiene que superarlos con holgura
   en validación y en test.
@@ -331,6 +335,14 @@ disponibilidad del código (sección 9).
   de validación estaba estancada desde la época 4 y la de entrenamiento seguía bajando (brecha de
   0,45): la primera señal de sobreajuste en la calibración. Las 6 repeticiones usan el mismo número
   de épocas.
+- **2026-12-14, desviación 4: corrección de la regla de sobreajuste, antes de cualquier resultado
+  de test.** Al leer las curvas en vivo (9 épocas de la corrida de 250), la regla original marcó
+  "sobreajuste" sobre una curva que **subía**: comparaba el máximo de la media móvil con el promedio
+  de "las últimas 50 épocas", que con menos de 50 épocas es la corrida entera, y la pérdida contra un
+  mínimo que incluía las primeras épocas. Era un falso positivo por construcción. Se reemplazó por la
+  versión de la sección 4b (caída medida después del pico, dos señales separadas y un mínimo de 100
+  épocas), cubierta por tests de regresión. La auditoría recalcula la convergencia desde las curvas
+  guardadas con la regla vigente, sin usar el resumen escrito durante la corrida.
 - Prepare N-1/8 verificado en Colab: 345 de entrenamiento (189 PAD + 156 PH2), 2.907 de
   evaluación (313 + 2.594), cero solapamiento de imágenes y de grupos, `verify_dataset_integrity`
   sin errores, y todos los hashes de datos coincidentes.
