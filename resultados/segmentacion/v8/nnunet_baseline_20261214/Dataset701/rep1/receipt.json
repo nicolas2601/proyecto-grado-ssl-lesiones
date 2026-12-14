@@ -1,0 +1,53 @@
+{
+  "status": "COMPLETE",
+  "arm": "N-1/8",
+  "dataset_id": 701,
+  "repetition": 1,
+  "trainer": "nnUNetTrainer_250epochs",
+  "fold": "0",
+  "environment": {
+    "commit": "49804870a02498c8df2d73c8125f7d40dae8eb83",
+    "nnunetv2": "2.8.1",
+    "torch": "2.11.0+cu128",
+    "gpu": "NVIDIA RTX PRO 4000 Blackwell",
+    "cuda_visible_devices": "1",
+    "python": "3.13.18",
+    "host": "jupyter-nmoreno534",
+    "fold": "0",
+    "platform": "UNABIA cluster",
+    "da_threads": "3"
+  },
+  "worker": "gpu1",
+  "validation_dice": {
+    "checkpoint_final": 0.7388837819320645,
+    "checkpoint_best": 0.7389459294169567
+  },
+  "chosen_checkpoint": "checkpoint_best",
+  "convergence": {
+    "epochs_logged": 250,
+    "best_ema_epoch": 248,
+    "best_ema_pseudo_dice": 0.7485576304212275,
+    "final_ema_pseudo_dice": 0.7481918673791047,
+    "epoch_reaching_99pct_of_best": 70,
+    "epoch_reaching_995pct_of_best": 104,
+    "min_val_loss_epoch": 59,
+    "min_val_loss": -0.5083,
+    "final_val_loss": -0.3989,
+    "final_train_loss": -0.9734,
+    "generalization_gap_final": 0.5745,
+    "rule": "needs >= 100 epochs; dice_overfitting if the EMA peaked before the last 50 epochs and their mean is > 0.01 below the peak; calibration_divergence if the val loss of the last 50 epochs is > 0.02 above its earlier minimum while train loss still improves",
+    "late_ema_degradation": 0.0,
+    "late_val_loss_rise": 0.11664999999999992,
+    "train_still_improving": true,
+    "dice_overfitting": false,
+    "calibration_divergence": true,
+    "overfitting_signature": false,
+    "verdict": "calibration_divergence"
+  },
+  "train_seconds": 10979.773888111115,
+  "total_seconds": 12771.858627796173,
+  "pad_splits_sha256": "2fd695b7735b19ec212b04730b6746a19f277e2122398ed3a152fd413d0dd880",
+  "tta": false,
+  "long_side": 512,
+  "protocol": "docs/66 v2 (cluster)"
+}

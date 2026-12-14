@@ -1,0 +1,126 @@
+{
+  "val_dice": 0.7428725986386994,
+  "val_floor": 0.5678338264618745,
+  "checks": {
+    "learns_beyond_center_prior": {
+      "status": "pass",
+      "value": 0.175,
+      "rule": "val Dice - ellipse floor >= 0.05"
+    },
+    "no_overfitting_signature": {
+      "status": "pass",
+      "value": {
+        "late_ema_drop": 0.0
+      },
+      "rule": "needs >= 100 epochs; dice_overfitting if the EMA peaked before the last 50 epochs and their mean is > 0.01 below the peak; calibration_divergence if the val loss of the last 50 epochs is > 0.02 above its earlier minimum while train loss still improves"
+    },
+    "no_calibration_divergence": {
+      "status": "warn",
+      "value": {
+        "late_val_loss_rise": 0.163588
+      },
+      "rule": "val loss rising while train loss improves: probabilities (entropy gates) less reliable"
+    },
+    "pseudo_dice_not_misleading": {
+      "status": "pass",
+      "value": 0.0064,
+      "rule": "best EMA pseudo Dice (nnU-Net log) - per-image val Dice; large gap = the log overstates"
+    },
+    "val_clinical_learns_beyond_center_prior": {
+      "status": "pass",
+      "value": 0.153,
+      "rule": "clinical val Dice - clinical ellipse floor >= 0.05"
+    },
+    "val_dermoscopy_learns_beyond_center_prior": {
+      "status": "pass",
+      "value": 0.3416,
+      "rule": "dermoscopy val Dice - dermoscopy ellipse floor >= 0.05"
+    },
+    "clinical_no_degenerate_predictions": {
+      "status": "pass",
+      "value": {
+        "empty": 0.0032,
+        "full_frame": 0.0
+      },
+      "rule": "empty <= 0.02 and full-frame <= 0.01"
+    },
+    "clinical_area_unbiased": {
+      "status": "pass",
+      "value": 1.053,
+      "rule": "median pred/gt area in [0.8, 1.25]"
+    },
+    "clinical_ground_truth_non_empty": {
+      "status": "pass",
+      "value": 0,
+      "rule": "no empty reference masks (Dice=1 on empty/empty would inflate the mean)"
+    },
+    "clinical_test_not_suspiciously_above_val": {
+      "status": "pass",
+      "value": -0.0756,
+      "rule": "test - val <= 0.05 (larger = check leakage)"
+    },
+    "clinical_test_not_far_below_val": {
+      "status": "pass",
+      "value": -0.0756,
+      "rule": "test - val >= -0.1 (larger drop = shift to explain)"
+    },
+    "isic2018_no_degenerate_predictions": {
+      "status": "pass",
+      "value": {
+        "empty": 0.0,
+        "full_frame": 0.0
+      },
+      "rule": "empty <= 0.02 and full-frame <= 0.01"
+    },
+    "isic2018_area_unbiased": {
+      "status": "pass",
+      "value": 0.874,
+      "rule": "median pred/gt area in [0.8, 1.25]"
+    },
+    "isic2018_ground_truth_non_empty": {
+      "status": "pass",
+      "value": 0,
+      "rule": "no empty reference masks (Dice=1 on empty/empty would inflate the mean)"
+    }
+  },
+  "domains": {
+    "clinical": {
+      "mean_dice": 0.6672264419084463,
+      "floor_ellipse": 0.516540297899851,
+      "gain_over_floor": 0.15068614400859526,
+      "empty_prediction_rate": 0.003194888178913738,
+      "full_frame_rate": 0.0,
+      "median_area_ratio": 1.0530581892545083,
+      "empty_ground_truth": 0,
+      "dice_small_tercile": 0.5180408042979998,
+      "dice_other_terciles": 0.7425364993560274,
+      "area_2sd_coverage": 0.003194888178913738
+    },
+    "isic2018": {
+      "mean_dice": 0.7836548352347641,
+      "floor_ellipse": 0.5324316949418968,
+      "gain_over_floor": 0.2512231402928673,
+      "empty_prediction_rate": 0.0,
+      "full_frame_rate": 0.0,
+      "median_area_ratio": 0.874499685316956,
+      "empty_ground_truth": 0,
+      "dice_small_tercile": 0.7775731249038369,
+      "dice_other_terciles": 0.7866974491365871,
+      "area_2sd_coverage": 0.0065535851966075555
+    }
+  },
+  "val_by_domain": {
+    "clinical": {
+      "n": 295,
+      "dice": 0.7161776079024096,
+      "floor_ellipse": 0.5631628458225193
+    },
+    "dermoscopy": {
+      "n": 39,
+      "dice": 0.9447962465157633,
+      "floor_ellipse": 0.6031656030928959
+    }
+  },
+  "verdict": "warn",
+  "chosen_checkpoint": "checkpoint_final"
+}

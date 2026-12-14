@@ -1,0 +1,119 @@
+{
+  "contrasts": {
+    "C1": {
+      "label": "U-FULL vs N-FULL",
+      "domain": "clinical",
+      "a": [
+        "/home/jovyan/work/nnunet_baseline_v1/frozen/tisage_clinical_v8_results/unified_50_50_protocol_a/seed_42/clinical_test_predictions.csv",
+        "/home/jovyan/work/nnunet_baseline_v1/frozen/tisage_clinical_v8_results/unified_50_50_protocol_a/seed_43/clinical_test_predictions.csv",
+        "/home/jovyan/work/nnunet_baseline_v1/frozen/tisage_clinical_v8_results/unified_50_50_protocol_a/seed_44/clinical_test_predictions.csv"
+      ],
+      "b": [
+        "/home/jovyan/work/nnunet_baseline_v1/out/Dataset702/rep1/clinical_test_predictions.csv",
+        "/home/jovyan/work/nnunet_baseline_v1/out/Dataset702/rep2/clinical_test_predictions.csv",
+        "/home/jovyan/work/nnunet_baseline_v1/out/Dataset702/rep3/clinical_test_predictions.csv"
+      ],
+      "cluster_col": "patient_id"
+    },
+    "C2": {
+      "label": "U-1/8-UM vs N-1/8",
+      "domain": "clinical",
+      "a": [
+        "/home/jovyan/work/nnunet_baseline_v1/frozen/tisage_clinical_v8_results/unified_50_50_semisup_1_8/unimatch_50_50/seed_42/clinical_test_predictions.csv",
+        "/home/jovyan/work/nnunet_baseline_v1/frozen/tisage_clinical_v8_results/unified_50_50_semisup_1_8/unimatch_50_50/seed_43/clinical_test_predictions.csv",
+        "/home/jovyan/work/nnunet_baseline_v1/frozen/tisage_clinical_v8_results/unified_50_50_semisup_1_8/unimatch_50_50/seed_44/clinical_test_predictions.csv"
+      ],
+      "b": [
+        "/home/jovyan/work/nnunet_baseline_v1/out/Dataset701/rep1/clinical_test_predictions.csv",
+        "/home/jovyan/work/nnunet_baseline_v1/out/Dataset701/rep2/clinical_test_predictions.csv",
+        "/home/jovyan/work/nnunet_baseline_v1/out/Dataset701/rep3/clinical_test_predictions.csv"
+      ],
+      "cluster_col": "patient_id"
+    },
+    "S1": {
+      "label": "U-1/8-C vs N-1/8",
+      "domain": "clinical",
+      "a": [
+        "/home/jovyan/work/nnunet_baseline_v1/frozen/tisage_clinical_v8_results/unified_50_50_semisup_1_8/sup_1_8_control/seed_42/clinical_test_predictions.csv",
+        "/home/jovyan/work/nnunet_baseline_v1/frozen/tisage_clinical_v8_results/unified_50_50_semisup_1_8/sup_1_8_control/seed_43/clinical_test_predictions.csv",
+        "/home/jovyan/work/nnunet_baseline_v1/frozen/tisage_clinical_v8_results/unified_50_50_semisup_1_8/sup_1_8_control/seed_44/clinical_test_predictions.csv"
+      ],
+      "b": [
+        "/home/jovyan/work/nnunet_baseline_v1/out/Dataset701/rep1/clinical_test_predictions.csv",
+        "/home/jovyan/work/nnunet_baseline_v1/out/Dataset701/rep2/clinical_test_predictions.csv",
+        "/home/jovyan/work/nnunet_baseline_v1/out/Dataset701/rep3/clinical_test_predictions.csv"
+      ],
+      "cluster_col": "patient_id"
+    },
+    "S2": {
+      "label": "U-1/8-TS vs N-1/8",
+      "domain": "clinical",
+      "a": [
+        "/home/jovyan/work/nnunet_baseline_v1/frozen/tisage_clinical_v8_results/unified_50_50_semisup_1_8/tisage_dermlip_50_50/seed_42/clinical_test_predictions.csv",
+        "/home/jovyan/work/nnunet_baseline_v1/frozen/tisage_clinical_v8_results/unified_50_50_semisup_1_8/tisage_dermlip_50_50/seed_43/clinical_test_predictions.csv",
+        "/home/jovyan/work/nnunet_baseline_v1/frozen/tisage_clinical_v8_results/unified_50_50_semisup_1_8/tisage_dermlip_50_50/seed_44/clinical_test_predictions.csv"
+      ],
+      "b": [
+        "/home/jovyan/work/nnunet_baseline_v1/out/Dataset701/rep1/clinical_test_predictions.csv",
+        "/home/jovyan/work/nnunet_baseline_v1/out/Dataset701/rep2/clinical_test_predictions.csv",
+        "/home/jovyan/work/nnunet_baseline_v1/out/Dataset701/rep3/clinical_test_predictions.csv"
+      ],
+      "cluster_col": "patient_id"
+    },
+    "S3": {
+      "label": "U-FULL vs N-FULL (ISIC)",
+      "domain": "isic2018",
+      "a": [
+        "/home/jovyan/work/nnunet_baseline_v1/frozen/tisage_clinical_v8_results/unified_50_50_protocol_a/seed_42/dermoscopy_test_predictions.csv",
+        "/home/jovyan/work/nnunet_baseline_v1/frozen/tisage_clinical_v8_results/unified_50_50_protocol_a/seed_43/dermoscopy_test_predictions.csv",
+        "/home/jovyan/work/nnunet_baseline_v1/frozen/tisage_clinical_v8_results/unified_50_50_protocol_a/seed_44/dermoscopy_test_predictions.csv"
+      ],
+      "b": [
+        "/home/jovyan/work/nnunet_baseline_v1/out/Dataset702/rep1/isic2018_test_predictions.csv",
+        "/home/jovyan/work/nnunet_baseline_v1/out/Dataset702/rep2/isic2018_test_predictions.csv",
+        "/home/jovyan/work/nnunet_baseline_v1/out/Dataset702/rep3/isic2018_test_predictions.csv"
+      ]
+    },
+    "S4": {
+      "label": "U-1/8-UM vs N-1/8 (ISIC)",
+      "domain": "isic2018",
+      "a": [
+        "/home/jovyan/work/nnunet_baseline_v1/frozen/tisage_clinical_v8_results/unified_50_50_semisup_1_8/unimatch_50_50/seed_42/dermoscopy_test_predictions.csv",
+        "/home/jovyan/work/nnunet_baseline_v1/frozen/tisage_clinical_v8_results/unified_50_50_semisup_1_8/unimatch_50_50/seed_43/dermoscopy_test_predictions.csv",
+        "/home/jovyan/work/nnunet_baseline_v1/frozen/tisage_clinical_v8_results/unified_50_50_semisup_1_8/unimatch_50_50/seed_44/dermoscopy_test_predictions.csv"
+      ],
+      "b": [
+        "/home/jovyan/work/nnunet_baseline_v1/out/Dataset701/rep1/isic2018_test_predictions.csv",
+        "/home/jovyan/work/nnunet_baseline_v1/out/Dataset701/rep2/isic2018_test_predictions.csv",
+        "/home/jovyan/work/nnunet_baseline_v1/out/Dataset701/rep3/isic2018_test_predictions.csv"
+      ]
+    },
+    "S5": {
+      "label": "Teacher 026 vs N-FULL",
+      "domain": "clinical",
+      "a": [
+        "/home/jovyan/work/nnunet_baseline_v1/frozen/tisage_clinical_v8_results/eval_baselines/teacher026_v10_4_1_pad_test313.csv"
+      ],
+      "b": [
+        "/home/jovyan/work/nnunet_baseline_v1/out/Dataset702/rep1/clinical_test_predictions.csv",
+        "/home/jovyan/work/nnunet_baseline_v1/out/Dataset702/rep2/clinical_test_predictions.csv",
+        "/home/jovyan/work/nnunet_baseline_v1/out/Dataset702/rep3/clinical_test_predictions.csv"
+      ],
+      "cluster_col": "patient_id"
+    },
+    "S6": {
+      "label": "N-FULL vs N-1/8 (ISIC, dilution)",
+      "domain": "isic2018",
+      "a": [
+        "/home/jovyan/work/nnunet_baseline_v1/out/Dataset702/rep1/isic2018_test_predictions.csv",
+        "/home/jovyan/work/nnunet_baseline_v1/out/Dataset702/rep2/isic2018_test_predictions.csv",
+        "/home/jovyan/work/nnunet_baseline_v1/out/Dataset702/rep3/isic2018_test_predictions.csv"
+      ],
+      "b": [
+        "/home/jovyan/work/nnunet_baseline_v1/out/Dataset701/rep1/isic2018_test_predictions.csv",
+        "/home/jovyan/work/nnunet_baseline_v1/out/Dataset701/rep2/isic2018_test_predictions.csv",
+        "/home/jovyan/work/nnunet_baseline_v1/out/Dataset701/rep3/isic2018_test_predictions.csv"
+      ]
+    }
+  }
+}

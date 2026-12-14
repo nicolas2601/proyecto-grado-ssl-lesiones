@@ -470,3 +470,75 @@ disponibilidad del código (sección 9).
 - Prepare N-1/8 verificado en Colab: 345 de entrenamiento (189 PAD + 156 PH2), 2.907 de
   evaluación (313 + 2.594), cero solapamiento de imágenes y de grupos, `verify_dataset_integrity`
   sin errores, y todos los hashes de datos coincidentes.
+
+## 13. Resultados (2026-12-14)
+
+Las secciones anteriores son el preregistro y no se reescribieron. Las 6 repeticiones terminaron en
+UNABIA sin errores. Artefactos: `resultados/segmentacion/v8/nnunet_baseline_20261214/`
+(`contrasts_dice.json`, sha256 `0a733ba2bfa584f33116ccc2f8235cad17e70b1759df1df2d70bc18be4863992`,
+más auditoría y recibo de cada repetición).
+
+### 13a. Contrastes preregistrados (Dice)
+
+| Id | Contraste | Test | Lado A | Lado B | Δ [IC95] | Lectura |
+|---|---|---|---|---|---|---|
+| **C1** | U-FULL − N-FULL | clínico | 0,741 | 0,711 | +0,030 [+0,016; +0,044] | superior (primario, Holm) |
+| **C2** | U-1/8-UM − N-1/8 | clínico | 0,719 | 0,665 | +0,054 [+0,036; +0,072] | superior (primario, Holm) |
+| S1 | U-1/8-C − N-1/8 | clínico | 0,720 | 0,665 | +0,055 [+0,037; +0,073] | superior, sin corrección |
+| S2 | U-1/8-TS − N-1/8 | clínico | 0,719 | 0,665 | +0,054 [+0,036; +0,072] | superior, sin corrección |
+| S3 | U-FULL − N-FULL | ISIC 2018 | 0,845 | 0,819 | +0,026 [+0,021; +0,032] | superior, sin corrección |
+| S4 | U-1/8-UM − N-1/8 | ISIC 2018 | 0,852 | 0,786 | +0,066 [+0,060; +0,072] | superior, sin corrección |
+| S5 | Teacher 026 − N-FULL | clínico | 0,584 | 0,711 | −0,126 [−0,154; −0,101] | inferior, sin corrección |
+| S6 | N-FULL − N-1/8 | ISIC 2018 | 0,819 | 0,786 | +0,033 [+0,028; +0,037] | sin señal de dilución |
+
+Ningún remuestreo de los primarios cruzó el cero; con 10.000 remuestreos eso se reporta como
+p < 0,001, no como p = 0.
+
+### 13b. Auditoría
+
+- Las 6 repeticiones aprenden más allá del piso de la elipse, sin predicciones degeneradas. Las 6
+  quedan en `warn` por un solo motivo: la pérdida de validación sube al final mientras el Dice se
+  mantiene. Las probabilidades de nnU-Net quedan mal calibradas; las máscaras no empeoran.
+- Estabilidad: coeficiente de variación del Dice clínico de 0,26 % (N-1/8) y 0,61 % (N-FULL).
+- El intervalo remuestrea pacientes, no entrenamientos. Como control, la peor semilla del DPT supera
+  a la mejor repetición de nnU-Net en C1 (+0,025), C2 (+0,050), S3 (+0,019) y S4 (+0,058).
+- `cluster/nnunet_baseline/contrast_check.py` recalcula C1, C2, S3 y S4 con código independiente y
+  otra semilla de bootstrap: mismos Δ y límites con diferencias menores que 0,001.
+
+### 13c. Dónde está la diferencia (C1, descriptivo y sin corrección)
+
+| Estrato | n | DPT | nnU-Net | Δ [IC95] |
+|---|---|---|---|---|
+| ACK | 97 | 0,627 | 0,579 | +0,048 [+0,015; +0,083] |
+| BCC | 125 | 0,750 | 0,729 | +0,021 [+0,003; +0,040] |
+| MEL | 9 | 0,838 | 0,869 | −0,031 [−0,183; +0,057] |
+| NEV | 39 | 0,901 | 0,883 | +0,018 [+0,007; +0,031] |
+| SCC | 16 | 0,738 | 0,697 | +0,041 [−0,003; +0,090] |
+| SEK | 27 | 0,844 | 0,806 | +0,037 [+0,013; +0,062] |
+| Anatomía difícil | 113 | 0,710 | 0,660 | +0,050 [+0,027; +0,074] |
+| Piel plana | 200 | 0,758 | 0,739 | +0,019 [+0,003; +0,035] |
+| Lesión pequeña (tercil) | 105 | 0,610 | 0,594 | +0,016 [−0,009; +0,042] |
+| Lesión mediana | 104 | 0,808 | 0,786 | +0,022 [+0,008; +0,038] |
+| Lesión grande | 104 | 0,805 | 0,753 | +0,052 [+0,027; +0,078] |
+
+La ventaja viene de la sensibilidad (+0,042 [+0,024; +0,059]); en precisión no hay diferencia
+demostrada (+0,005 [−0,011; +0,022]).
+
+### 13d. Qué se puede afirmar y qué no
+
+**Verificado:** con las mismas imágenes etiquetadas, el DPT supera a nnU-Net v2 (2D, 250 épocas) en
+el test clínico y en ISIC 2018, y la ventaja es mayor con pocas etiquetas.
+
+**No demostrado:**
+
+- *Que la causa sea la arquitectura.* El DPT parte de DINOv2 preentrenado y nnU-Net arranca de cero.
+  El diseño no separa preentrenamiento de arquitectura. La ventaja mayor con 1/8 de las etiquetas es
+  compatible con el preentrenamiento, pero es una inferencia.
+- *Que el método semisupervisado aporte en foto clínica.* El control supervisado (0,720) rinde igual
+  que UniMatch (0,719) y TiSage (0,719): la ventaja de C2 no se puede atribuir a las imágenes sin
+  etiquetar.
+- *Que la diferencia de C1 sea relevante en la práctica.* El límite inferior (+0,016) queda dentro del
+  margen de ±0,02 fijado para equivalencia. La diferencia existe; su tamaño puede ser modesto.
+- *Ventaja en lesiones pequeñas con todas las etiquetas* ni en melanoma (9 imágenes).
+- Los resultados del lado A se conocían antes de escribir el protocolo; lo preregistrado es el
+  baseline y la regla de comparación. Faltan el test externo (DDI) y la métrica de contorno.

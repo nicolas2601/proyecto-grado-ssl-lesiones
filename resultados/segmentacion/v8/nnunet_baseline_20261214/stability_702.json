@@ -1,0 +1,11 @@
+{
+  "n": 3,
+  "means": [
+    0.706,
+    0.7118,
+    0.7145
+  ],
+  "cv": 0.006127599622168075,
+  "status": "pass",
+  "rule": "CV of test Dice across repetitions <= 0.02"
+}
