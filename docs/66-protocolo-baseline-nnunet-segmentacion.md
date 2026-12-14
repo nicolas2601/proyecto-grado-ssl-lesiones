@@ -167,6 +167,28 @@ El segmentador tiene que funcionar en los dos dominios, así que cada número se
   u otra clínica **no está medida**. Hace falta un banco externo de foto clínica con máscaras;
   todavía no se identificó ni se verificó ninguno.
 
+### 4f. Test externo de foto clínica: DDI con máscaras FEDD (planificado el 2026-12-14; todavía no se corrió)
+
+Cubre la limitación de la sección 4e (un test de celular de la misma fuente que el entrenamiento).
+
+- **Datos.** Las imágenes de DDI (Daneshjou et al. 2022; 656 fotos clínicas de 570 pacientes,
+  Stanford, fototipos I–VI anotados por dermatólogos, diagnóstico por biopsia) se descargan del
+  portal Stanford AIMI bajo su acuerdo de uso para investigación. Las máscaras vienen del
+  repositorio de FEDD (Carrión y Norouzi, arXiv 2307.11654): **333 máscaras distintas**, contadas
+  el 2026-12-14 con la API de GitHub (el paper declara 378), en 5 clases. Se usa
+  `lesión (1)` contra el resto. Ninguna imagen de DDI entra al entrenamiento ni a la validación.
+- **Conjunto.** Las 333 imágenes con máscara. Además se reporta aparte el subconjunto de test de
+  FEDD (198: 59 de piel oscura, 80 media, 59 clara), para que sea comparable con su paper.
+- **Métricas.** Las mismas de la sección 5, el piso de la elipse calculado sobre DDI, y el Dice por
+  banda de fototipo (I–II, III–IV, V–VI). La brecha entre bandas se estima con bootstrap pareado
+  por imagen, porque la agrupación por paciente de DDI no está verificada.
+- **Lectura.** Descriptiva. Ningún contraste primario cambia. El objetivo es medir si la
+  segmentación generaliza a otra institución y si cae en piel oscura.
+- **Limitaciones declaradas.** Las máscaras de FEDD tuvieron una revisión secundaria de calidad,
+  pero no está documentada la validación por un dermatólogo. El repositorio no tiene licencia
+  explícita: se cita y, antes de publicar, se consulta al autor. DDI es foto clínica, no
+  estrictamente de celular.
+
 ### 4d. Auditoría crítica de cada corrida (fijada el 2026-12-14, antes de cualquier resultado de test)
 
 Ninguna cifra de test de una repetición se usa sin pasar estos controles
@@ -313,6 +335,11 @@ disponibilidad del código (sección 9).
   Ulcer Tissue Segmentation.* Eleventh ISIC Skin Image Analysis Workshop at MICCAI, 2026
   (Spotlight). Código TiSage: https://github.com/carlosh93/TiSage. Referencia provisional según el
   repositorio; el DOI todavía no es público.
+- Carrión H, Norouzi N. *FEDD — Fair, Efficient, and Diverse Diffusion-based Lesion Segmentation
+  and Malignancy Classification.* arXiv:2307.11654, 2023. Máscaras:
+  https://github.com/hectorcarrion/fedd (`ddi_labels/`).
+- Daneshjou R, Vodrahalli K, Liang W, et al. *Disparities in dermatology AI performance on a
+  diverse, curated clinical image set.* Science Advances, 2022.
 - Tejani AS, Klontzas ME, Gatti AA, et al. *Checklist for Artificial Intelligence in Medical Imaging
   (CLAIM): 2024 Update.* Radiology: Artificial Intelligence 6(4):e240300, 2024.
   doi:10.1148/ryai.240300.
