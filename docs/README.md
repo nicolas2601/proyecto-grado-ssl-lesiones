@@ -81,6 +81,7 @@ Para empezar: [27 · Plan v7](27-plan-v7-mejoras-ssl.md), después [28 · Redise
 | [64](64-aporte-medibilidad-ita-y-desplazamiento-logrado.md) | Aporte propio: la medibilidad del ITA depende del diagnóstico (OR 0,30, p 9e-22, replicado), y el desplazamiento tonal logrado en grados (12,5°). | Vigente (2026-11-05); independiente del resultado del contraste |
 | [65](65-resultado-contraste-tono-y-que-prueba.md) | Resultado del contraste pareado de tono: **negativo** (PAD −0,0129 [−0,0249; −0,0015], HAM −0,0112), por qué el experimento es válido, y las tres razones por las que **no prueba la hipótesis de CIRCLe**. | **Vigente (2026-11-05)**; incluye una hipótesis propia refutada y la trampa medida del mapeo DDI→HAM |
 | [66](66-protocolo-baseline-nnunet-segmentacion.md) | Protocolo preregistrado del baseline nnU-Net v2 frente al DPT unificado 50/50, con las mismas particiones congeladas, bootstrap pareado agrupado por paciente y Holm sobre dos contrastes primarios. Notebook en `notebooks/colab/`. | **Vigente (2026-12-12)**; preregistro, sin corridas todavía |
+| [67](67-plan-mejora-segmentacion-clinica.md) | Plan de mejora del segmentador en foto clínica: diagnóstico en validación (falsos positivos, queratosis actínica, lesiones pequeñas) e intervenciones con reglas de decisión. | **En curso (2026-12-14)**; P0, P1 y P3 corridas, sin entrenamientos |
 
 **Nota sobre este tramo:** los documentos 59 a 64 estuvieron fuera del índice
 hasta el 2026-11-05. Esa ausencia es la causa directa de que se consultara al

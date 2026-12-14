@@ -1,0 +1,162 @@
+# 67 — Plan de mejora de la segmentación en foto clínica
+
+**Estado:** aprobadas y corridas las pruebas sin entrenamiento (P0, P1 y P3) el 2026-12-14; ver sección 5.
+No se entrenó nada de este plan.
+
+**Alcance.** Mejorar el segmentador propio (DPT unificado). nnU-Net queda como está: es el baseline
+del documento 66 y modificarlo invalidaría la comparación. Todo el diagnóstico se hizo con la
+validación de PAD-UFES-20 (295 fotos), no con el test.
+
+## 1. Diagnóstico
+
+Fuente: N-1/8 (media de tres repeticiones) y N-FULL (repetición 1, `checkpoint_best`). Scripts
+`audit/val_diag.py`, `audit/fp_diag.py` y `audit/ack_look.py` en la base del clúster.
+
+| Dice de validación | N-1/8 (189 fotos clínicas) | N-FULL (1.485 fotos clínicas) |
+|---|---:|---:|
+| Total | 0,713 | 0,747 |
+| Queratosis actínica (ACK, n = 73) | 0,610 | 0,651 |
+| Lesiones pequeñas (tercil inferior) | 0,637 | 0,703 |
+
+1. **Objetos fuera de la lesión.** El 15,9 % de las fotos tiene al menos una región predicha que no
+   toca la lesión, pero esas regiones son el 10,3 % de los píxeles falsos positivos. Eliminarlas
+   todas con un oráculo sube el Dice de 0,7471 a 0,7517. El resto del exceso está pegado a la lesión:
+   es un problema de borde.
+2. **Quedarse con la región más grande no ayuda:** −0,0032, IC95 [−0,0081; +0,0011]; en ACK baja de
+   0,651 a 0,634, porque el 23 % de sus máscaras tiene varias regiones.
+3. **Tamaño (N-1/8).** Las pequeñas se sobresegmentan (área predicha/real mediana 1,41) y las grandes
+   se subsegmentan (0,87).
+4. **ACK no es una clase escasa:** 460 de las 1.485 fotos de entrenamiento, la segunda más numerosa.
+   Pasar de 56 a 460 la mejoró 0,04 y sigue siendo la peor.
+5. **Referencia dudosa en ACK.** En las 15 peores de validación hay casos en que la máscara marca
+   puntos diminutos o incluye el halo rojizo, y otros en que el modelo se equivoca de verdad (oreja,
+   marcas de bolígrafo alrededor de la lesión). Es una lectura visual no clínica; no cuantifica cuánto
+   error corresponde a la referencia.
+
+**No medido:** qué predice el modelo cuando la foto no contiene ninguna lesión. Todas las fotos de
+entrenamiento, validación y test tienen una.
+
+Contexto: AKtransU-Net (doi 10.3390/diagnostics15141752) informa un Dice mediano de 65,13 % en ACK
+sobre fotografía clínica completa, con 569 fotos de 115 pacientes anotadas por expertos. Es otro banco
+y una mediana, así que no es comparable directamente; sí indica que la clase es difícil.
+
+## 2. Intervenciones, en orden
+
+| # | Intervención | Qué ataca | Costo |
+|---|---|---|---|
+| P0 | Reproducir el diagnóstico de la sección 1 con el DPT | Confirmar que falla donde falla nnU-Net | Inferencia |
+| P1 | Banco negativo: recortes de piel sin lesión, marcas, pelo, orejas, tomados de fotos de validación | Objetos que no son lesión | Inferencia |
+| P2 | Reanotación a ciegas por dermatología de unas 50 fotos, la mitad ACK, dos lecturas por foto | Techo de la referencia | Humano |
+| P3 | Inferencia en dos pasos: localizar, recortar con margen y volver a segmentar | Lesiones pequeñas | Inferencia |
+| E1 | Entrenar con recortes negativos y artefactos (solo de pacientes de entrenamiento) | Objetos que no son lesión | 3 semillas |
+| E2 | Aumento de escala y muestreo equilibrado por tamaño de lesión | Lesiones pequeñas | 3 semillas |
+| E3 | E1 + E2, solo si cada uno pasa por separado | Conjunto | 3 semillas |
+
+Los recortes negativos se toman fuera de la máscara con margen y se revisan a ojo: con máscaras no
+expertas, un recorte «negativo» puede contener otra lesión, sobre todo en ACK.
+
+**Más fotos de ACK** queda después de P2. Hay 100 fotos de ACK en PAD sin máscara válida; anotarlas
+con el mismo criterio dudoso agregaría ruido. Antes de anotar se separan las de pacientes de
+validación y test. La búsqueda del 2026-12-14 no encontró un banco público de ACK con máscaras.
+
+## 3. Reglas de decisión
+
+- Control: DPT unificado 50/50 actual, mismas particiones y semillas 42, 43 y 44.
+- Cada intervención se compara sola contra el control, con bootstrap pareado por paciente.
+- Se adopta en validación si mejora su objetivo con IC95 que excluye cero (E1: fracción de recortes
+  negativos con alguna predicción; E2 y P3: Dice del tercil pequeño) **y** el Dice clínico total y el
+  de dermatoscopia no bajan más de 0,01.
+- El test clínico se usa una sola vez, con la configuración ya elegida. Sus resultados por estrato
+  para nnU-Net ya se conocían al escribir este plan, y eso se declara.
+- DDI es la confirmación externa, con las dos condiciones de la sección 4f del documento 66.
+- Los resultados negativos se informan.
+
+## 4. Especificación de P0, P1 y P3 (fijada el 2026-12-14, antes de correrlas)
+
+Modelo: los tres ONNX FP32 de `unified_50_50_protocol_a` (semillas 42, 43 y 44), con su preprocesado
+`unified_seg_preprocess.py`. Datos: las 295 fotos de validación de PAD y las 39 dermatoscopias de PH2.
+Compuerta previa: el Dice clínico de validación debe coincidir con el registrado en cada `summary.json`
+(0,7761; 0,7738; 0,7713) con tolerancia de 0,005. Si no coincide, se investiga antes de seguir.
+
+- **P0.** Mismas cifras que la sección 1, promediadas sobre las tres semillas.
+- **P1.** Un recorte cuadrado por foto, el mayor que quede fuera de la máscara dilatada un 3 % del lado
+  corto, con lado mínimo del 25 %. Medida principal: fracción de recortes con alguna región predicha de
+  al menos 0,5 % del recorte. Se miran a ojo los recortes activados para separar objetos, otras
+  lesiones sin anotar y piel sana.
+- **P3.** Configuración principal: recorte cuadrado de lado 2,5 veces el lado mayor de la caja que
+  encierra la predicción, centrado en ella; se omite si supera el 80 % del lado corto. Dentro del
+  recorte manda la segunda pasada; fuera queda la primera. Sensibilidad: factores 2,0 y 3,5. Cota
+  superior: el mismo recorte ubicado con la máscara real. Medida principal: diferencia de Dice en el
+  tercil pequeño, bootstrap pareado por paciente.
+
+## 5. Resultados de P0, P1 y P3 (2026-12-14, solo validación)
+
+**Compuerta: pasa.** Dice clínico reproducido 0,7766 / 0,7744 / 0,7718 contra 0,7761 / 0,7738 / 0,7713
+registrados. Inferencia en GPU con onnxruntime 1.22 (CUDA 12); difiere de la CPU en menos de 0,0002.
+Todas las cifras son medias de las tres semillas; IC95 por bootstrap agrupado por paciente.
+
+**P0. El DPT falla donde falla nnU-Net.** Dice total 0,774; ACK 0,676 (la peor clase); tercil pequeño
+0,719, con área predicha/real mediana de 1,24; tercil grande 0,778 y razón de 0,85. El 17,9 % de las
+fotos tiene regiones que no tocan la lesión, y suman el 10,2 % de los falsos positivos. Quedarse con la
+región mayor no ayuda (−0,0016 [−0,0067; +0,0034]). Descartar las menores al 10 % de la mayor suma
++0,0010 [+0,0004; +0,0017]: consistente, pero irrelevante en tamaño.
+
+**P1. El modelo marca algo en el 60,8 % [54,5; 66,9] de los recortes sin lesión anotada** (n = 292). Con
+un umbral de 5 % del recorte baja a 28,7 % [23,6; 34,0]. En 30 recortes activados, revisados a ojo, hay
+de todo: piel sin nada evidente, vello, pliegues, sombras y marcas de bolígrafo, pero también lesiones
+o continuaciones de lesión que la referencia no marca. Por eso el 60,8 % es una cota superior del error.
+Además, un recorte ampliado no equivale a una foto real de piel sana.
+
+**P3. Rechazada.** Con factor 2,5 se aplicó al 46 % de las pequeñas y el cambio fue +0,0008 [−0,0107;
++0,0109]. Los factores 2,0 y 3,5 tampoco mejoran. Con el recorte ubicado por la máscara real la ganancia
+sería +0,0381 [+0,0176; +0,0606], pero esa cota usa información que no existe al desplegar.
+
+**Consecuencias.** E1 pasa a ser la prioridad: es el defecto más grande encontrado y no se ve en el
+Dice, porque todos los bancos traen una lesión por foto. Los recortes de entrenamiento necesitan
+revisión manual antes de usarse como negativos. E2 queda segunda. P2 sigue pendiente.
+
+## 6. Diseño de E1 (fijado el 2026-12-14, antes de revisar recortes y de entrenar)
+
+**Brazos**, tres semillas cada uno (42, 43 y 44), todos entrenados de nuevo en el clúster porque el
+entorno no es el de Colab:
+
+| Brazo | Lote | Para qué |
+|---|---|---|
+| C | 3 clínicas + 3 dermatoscopias, como el original | Control |
+| Z | C + 2 acercamientos con lesión | Separar el efecto de ampliar la foto |
+| E1 | C + 1 acercamiento sin lesión + 1 con lesión | Intervención |
+
+El acercamiento con lesión evita un atajo: sin él, el modelo podría aprender que «foto ampliada»
+significa «no hay lesión». Las seis imágenes del lote original, la receta (15 épocas de 200 pasos, tasa
+2e-4, recorte de 392, EMA) y la regla de elección del checkpoint no cambian entre brazos. Las dos
+imágenes extra suman `0,5 ×` su pérdida: entropía cruzada en las negativas, y entropía cruzada con Dice,
+a partes iguales, en las que tienen lesión. El peso 0,5 se fija de antemano y no se ajusta.
+
+**Negativos de entrenamiento.** 480 candidatos, uno por paciente, solo de pacientes de entrenamiento:
+el mayor cuadrado fuera de la máscara dilatada un 6 %, con lado de al menos 160 px y 25 % del lado
+corto. Revisión visual sin ver predicciones. Se descarta el recorte que muestre una lesión delimitada,
+la continuación de una lesión o una duda razonable. Vello, pliegues, sombras, marcas de bolígrafo,
+pecas pequeñas dispersas y enrojecimiento difuso se conservan. La revisión la hace el asistente, no un
+profesional clínico; es un filtro, no una referencia.
+
+**Medidas en validación.** Los 292 recortes de la sección 4 se revisan con el mismo criterio.
+
+- *Primaria:* E1 − C en la fracción de recortes limpios con predicción de al menos 0,5 % del área.
+  Pasa si el IC95 (bootstrap por paciente, media de tres semillas) queda entero por debajo de cero.
+- *Guardas:* Dice clínico, Dice de dermatoscopia y Dice en ACK no bajan más de 0,01 en promedio;
+  fracción de fotos con lesión y predicción vacía no sube más de 1 punto.
+- *Atribución:* E1 − Z en la misma medida. Si no mejora a Z, el efecto es del acercamiento.
+- *Secundarias:* umbrales de 2 % y 5 %, los 292 recortes sin filtrar, tercil pequeño.
+
+No se evalúa el test clínico ni ISIC 2018 en esta etapa. La confirmación queda para DDI y, si se
+consigue, un banco real de piel sin lesión.
+
+**Preparación (2026-12-14, antes de entrenar).** Tras la revisión quedan 336 de los 480 recortes de
+entrenamiento y 172 de los 292 de validación. La lista de descartes está en
+`cluster/dpt_negatives/review_exclusions.json`. *Salvedad:* la revisión no fue ciega del todo, porque 30
+recortes de validación ya se habían visto con la predicción de la semilla 42 en la sección 5; por eso se
+informa también la medida sobre los 292. Código: `train_arms.py`, `analyze_arms.py` (contrastes fijados
+antes de ver resultados) y `tests/test_dpt_negatives.py`. Modelo de TiSage en el commit
+`e60de980f5cd737d4539dc3a953818a35b0465f2`; la corrida original no registró el suyo. El lado de los
+acercamientos con lesión se sortea de la misma distribución que el de los negativos. La prueba corta de
+los tres brazos, de 12 pasos, terminó bien y no se usa como resultado.
