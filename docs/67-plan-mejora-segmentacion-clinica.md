@@ -160,3 +160,32 @@ antes de ver resultados) y `tests/test_dpt_negatives.py`. Modelo de TiSage en el
 `e60de980f5cd737d4539dc3a953818a35b0465f2`; la corrida original no registró el suyo. El lado de los
 acercamientos con lesión se sortea de la misma distribución que el de los negativos. La prueba corta de
 los tres brazos, de 12 pasos, terminó bien y no se usa como resultado.
+
+## 7. Acuerdo entre modelos y máscara (2026-12-14, exploratorio, solo validación)
+
+Pregunta: cuando el Dice es bajo, ¿falla el modelo o la máscara? Se comparan el DPT (tres semillas),
+nnU-Net N-FULL (repetición 1, `checkpoint_best`) y la referencia en las 295 fotos. Script:
+`cluster/dpt_negatives/agreement_val.py`.
+
+| | nnU-Net y máscara | DPT y máscara | nnU-Net y DPT |
+|---|---:|---:|---:|
+| Total | 0,747 | 0,774 | 0,816 |
+| ACK | 0,651 | 0,676 | 0,707 |
+| Tercil pequeño | 0,703 | 0,719 | 0,788 |
+
+- Los dos modelos coinciden entre sí más que el DPT con la máscara: +0,042 [+0,022; +0,064].
+- En 31 fotos ambos quedan por debajo de 0,6. En 21 de ellas (7,1 % de las 295) los modelos coinciden
+  entre sí con Dice de al menos 0,75; en 6 discrepan. En las 15 peores de esas 21, a simple vista, la
+  máscara suele marcar solo el centro de la lesión, abarcar una zona mucho mayor o señalar otra cosa.
+- El acuerdo entre las tres semillas ordena la calidad sin usar la máscara (Spearman 0,62): el 50 % de
+  las fotos con más acuerdo tiene un Dice de 0,848, frente a 0,774 en todas.
+- Combinar nnU-Net con el DPT no mejora (−0,005 [−0,016; +0,006]).
+
+**Límites.** Coincidir no prueba tener razón: ambos modelos aprendieron de las mismas máscaras y pueden
+compartir sesgos. La lectura visual no es clínica. No se excluye ninguna foto ni se corrige ninguna
+cifra. La ventaja del DPT sobre nnU-Net en validación usa una sola repetición y no reemplaza los
+contrastes del documento 66.
+
+**Consecuencia para P2.** La muestra para dermatología debe ser aleatoria y estratificada (mitad ACK),
+porque elegir solo las sospechosas inflaría el error atribuido a la referencia. Las 21 se agregan
+aparte, identificadas como grupo dirigido, y se mezclan sin avisar a quien anota.
