@@ -74,7 +74,10 @@ def _train() -> None:
     def on_epoch_end(self):
         stock_epoch_end(self)
         if stop_file is not None and stop_file.exists() and self.current_epoch < self.num_epochs:
+            # stock on_epoch_end already advanced current_epoch and save_checkpoint stores it + 1
+            self.current_epoch -= 1
             self.save_checkpoint(os.path.join(self.output_folder, "checkpoint_latest.pth"))
+            self.current_epoch += 1
             self.print_to_log_file(f"STOP file found, checkpoint saved at epoch {self.current_epoch}")
             sys.stdout.flush()
             os._exit(STOP_EXIT_CODE)
