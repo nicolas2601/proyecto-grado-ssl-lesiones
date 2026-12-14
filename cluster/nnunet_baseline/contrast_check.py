@@ -1,5 +1,5 @@
 """Independent re-computation of the doc 66 contrasts plus descriptive strata (no new inference on the primaries)."""
-import csv, json, itertools, numpy as np
+import csv, json, numpy as np
 S=json.load(open("out/contrast_spec.json"))["contrasts"]
 rd=lambda p:list(csv.DictReader(open(p)))
 R0=rd(S["C1"]["a"][0]); N0=rd(S["C1"]["b"][0])
