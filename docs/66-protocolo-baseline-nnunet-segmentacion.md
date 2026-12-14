@@ -542,3 +542,28 @@ el test clínico y en ISIC 2018, y la ventaja es mayor con pocas etiquetas.
 - *Ventaja en lesiones pequeñas con todas las etiquetas* ni en melanoma (9 imágenes).
 - Los resultados del lado A se conocían antes de escribir el protocolo; lo preregistrado es el
   baseline y la regla de comparación. Faltan el test externo (DDI) y la métrica de contorno.
+
+### 13e. Prueba externa en DDI (sección 4f, descriptiva)
+
+DPT unificado contra nnU-Net con todas las etiquetas, tres corridas por modelo, 333 fotos. Bootstrap por
+imagen, porque DDI no trae paciente.
+
+| Dice | DPT | nnU-Net, protocolo | nnU-Net, fotos agrandadas | DPT − nnU-Net agrandado [IC95] | Elipse |
+|---|---|---|---|---|---|
+| Encuadre asistido | 0,823 | 0,711 | 0,760 | +0,062 [+0,047; +0,077] | 0,558 |
+| Foto completa | 0,585 | 0,364 | 0,377 | +0,208 [+0,184; +0,232] | 0,118 |
+
+**Desviación posterior a los resultados.** La conversión de este protocolo nunca agranda una imagen, mientras
+que el DPT lleva todo a 448 px. La mitad de los recortes de DDI mide 150 px o menos, así que nnU-Net los veía
+más chicos que en su entrenamiento. Se repitió la predicción llevando el lado mayor a 512 px. Se debe
+informar la versión pareja como principal y la original al lado. Con encuadre, la ventaja en fototipos V–VI
+pasó de +0,172 a +0,064, igual que en los otros grupos: no se puede afirmar que el DPT saque más ventaja en
+piel oscura.
+
+**El resultado en PAD no parece venir de esto.** En el test clínico, 63 de 313 fotos miden menos de 512 px, igual
+que el 25 % del entrenamiento. La ventaja del DPT es +0,027 en esas fotos y +0,031 en el resto.
+
+Sobre 212 recortes de piel sin lesión, nnU-Net marca al menos 0,5 % del área en el 98,9 % (92,1 % agrandado)
+y el DPT en el 22,2 %. Ninguno vio imágenes sin lesión al entrenar.
+
+Archivos: `resultados/segmentacion/v8/ddi_external_20261214/summary.json` y `nnunet_upscaled.json`.

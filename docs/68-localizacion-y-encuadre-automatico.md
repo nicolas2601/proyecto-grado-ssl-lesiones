@@ -1,6 +1,7 @@
 # 68 — Localización y encuadre automático de la lesión: protocolo de prueba
 
-**Estado:** protocolo fijado el 2026-12-14, antes de probar cualquier variante de encuadre automático en DDI.
+**Estado:** protocolo fijado el 2026-12-14, antes de probar las variantes (commit `cf69daf`). Corrido el
+mismo día; V3 confirmada (sección 6).
 
 ## 1. Problema
 
@@ -58,3 +59,43 @@ número de inferencias por foto.
 - Si la primera pasada no ve la lesión, V1 a V4 no pueden recuperarla; V5 es la única que busca de nuevo.
 - Si ninguna variante recupera lo suficiente, el paso siguiente es entrenar un localizador, con fotos
   alejadas simuladas a partir de PAD, nunca con DDI.
+
+## 6. Resultados (2026-12-14)
+
+Resumen: `resultados/segmentacion/v8/ddi_external_20261214/auto_framing.json`. Los datos por foto quedan en
+UNABIA (`ddi/auto/`), porque incluyen metadatos de DDI.
+
+| Variante | Dice, desarrollo (n = 169) | Diferencia contra V0 [IC95] | Diferencia en PAD validación (n = 295) | Inferencias por foto en DDI |
+|---|---|---|---|---|
+| V0 | 0,585 | — | — | 1,0 |
+| V1 | 0,719 | +0,135 [+0,114; +0,155] | −0,001 | 1,8 |
+| V2 | 0,721 | +0,136 [+0,117; +0,156] | −0,001 | 1,9 |
+| **V3** | **0,735** | **+0,151 [+0,129; +0,172]** | −0,002 | 2,7 |
+| V4 | 0,715 | +0,130 [+0,109; +0,151] | −0,004 | 3,0 |
+| V5 | 0,729 | +0,145 [+0,111; +0,178] | −0,045 | 19,9 |
+
+Por la regla se eligió V3. V5 queda excluida por el daño en PAD.
+
+**Confirmación, una sola corrida sobre las 164 fotos reservadas:**
+
+| | Foto completa | V3, automático | Encuadre asistido |
+|---|---|---|---|
+| **Dice** | 0,586 | **0,740** | 0,820 |
+| Lesiones chicas (n = 54) | 0,335 | 0,591 | 0,772 |
+| Medianas (n = 56) | 0,630 | 0,789 | 0,825 |
+| Grandes (n = 54) | 0,791 | 0,837 | 0,864 |
+| Fototipo I–II (n = 51) | 0,560 | 0,697 | 0,765 |
+| Fototipo III–IV (n = 64) | 0,604 | 0,790 | 0,859 |
+| Fototipo V–VI (n = 49) | 0,588 | 0,718 | 0,827 |
+
+Diferencia V3 − foto completa: **+0,154 [+0,128; +0,180]**. Recupera el 66 % [56; 75] de la distancia hasta
+el encuadre asistido. Empeora más de 0,10 en el 0,6 % de las fotos.
+
+**Qué falta.** Siete de 164 lesiones quedan sin tocar en las tres semillas, contra cinco con la foto
+completa: V3 afina lo que la primera pasada detecta, pero no recupera lo que no vio y a veces elige otra
+región. La mayor distancia que queda está en las lesiones chicas.
+
+**Qué se puede afirmar.** El encuadre automático mejora la segmentación de fotos alejadas sin reentrenar y
+sin una caída relevante en PAD (−0,002 [−0,010; +0,005]). **No** se puede afirmar que el filtro de presencia
+sea seguro sobre este encuadre (se confirmó solo con encuadre asistido), ni que el resultado valga para una
+tercera institución. DDI ya no es un banco intacto para decisiones de encuadre.

@@ -1,0 +1,7 @@
+{
+ "protocol": "docs/68-localizacion-y-encuadre-automatico.md",
+ "source_csv_sha256": {"confirm": "b690ddca99bead2de754e303ca30ee03ee9266d08611e4683ab69e41de6249d6", "dev": "ead6f81ffefb88988ec410691fdc17f7dbf74475f8fbbf0c8e0b11b2dc4862c9", "pad_val": "eda19e3ee51174f8fff83b400a74b865d7e07a48172492e0a788d218201b7d17", "split": "4e30a27ca8399994ce84972e7d2a9963cb0d462c891979c244152d4ed073732d"},
+ "dev_n169": {"V0": 0.5846, "V1": 0.7190, "V2": 0.7209, "V3": 0.7350, "V4": 0.7146, "V5": 0.7290},
+ "pad_val_n295_diff_vs_V0": {"V1": -0.0011, "V2": -0.0009, "V3": -0.0016, "V4": -0.0036, "V5": -0.0448},
+ "confirm_n164": {"V0": 0.5858, "V3": 0.7396, "diff": 0.1538, "ci95": [0.1276, 0.1804], "gap_recovered": 0.656, "gap_recovered_ci95": [0.564, 0.746], "missed_in_all_seeds": {"V0": 5, "V3": 7}}
+}

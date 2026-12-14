@@ -328,3 +328,29 @@ encuadre asistido, y recortes marcados por nnU-Net.
 **Límites.** El encuadre asistido usa la máscara de referencia para ubicar el recorte: no es un resultado
 automático. Las lesiones de DDI son chicas (mediana de 0,6 % de la foto), así que muchos recortes tendrán
 pocos píxeles; se informa el tamaño. No hay agrupación por paciente verificada.
+
+## 11. Resultado de la prueba externa del filtro (2026-12-14)
+
+Resumen: `resultados/segmentacion/v8/ddi_external_20261214/summary.json`, sha256
+`d6d804e4b3002c328e14b9c9d071b8b6bc0f09e6487c86cf118dee48c905e3e7`. Antes de usar DDI, los nueve DPT
+reprodujeron exactamente su Dice guardado en las 295 fotos de validación de PAD. Las medias principales se
+recalcularon desde las máscaras con otro código (`cluster/ddi_external/check.py`) y coinciden.
+
+| Medida | Control C | DPT del artículo |
+|---|---|---|
+| **Recortes de piel sin lesión marcados (n = 212)** | 20,8 % → 9,8 % | 22,2 % → 9,8 % |
+| Diferencia [IC95] | −11,0 [−14,6; −7,7] puntos | −12,4 [−16,2; −9,0] puntos |
+| Zona amplia sin lesión (n = 191) | 13,6 % → 7,7 % | 14,5 % → 8,0 % |
+| Lesiones silenciadas, encuadre asistido | 0 de 333 (límite superior 0,9 %) | 0 de 333 (0,9 %) |
+| Lesiones silenciadas, foto completa | 10 de 333 (límite superior 5,0 %) | 11 de 333 (5,4 %) |
+| Cambio de Dice, foto completa | −0,002 [−0,004; −0,000] | −0,003 [−0,006; −0,001] |
+
+**Decisión según la regla fijada: confirmado solo para fotos encuadradas.** El beneficio y la seguridad
+pasan con encuadre, en los dos modelos. Con la foto completa falla la seguridad: el límite superior supera
+el 3 %. No se usa el filtro sobre fotos sin encuadrar.
+
+- El encuadre de esta prueba se hizo con la máscara de referencia. Lo confirmado vale para una foto donde
+  una persona ya encuadró la lesión; no demuestra nada sobre un encuadre automático.
+- Ninguna silenciada fue maligna (0 de 53), pero con 53 casos el error real podría llegar al 5,5 %.
+- La mayoría de las silenciadas son nevos (6 de 10 en C y 7 de 11 en el DPT del artículo).
+- Los recortes sin lesión los revisó una sola persona no dermatóloga (el asistente), antes de predecir.
