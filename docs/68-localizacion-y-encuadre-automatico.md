@@ -134,3 +134,39 @@ artículo. Dos formas de armar la primera pasada:
 **Límites.** DDI ya se usó para elegir V3 y motivó este localizador, así que un resultado positivo será
 evidencia de desarrollo avanzado, no una confirmación independiente. Las simulaciones no
 reproducen manos, pliegues, ropa real ni la pérdida de nitidez de una foto tomada de lejos.
+
+## 8. ¿Conviene un filtro por región? Error de la máscara y efecto en el tono (2026-12-14, exploratorio)
+
+**El filtro por región tiene poco margen.** Se borraron con la máscara de referencia todas las regiones que no
+tocan la lesión, que es lo mejor que podría hacer cualquier filtro de ese tipo (DPT del artículo, tres semillas):
+
+| Banco | Dice actual | Dice con filtro perfecto | Falsos positivos en regiones ajenas |
+|---|---|---|---|
+| PAD validación (n = 295) | 0,774 | 0,783 | 8 a 14 % |
+| DDI, encuadre asistido (n = 333) | 0,823 | 0,838 | 13 % |
+| DDI, foto completa (n = 333) | 0,585 | 0,599 | 19 % |
+
+El resto del exceso está pegado a la lesión. La variante V4 ya filtraba por región con E1 y quedó por debajo
+de V3 en desarrollo (0,715 contra 0,735). En la foto completa, el 12 % de las predicciones tiene regiones
+ajenas, y ahí sí pesan: 0,402 contra 0,520 con el filtro perfecto. V3 ya descarta las regiones secundarias.
+
+**La máscara sí cambia el tono estimado.** PAD entrenamiento y validación, sin test; error absoluto del ITA
+contra el que da la máscara de referencia, en fotos donde ambos están definidos:
+
+| Máscara | n | Mediana | Percentil 90 | Fotos con error mayor de 10 grados | Lesión que queda fuera |
+|---|---|---|---|---|---|
+| Teacher 026 | 723 | 0,9 | 14,5 | 15,1 % | 21,3 % |
+| Sin máscara | 730 | 1,1 | 5,6 | 5,1 % | — |
+| Teacher 026, solo validación | 121 | 1,0 | 18,3 | 18,2 % | 19,3 % |
+| **DPT del artículo, solo validación** | 122 | **0,3** | **3,2** | **3,3 %** | 15,3 % |
+
+La mediana de la piel protege el caso típico, pero la cola del 026 es peor que no usar máscara. Además, la
+lesión que queda fuera de la máscara se trata como piel y recibe la transformación de color.
+
+**Alcance.** El 026 generó las máscaras del brazo tonal. Esto **no** demuestra que haya causado el resultado
+negativo: PAD es 1.134 de las 34.754 imágenes de ese entrenamiento y no se midió el error sobre la parte de
+dermatoscopia. La referencia de PAD también tiene máscaras dudosas. Para cualquier corrida tonal nueva con
+foto clínica corresponde usar las máscaras del DPT.
+
+Códigos: `cluster/localizer/fp_split.py` y `tone_mask.py`. Datos por foto en UNABIA, `audit/tone_mask.csv`,
+sha256 `6e157252314566be9f10a1d68cbe22890bafc009bff14ab46f2a05be0c0d7d78`.
