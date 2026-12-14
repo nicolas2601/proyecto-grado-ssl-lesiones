@@ -167,6 +167,38 @@ El segmentador tiene que funcionar en los dos dominios, así que cada número se
   u otra clínica **no está medida**. Hace falta un banco externo de foto clínica con máscaras;
   todavía no se identificó ni se verificó ninguno.
 
+### 4g. ¿La meseta del Dice de validación es un error? (diagnóstico del 2026-12-14, sin usar el test)
+
+En la repetición de Colab el pseudo-Dice de validación se aplanó cerca de 0,73–0,74 desde la época
+20. Antes de aceptarlo se descartaron errores de procesamiento sobre los 679 casos de N-1/8:
+etiquetas solo {0, 1}; cero desajustes de tamaño entre imagen y máscara; IoU mínimo 0,946 (media
+0,996) entre la etiqueta reducida y la máscara original; y, en 97 casos preprocesados, etiqueta
+idéntica y canales en el orden correcto. La normalización (z-score por canal) es la que usa el
+ejemplo RGB oficial de nnU-Net (Dataset120_RoadSegmentation).
+
+El promedio mezcla dos dominios muy distintos. Dice por imagen en validación:
+
+| Modelo | Foto clínica PAD (n = 295) | Dermatoscopia PH2 (n = 39) |
+|---|---:|---:|
+| Elipse ciega | 0,563 | 0,603 |
+| nnU-Net N-1/8, solo 5 épocas (piloto) | 0,697 | 0,926 |
+| DPT, control 1/8 (3 semillas) | 0,756–0,763 | 0,941–0,946 |
+| DPT, UniMatch-V2 1/8 (3 semillas) | 0,759–0,762 | 0,947–0,949 |
+| DPT, U-FULL con 1.485 etiquetas (3 semillas) | 0,771–0,776 | 0,949–0,950 |
+
+En dermatoscopia el mismo modelo converge a valores altos; la meseta es del dominio clínico y
+aparece también en otra arquitectura. Pasar de 189 a 1.485 etiquetas clínicas le aporta al DPT cerca
+de 0,015. Es **compatible** con un límite impuesto por la referencia, trazada por personas no
+expertas (Pedersen et al. 2025), pero no lo demuestra: no hay segundas anotaciones de PAD con las
+que medirlo. En una lámina de 20 casos ordenados por Dice se observan referencias que no cubren la
+lesión visible y también errores del modelo, sobre todo por tinta de marcador quirúrgico. Es una
+impresión visual de una persona no experta, no una medición. Como referencia externa, en
+dermatoscopia el Dice medio entre pares de anotadores es 0,781 (IMA++, arXiv 2512.21472, tabla IV).
+
+**Corrección.** La sección 4d afirma que el pseudo-Dice sobreestima el Dice por imagen. En este
+piloto no ocurrió: 0,72 de pseudo-Dice contra 0,724 de media por imagen. El control se mantiene
+como advertencia, sin suponer el signo.
+
 ### 4f. Test externo de foto clínica: DDI con máscaras FEDD (planificado el 2026-12-14; todavía no se corrió)
 
 Cubre la limitación de la sección 4e (un test de celular de la misma fuente que el entrenamiento).
