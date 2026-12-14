@@ -142,6 +142,38 @@ evaluación se traslada así:
 Además se reporta el Dice por diagnóstico, región anatómica, anatomía difícil y tercil de tamaño
 de lesión, los 20 peores casos, y se guardan las máscaras predichas para revisión visual.
 
+### 4d. Auditoría crítica de cada corrida (fijada el 2026-12-14, antes de cualquier resultado de test)
+
+Ninguna cifra de test de una repetición se usa sin pasar estos controles
+(`nnunet_baseline.py audit`). Cada control reporta su valor medido y su estado; un `fail` excluye
+la repetición hasta explicarlo.
+
+| Control | Regla | Por qué |
+|---|---|---|
+| Aprende más allá del sesgo de centrado | Dice de validación − Dice de la elipse ciega ≥ 0,05 | La elipse centrada logra 0,517 en el test clínico y 0,568 en validación (medido el 2026-12-14) |
+| Sin firma de sobreajuste | Regla de la sección 4b | — |
+| El pseudo-Dice del log no engaña (advertencia) | pseudo-Dice EMA − Dice de validación por imagen ≤ 0,05 | El pseudo-Dice de nnU-Net se calcula sobre parches con sobremuestreo de lesión y agregando tp/fp/fn de todo el lote, así que sobreestima el Dice por imagen |
+| Sin predicciones degeneradas | vacías ≤ 2 %, más de 90 % del cuadro ≤ 1 % | — |
+| Área sin sesgo (advertencia) | mediana del área predicha / área de referencia entre 0,8 y 1,25 | — |
+| Referencias no vacías | 0 máscaras de referencia vacías | Dice = 1 en vacío contra vacío inflaría la media |
+| Test no sospechosamente mejor que validación | Dice de test − Dice de validación ≤ 0,05 | Un salto así es la firma de una fuga |
+| Test no muy por debajo de validación (advertencia) | caída ≤ 0,10 | Si cae más, hay un corrimiento de distribución que hay que explicar |
+| Estabilidad entre repeticiones | CV del Dice de test entre las 3 ≤ 2 % | — |
+
+**Cómo se reporta el Dice (para no inflarlo):** media de los Dice por imagen, nunca un Dice global
+con tp/fp/fn sumados de todas las imágenes, que pondera por área y favorece las lesiones grandes
+(en el DPT unificado, 0,778 ponderado contra 0,743 por imagen). Siempre junto al piso de la elipse
+y desglosado por tercil de tamaño. Las cifras de la literatura de ISIC 2018 que usan el Jaccard
+con umbral del desafío (IoU < 0,65 cuenta como 0) no son comparables con estas.
+
+**Aplicado al comparador el 2026-12-14** (DPT unificado, 3 semillas, CSV versionados):
+- Predicciones vacías: 0,32 % en clínica y ≤ 0,04 % en ISIC. Más de 90 % del cuadro: 0.
+- Área mediana predicha/referencia: 1,05–1,06 en clínica y 0,90–0,92 en ISIC.
+- Referencias vacías: 0.
+- CV entre semillas: 0,28 % en clínica y 0,40 % en ISIC.
+
+Pasa todos los controles que no requieren su validación por imagen, que no está versionada.
+
 ## 5. Métricas
 
 Por imagen, con la misma función que el lado A (`seg_metrics` de

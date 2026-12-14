@@ -406,3 +406,43 @@ def test_per_case_report_gates():
     assert rep["gate_fragmented"]["kept_mean_dice"] == pytest.approx(0.9)
     assert rep["gate_mean_entropy"]["spearman_score_vs_dice"] < -0.5
     assert rep["worst_cases"][0]["dice"] == "0.1"
+
+
+def _rows(dice, gt, pred, extra=None):
+    return [{"img_id": f"i{k}", "dice": str(d), "gt_area": str(g), "pred_area": str(p), **(extra or {})}
+            for k, (d, g, p) in enumerate(zip(dice, gt, pred))]
+
+
+def test_audit_repetition_passes_a_healthy_run_and_fails_a_blind_one():
+    rng = np.random.default_rng(0)
+    gt = rng.uniform(0.02, 0.5, 120)
+    conv = {"overfitting_signature": False, "late_ema_degradation": 0.0, "late_val_loss_rise": 0.0,
+            "best_ema_pseudo_dice": 0.82, "rule": "r"}
+    floors = {"val": 0.55, "clinical": 0.52, "isic2018": 0.5}
+    good = npr.audit_repetition(_rows([0.80] * 120, gt, gt * 1.02),
+                                {"clinical": _rows([0.78] * 120, gt, gt), "isic2018": _rows([0.85] * 120, gt, gt)},
+                                floors, conv)
+    assert good["verdict"] == "pass" and good["domains"]["clinical"]["gain_over_floor"] == pytest.approx(0.26)
+    blind = npr.audit_repetition(_rows([0.56] * 120, gt, gt),
+                                 {"clinical": _rows([0.53] * 120, gt, gt), "isic2018": _rows([0.5] * 120, gt, gt)},
+                                 floors, dict(conv, best_ema_pseudo_dice=0.95))
+    assert blind["checks"]["learns_beyond_center_prior"]["status"] == "fail"
+    assert blind["checks"]["pseudo_dice_not_misleading"]["status"] == "warn"
+    assert blind["verdict"] == "fail"
+
+
+def test_audit_flags_leakage_like_test_jump_and_degenerate_masks():
+    gt = np.full(100, 0.2)
+    conv = {"overfitting_signature": False, "late_ema_degradation": 0.0, "late_val_loss_rise": 0.0,
+            "best_ema_pseudo_dice": 0.7, "rule": "r"}
+    pred = np.where(np.arange(100) < 5, 0.0, 0.2)   # 5 % empty predictions
+    res = npr.audit_repetition(_rows([0.70] * 100, gt, gt),
+                               {"clinical": _rows([0.80] * 100, gt, pred), "isic2018": _rows([0.8] * 100, gt, gt)},
+                               {"val": 0.5, "clinical": 0.5, "isic2018": 0.5}, conv)
+    assert res["checks"]["clinical_test_not_suspiciously_above_val"]["status"] == "fail"
+    assert res["checks"]["clinical_no_degenerate_predictions"]["status"] == "fail"
+
+
+def test_audit_repetitions_cv():
+    assert npr.audit_repetitions([0.74, 0.739, 0.741])["status"] == "pass"
+    assert npr.audit_repetitions([0.70, 0.76, 0.80])["status"] == "fail"

@@ -203,6 +203,24 @@ def cmd_invariance_eval(a: argparse.Namespace) -> None:
     print(json.dumps({k: summ[k] for k in ("n", "mean_consistency_dice", "median_area_cv")}))
 
 
+def cmd_audit(a: argparse.Namespace) -> None:
+    """Critical audit of one repetition from its Drive artefacts (val/test CSVs, curves, floors)."""
+    rep = Path(a.rep_dir)
+    receipt = json.loads((rep / "receipt.json").read_text(encoding="utf-8"))
+    chosen = receipt["chosen_checkpoint"]
+    floors = {name: json.loads((Path(a.sanity_dir) / f"{a.dataset_id}_{name}_sanity_summary.json")
+                               .read_text(encoding="utf-8"))["ellipse"]["mean_dice"]
+              for name in ("val", "clinical", "isic2018")}
+    res = npr.audit_repetition(
+        npr.read_csv_rows(rep / f"val_{chosen}.csv"),
+        {d: npr.read_csv_rows(rep / f"{d}_test_predictions.csv") for d in ("clinical", "isic2018")},
+        floors, receipt["convergence"])
+    res["chosen_checkpoint"] = chosen
+    npr.write_json(Path(a.out), res)
+    print(json.dumps({"verdict": res["verdict"],
+                      **{k: v["status"] for k, v in res["checks"].items()}}, indent=2))
+
+
 def cmd_contrast(a: argparse.Namespace) -> None:
     spec = json.loads(Path(a.spec).read_text(encoding="utf-8"))
     results = {}
@@ -316,6 +334,13 @@ def main() -> None:
     ie.add_argument("--out-csv", required=True)
     ie.add_argument("--out-json", required=True)
     ie.set_defaults(fn=cmd_invariance_eval)
+
+    au = sub.add_parser("audit")
+    au.add_argument("--rep-dir", required=True)
+    au.add_argument("--sanity-dir", required=True)
+    au.add_argument("--dataset-id", required=True)
+    au.add_argument("--out", required=True)
+    au.set_defaults(fn=cmd_audit)
 
     c = sub.add_parser("contrast")
     c.add_argument("--spec", required=True)

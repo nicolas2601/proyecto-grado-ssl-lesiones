@@ -764,3 +764,95 @@ def case_row(case: Case, converted_image: Path) -> Dict[str, object]:
     return {"case_key": case_key(case), "img_id": case.img_id, "domain": case.domain,
             "group_id": case.group_id, "orig_w": w, "orig_h": h, "nnunet_w": nw, "nnunet_h": nh,
             "image_path": str(case.image_path), "mask_path": str(case.mask_path)}
+
+
+# ---------------------------------------------------------------------------
+# Per-run critical audit (docs/66 section 4d). Thresholds fixed before any test result.
+# ---------------------------------------------------------------------------
+
+AUDIT_THRESHOLDS = {
+    "min_gain_over_ellipse_val": 0.05,     # learns: per-image val Dice must beat the blind ellipse
+    "max_pseudo_vs_real_gap": 0.05,        # nnU-Net pseudo Dice (patches, pooled) vs per-image val Dice
+    "max_empty_prediction_rate": 0.02,
+    "max_full_frame_rate": 0.01,           # pred_area > 0.9
+    "area_ratio_range": (0.8, 1.25),       # median pred/gt area
+    "max_test_above_val": 0.05,            # test much better than val is suspicious (leakage)
+    "max_test_below_val": 0.10,            # larger drop means distribution shift worth explaining
+    "max_cv_across_repetitions": 0.02,
+}
+
+
+def _mean(rows: Sequence[Mapping[str, str]], col: str = "dice") -> float:
+    return float(np.mean([float(r[col]) for r in rows]))
+
+
+def audit_repetition(val_rows: Sequence[Mapping[str, str]], test_rows: Mapping[str, Sequence[Mapping[str, str]]],
+                     floors: Mapping[str, float], convergence: Mapping[str, object],
+                     thresholds: Mapping[str, object] = AUDIT_THRESHOLDS) -> Dict[str, object]:
+    """Checks that must pass before a repetition's test Dice is believed.
+
+    ``floors`` maps 'val', 'clinical', 'isic2018' to the blind-ellipse mean Dice.
+    Each check returns status pass/fail/warn plus the measured value, never a bare boolean.
+    """
+    th = dict(thresholds)
+    checks: Dict[str, Dict[str, object]] = {}
+
+    def put(name: str, ok: bool, value: object, rule: str, warn_only: bool = False) -> None:
+        checks[name] = {"status": "pass" if ok else ("warn" if warn_only else "fail"), "value": value, "rule": rule}
+
+    val_dice = _mean(val_rows)
+    gain = val_dice - floors["val"]
+    put("learns_beyond_center_prior", gain >= th["min_gain_over_ellipse_val"], round(gain, 4),
+        f"val Dice - ellipse floor >= {th['min_gain_over_ellipse_val']}")
+    put("no_overfitting_signature", not bool(convergence["overfitting_signature"]),
+        {"late_ema_drop": convergence["late_ema_degradation"], "late_val_loss_rise": convergence["late_val_loss_rise"]},
+        str(convergence["rule"]))
+    pseudo_gap = float(convergence["best_ema_pseudo_dice"]) - val_dice
+    put("pseudo_dice_not_misleading", pseudo_gap <= th["max_pseudo_vs_real_gap"], round(pseudo_gap, 4),
+        "best EMA pseudo Dice (nnU-Net log) - per-image val Dice; large gap = the log overstates", warn_only=True)
+    out: Dict[str, object] = {"val_dice": val_dice, "val_floor": floors["val"], "checks": checks, "domains": {}}
+    for dom, rows in test_rows.items():
+        d = np.array([float(r["dice"]) for r in rows])
+        pa = np.array([float(r["pred_area"]) for r in rows])
+        ga = np.array([float(r["gt_area"]) for r in rows])
+        empty, full = float((pa == 0).mean()), float((pa > 0.9).mean())
+        ratio = float(np.median(pa / np.maximum(ga, 1e-9)))
+        lo, hi = th["area_ratio_range"]
+        cuts = np.percentile(ga, [100 / 3, 200 / 3])
+        small = d[ga <= cuts[0]].mean()
+        rest = d[ga > cuts[0]].mean()
+        cover = [r.get("area_within_2sd") for r in rows if r.get("area_within_2sd") not in (None, "")]
+        info = {"mean_dice": float(d.mean()), "floor_ellipse": floors.get(dom),
+                "gain_over_floor": float(d.mean() - floors[dom]) if dom in floors else None,
+                "empty_prediction_rate": empty, "full_frame_rate": full, "median_area_ratio": ratio,
+                "empty_ground_truth": int((ga == 0).sum()), "dice_small_tercile": float(small),
+                "dice_other_terciles": float(rest),
+                "area_2sd_coverage": (float(np.mean([str(c) == "True" for c in cover])) if cover else None)}
+        out["domains"][dom] = info
+        put(f"{dom}_no_degenerate_predictions",
+            empty <= th["max_empty_prediction_rate"] and full <= th["max_full_frame_rate"],
+            {"empty": round(empty, 4), "full_frame": round(full, 4)},
+            f"empty <= {th['max_empty_prediction_rate']} and full-frame <= {th['max_full_frame_rate']}")
+        put(f"{dom}_area_unbiased", lo <= ratio <= hi, round(ratio, 3), f"median pred/gt area in [{lo}, {hi}]",
+            warn_only=True)
+        put(f"{dom}_ground_truth_non_empty", int((ga == 0).sum()) == 0, int((ga == 0).sum()),
+            "no empty reference masks (Dice=1 on empty/empty would inflate the mean)")
+        if dom == "clinical":
+            diff = float(d.mean()) - val_dice
+            put("clinical_test_not_suspiciously_above_val", diff <= th["max_test_above_val"], round(diff, 4),
+                f"test - val <= {th['max_test_above_val']} (larger = check leakage)")
+            put("clinical_test_not_far_below_val", diff >= -th["max_test_below_val"], round(diff, 4),
+                f"test - val >= -{th['max_test_below_val']} (larger drop = shift to explain)", warn_only=True)
+    out["verdict"] = "fail" if any(c["status"] == "fail" for c in checks.values()) else (
+        "warn" if any(c["status"] == "warn" for c in checks.values()) else "pass")
+    return out
+
+
+def audit_repetitions(test_means: Sequence[float], thresholds: Mapping[str, object] = AUDIT_THRESHOLDS
+                      ) -> Dict[str, object]:
+    """Stability across independent repetitions of the same arm."""
+    a = np.asarray(test_means, dtype=np.float64)
+    cv = float(a.std(ddof=1) / a.mean()) if len(a) > 1 else float("nan")
+    return {"n": int(len(a)), "means": a.round(4).tolist(), "cv": cv,
+            "status": "pass" if len(a) > 1 and cv <= thresholds["max_cv_across_repetitions"] else "fail",
+            "rule": f"CV of test Dice across repetitions <= {thresholds['max_cv_across_repetitions']}"}
