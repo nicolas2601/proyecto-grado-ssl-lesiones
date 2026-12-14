@@ -225,3 +225,56 @@ No se corrige ninguna cifra publicada con estos contornos: se informa el resulta
 (`reanotacion-pad/`); se reconstruyen con `tools/reanotacion/construir.py`. Prueba con un anotador
 simulado que calcó las máscaras actuales: Dice de 0,996 contra la máscara y de 1,0 entre repeticiones.
 Las fotos se muestran con un lado mayor de 1.280 px.
+
+## 9. Resultados de E1 (2026-12-14, solo validación)
+
+Nueve entrenamientos terminados (3 brazos × 3 semillas). El servidor se reinició a mitad de la corrida:
+C/42 y C/43 ya habían terminado y se conservaron; Z/42 y Z/43 se repitieron desde cero con el mismo
+código. Resumen: `resultados/segmentacion/v8/dpt_negatives_e1_20261214/summary.json`, sha256
+`06162afe691bf09b07b8435aaa3a7a10fc4ef1cff197e7782730647c76522ed5`.
+
+| Medida | C | Z | E1 | E1 − C [IC95] |
+|---|---|---|---|---|
+| **Recortes limpios con predicción ≥ 0,5 % (primaria)** | 43,4 % | 62,4 % | 17,6 % | −25,8 [−32,7; −19,2] puntos |
+| Los 292 recortes, sin filtrar | 59,9 % | 75,8 % | 41,2 % | −18,7 [−23,4; −14,2] puntos |
+| Dice clínico | 0,775 | 0,772 | 0,771 | −0,004 [−0,009; +0,002] |
+| **Dice en ACK** | 0,677 | 0,666 | 0,663 | **−0,014** [−0,033; +0,004] |
+| Dice, tercil pequeño | 0,716 | 0,706 | 0,713 | −0,004 [−0,016; +0,009] |
+| Dice en dermatoscopia | 0,950 | 0,947 | 0,948 | −0,002 [−0,004; +0,001] |
+| Fotos con lesión y predicción vacía | 0 | 0 | 0 | 0 |
+
+**Decisión: E1 no reemplaza al modelo.** La primaria pasa y supera a Z (−44,8 puntos), pero falla la
+guarda de ACK: bajó 0,014 y el máximo fijado era 0,01. La sección 3, más antigua, no incluía esa guarda;
+rige la sección 6, que es la específica de E1 y la que estaba programada en `analyze_arms.py` antes de
+entrenar. E3, que exigía que E1 pasara, queda descartada como estaba escrita.
+
+**Lecturas:**
+
+- La mejora viene de los recortes sin lesión, no de ampliar la foto: Z, que solo amplía, empeora.
+- La caída en ACK aparece en las tres semillas (−0,014, −0,003 y −0,025), pero el intervalo incluye el
+  cero y la mediana por foto es −0,001. Se concentra en pocas fotos. En las cinco que más empeoran, los
+  dos modelos de la sección 7 ya coincidían poco con la máscara; no se puede separar un daño real de una
+  referencia dudosa hasta tener P2.
+- En fotos completas con lesión la precisión no mejora (−0,004 [−0,010; +0,002]). E1 reduce las marcas
+  en piel sin lesión vista de cerca; no demuestra que limpie las marcas sueltas alrededor de una lesión.
+- Los recortes de validación salen del mismo procedimiento que los de entrenamiento. Falta comprobarlo
+  en imágenes de otro origen.
+
+### 9a. E1 como filtro de presencia (exploratorio, ideado después de ver los resultados)
+
+Se conserva la máscara del modelo original y E1 solo decide si hay lesión: si E1 no marca nada, la salida
+queda vacía. Sin umbral que ajustar:
+
+| | Modelo original | Con filtro | Diferencia [IC95] |
+|---|---|---|---|
+| Recortes limpios con predicción | 43,4 % | 20,0 % | −23,4 [−29,3; −18,0] puntos |
+| Fotos con lesión silenciadas por error | 0 de 885 | 0 de 885 | — |
+| Dice clínico | 0,775 | 0,775 | 0 por construcción, al no silenciar ninguna |
+
+Las 885 son 295 fotos × 3 semillas, no fotos independientes. Con 0 casos en 295 fotos, el error real
+todavía puede llegar a cerca del 1 %. Con un umbral de 0,5 % del área el filtro ya silencia 6 de 885, así
+que no conviene endurecerlo. Como el codificador DINOv2 está congelado y es común, el costo adicional es
+un segundo decodificador, no un segundo modelo completo; la latencia no se midió.
+
+**No es un resultado confirmado.** Para adoptarlo hace falta fijar la regla de antemano y probarla en
+imágenes externas. Códigos: `cluster/dpt_negatives/e1_look.py` y `e1_gate.py`.
