@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contorno de lesiones</title>
+<style>
+:root{--fondo:#f4f1ee;--panel:#fff;--borde:#d6cec7;--texto:#2a2320;--tenue:#675b54;--acento:#7a4f31;
+--principal:#00a651;--otra:#0072d6;--halo:#d97800}
+*{box-sizing:border-box}
+body{margin:0;height:100dvh;display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1fr) 320px;background:var(--fondo);color:var(--texto);
+font:16px/1.45 system-ui,sans-serif}
+header{grid-column:1/-1;display:flex;flex-wrap:wrap;min-width:0;align-items:center;gap:16px;padding:10px 16px;background:var(--panel);border-bottom:1px solid var(--borde)}
+header h1{font-size:1rem;margin:0}
+progress{flex:1 1 80px;min-width:0;height:10px;accent-color:var(--acento)}
+#cuenta,#zoomtxt{font-variant-numeric:tabular-nums;color:var(--tenue)}
+main{position:relative;min-width:0;min-height:0;background:#1c1a19}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+canvas.mover{cursor:grab}
+.zoom{position:absolute;left:12px;bottom:12px;display:flex;gap:6px;align-items:center;background:var(--panel);padding:6px 8px;border-radius:8px}
+aside{overflow:auto;padding:16px;background:var(--panel);border-left:1px solid var(--borde);display:flex;flex-direction:column;gap:18px}
+fieldset{border:0;padding:0;margin:0}
+legend,h2{font-size:.95rem;font-weight:650;padding:0;margin:0 0 8px}
+button{font:inherit;min-height:40px;padding:6px 12px;border:1px solid var(--borde);border-radius:8px;background:var(--panel);color:var(--texto);cursor:pointer}
+button:hover{border-color:var(--acento)}
+button:active{transform:translateY(1px)}
+button:disabled{opacity:.5;cursor:default}
+button.fuerte{background:var(--acento);border-color:var(--acento);color:#fff}
+:where(button,input,textarea,select):focus-visible{outline:3px solid #1667c7;outline-offset:2px}
+label.op{display:flex;gap:8px;align-items:center;min-height:34px;cursor:pointer}
+label.op input{width:18px;height:18px;accent-color:var(--acento);flex:none}
+.punto{width:14px;height:14px;border-radius:50%;flex:none}
+ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+li{display:flex;align-items:center;gap:8px}
+li span:nth-child(2){flex:1}
+li button{min-height:32px;padding:2px 10px}
+textarea,input[type=text],select{font:inherit;width:100%;padding:8px;border:1px solid #8d8179;border-radius:8px;background:#fff;color:inherit}
+.nav{display:flex;gap:8px;margin-top:auto}
+.nav button{flex:1}
+#aviso{min-height:1.45em;color:#a01818;font-size:.95rem;margin:0}
+.nota{color:var(--tenue);font-size:.9rem;margin:0}
+dialog{border:0;border-radius:12px;padding:24px;max-width:620px;color:inherit}
+dialog::backdrop{background:rgb(20 16 14/.6);overflow:hidden;overscroll-behavior:contain}
+dialog:modal{overscroll-behavior:contain}
+dialog h1{margin:0 0 12px;font-size:1.3rem}
+dialog li{display:list-item;margin:6px 0}
+dialog ul{list-style:disc;padding-left:20px;display:block}
+.fila{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+@media (max-width:820px){body{grid-template:auto 50dvh minmax(0,1fr)/minmax(0,1fr)}header{gap:8px;padding:8px 12px}header h1{display:none}aside{border-left:0;border-top:1px solid var(--borde)}}
+</style>
+</head>
+<body>
+<header>
+<h1>Contorno de lesiones</h1>
+<progress id="barra" max="1" value="0" aria-label="Fotos respondidas"></progress>
+<span id="cuenta"></span>
+<button id="ayuda" type="button">Instrucciones</button>
+<button id="guardar" type="button">Guardar archivo</button>
+</header>
+<main>
+<canvas id="lienzo" aria-label="Foto para contornear. El contorno se dibuja con mouse, lápiz o dedo."></canvas>
+<div class="zoom">
+<button id="menos" type="button" aria-label="Alejar">−</button>
+<span id="zoomtxt">100 %</span>
+<button id="mas" type="button" aria-label="Acercar">+</button>
+<button id="ajustar" type="button">Ver toda</button>
+<button id="mover" type="button" aria-pressed="false">Mover foto</button>
+</div>
+</main>
+<aside>
+<fieldset id="tipos"><legend>1. Qué va a contornear</legend>
+<label class="op"><input type="radio" name="tipo" value="principal" checked><span class="punto" style="background:var(--principal)"></span>Lesión principal</label>
+<label class="op"><input type="radio" name="tipo" value="otra"><span class="punto" style="background:var(--otra)"></span>Otra lesión</label>
+<label class="op"><input type="radio" name="tipo" value="halo"><span class="punto" style="background:var(--halo)"></span>Halo alrededor, no es lesión</label>
+</fieldset>
+<section aria-labelledby="t-lista"><h2 id="t-lista">Contornos en esta foto</h2><ul id="lista"></ul></section>
+<fieldset id="borde"><legend>2. ¿El borde se ve claro?</legend>
+<label class="op"><input type="radio" name="borde" value="claro">Sí, es claro</label>
+<label class="op"><input type="radio" name="borde" value="dudoso">Es dudoso</label>
+</fieldset>
+<fieldset id="sin"><legend>Si no puede contornear</legend>
+<label class="op"><input type="radio" name="sin" value="">Sí puedo contornear</label>
+<label class="op"><input type="radio" name="sin" value="no_delimitable">Hay lesión, pero no puedo delimitarla</label>
+<label class="op"><input type="radio" name="sin" value="sin_lesion">No veo una lesión</label>
+</fieldset>
+<div><label for="nota"><b>Comentario</b> (opcional)</label><textarea id="nota" rows="2"></textarea></div>
+<p id="aviso" role="status"></p>
+<div class="nav"><button id="ant" type="button">Anterior</button><button id="sig" type="button" class="fuerte">Siguiente</button></div>
+</aside>
+
+<dialog id="inicio" aria-labelledby="t-inicio">
+<h1 id="t-inicio">Cómo marcar las fotos</h1>
+<ul>
+<li>Dibuje el borde de la lesión con mouse, lápiz o dedo, de un solo trazo. Al soltar, el contorno se cierra solo.</li>
+<li>Contornee lo que usted considera lesión. Si hay enrojecimiento alrededor que cree que es solo reacción, no lo incluya; si quiere, márquelo como halo.</li>
+<li>Si hay varias lesiones, marque la principal y después las otras.</li>
+<li>No intente adivinar qué se espera: interesa su criterio. «Dudoso» y «No puedo delimitarla» son respuestas válidas.</li>
+<li>Para acercar, use la rueda del mouse, dos dedos o los botones de abajo.</li>
+<li>La primera foto es de práctica. El avance se guarda en este navegador y puede seguir otro día en el mismo equipo.</li>
+<li>Al terminar, oprima «Guardar archivo» y envíe el archivo que se descarga.</li>
+</ul>
+<form method="dialog" id="datos">
+<p><label for="codigo"><b>Código</b> que le asignaron (no escriba su nombre)</label><input id="codigo" type="text" required maxlength="20" autocomplete="off" autofocus></p>
+<p><label for="perfil"><b>Perfil</b></label><select id="perfil" required><option value="">Elija una opción</option><option>Dermatología</option><option>Residente de dermatología</option><option>Medicina general</option><option>Otro profesional de salud</option><option>Otro</option></select></p>
+<div class="fila"><button class="fuerte" value="ok">Empezar</button><button type="button" id="cargar">Cargar un avance guardado</button><input id="archivo" type="file" accept=".json,application/json" hidden></div>
+<p id="errcarga" class="nota" role="status"></p>
+</form>
+</dialog>
+<dialog id="fin" aria-labelledby="t-fin">
+<h1 id="t-fin">Respondió todas las fotos</h1>
+<p>Guarde el archivo y envíelo. Todavía puede volver y corregir cualquier foto.</p>
+<form method="dialog" class="fila"><button id="finguardar" class="fuerte" value="guardar" autofocus>Guardar archivo</button><button value="">Seguir revisando</button></form>
+</dialog>
+
+<script>
+"use strict";
+const DATOS = /*DATOS*/null;
+const $ = id => document.getElementById(id);
+const F = DATOS.fotos, CLAVE = "contornos-" + DATOS.paquete;
+const COLOR = {principal: "#00e070", otra: "#3aa0ff", halo: "#ffa726"};
+const NOMBRE = {principal: "Lesión principal", otra: "Otra lesión", halo: "Halo"};
+let E = {paquete: DATOS.paquete, version: 1, anotador: {codigo: "", perfil: ""}, actual: 0, fotos: {}};
+let img = new Image(), vista = {s: 1, x: 0, y: 0}, base = 1, trazo = null, mover = false, t0 = 0, avisoGuardado = false;
+const dedos = new Map(); let gesto = null;
+const cv = $("lienzo"), cx = cv.getContext("2d");
+
+try { const p = JSON.parse(localStorage.getItem(CLAVE)); if (p && p.paquete === DATOS.paquete) E = p; } catch { /* storage unavailable */ }
+
+const foto = () => F[E.actual];
+const resp = () => E.fotos[foto().id] ??= {estado: "", borde: "", regiones: [], nota: "", ms: 0};
+const lista = r => r && (r.estado === "no_delimitable" || r.estado === "sin_lesion" || (r.estado === "contorno" && r.borde));
+
+function persistir() {
+  try { localStorage.setItem(CLAVE, JSON.stringify(E)); }
+  catch { if (!avisoGuardado) { avisoGuardado = true; $("aviso").textContent = "Este navegador no guarda el avance. Use «Guardar archivo» antes de cerrar."; } }
+}
+function tiempo() { if (t0) { resp().ms += Math.min(performance.now() - t0, 300000); } t0 = performance.now(); }
+
+function encajar() {
+  const r = cv.getBoundingClientRect(), d = devicePixelRatio || 1;
+  cv.width = Math.round(r.width * d); cv.height = Math.round(r.height * d);
+  base = Math.min(r.width / foto().w, r.height / foto().h) * .96;
+  vista = {s: base, x: (r.width - foto().w * base) / 2, y: (r.height - foto().h * base) / 2};
+  dibujar();
+}
+function ruta(p) { cx.beginPath(); p.forEach(([x, y], i) => { const a = x * foto().w, b = y * foto().h; if (i) cx.lineTo(a, b); else cx.moveTo(a, b); }); }
+function dibujar() {
+  const d = devicePixelRatio || 1;
+  cx.setTransform(1, 0, 0, 1, 0, 0); cx.clearRect(0, 0, cv.width, cv.height);
+  cx.setTransform(d * vista.s, 0, 0, d * vista.s, d * vista.x, d * vista.y);
+  if (img.complete && img.naturalWidth) cx.drawImage(img, 0, 0, foto().w, foto().h);
+  const linea = (p, tipo, cerrar) => {
+    ruta(p); if (cerrar) cx.closePath();
+    cx.lineJoin = "round"; cx.setLineDash([]);
+    cx.lineWidth = 4 / vista.s; cx.strokeStyle = "rgb(0 0 0/.65)"; cx.stroke();
+    if (tipo === "halo") cx.setLineDash([8 / vista.s, 5 / vista.s]);
+    cx.lineWidth = 2 / vista.s; cx.strokeStyle = COLOR[tipo]; cx.stroke(); cx.setLineDash([]);
+  };
+  for (const r of resp().regiones) linea(r.pts, r.tipo, true);
+  if (trazo) linea(trazo.pts, trazo.tipo, false);
+  $("zoomtxt").textContent = Math.round(100 * vista.s / base) + " %";
+}
+function pintarPanel() {
+  const r = resp(), ul = $("lista");
+  ul.replaceChildren(...r.regiones.map((g, i) => {
+    const li = document.createElement("li"), p = document.createElement("span"), t = document.createElement("span"), b = document.createElement("button");
+    p.className = "punto"; p.style.background = `var(--${g.tipo})`; t.textContent = NOMBRE[g.tipo];
+    b.type = "button"; b.textContent = "Borrar"; b.setAttribute("aria-label", `Borrar contorno ${i + 1}, ${NOMBRE[g.tipo]}`);
+    b.onclick = () => { r.regiones.splice(i, 1); estado(); };
+    li.append(p, t, b); return li;
+  }));
+  if (!r.regiones.length) { const li = document.createElement("li"); li.className = "nota"; li.textContent = "Todavía no hay contornos."; ul.append(li); }
+  for (const i of document.getElementsByName("borde")) i.checked = r.borde === i.value;
+  const s = r.estado === "no_delimitable" || r.estado === "sin_lesion" ? r.estado : "";
+  for (const i of document.getElementsByName("sin")) i.checked = s === i.value;
+  $("borde").disabled = !!s; $("tipos").disabled = !!s; $("nota").value = r.nota;
+  const n = F.slice(1).filter(f => lista(E.fotos[f.id])).length;
+  $("barra").value = n / (F.length - 1);
+  $("cuenta").textContent = `${E.actual ? `Foto ${E.actual} de ${F.length - 1}` : "Foto de práctica"} · ${n} respondidas`;
+  $("ant").disabled = E.actual === 0; $("sig").textContent = E.actual === F.length - 1 ? "Terminar" : "Siguiente";
+}
+function estado() {
+  const r = resp();
+  if (r.estado !== "no_delimitable" && r.estado !== "sin_lesion") r.estado = r.regiones.some(g => g.tipo !== "halo") ? "contorno" : "";
+  persistir(); pintarPanel(); dibujar();
+}
+function abrir(i) {
+  E.actual = i; trazo = null; $("aviso").textContent = ""; document.querySelector("[name=tipo][value=principal]").checked = true;
+  img = new Image(); img.onload = encajar; img.src = "data:image/jpeg;base64," + foto().src;
+  t0 = performance.now(); persistir(); pintarPanel();
+}
+function zoom(f, x, y) {
+  const s = Math.min(Math.max(vista.s * f, base * .8), base * 12), k = s / vista.s;
+  vista = {s, x: x - (x - vista.x) * k, y: y - (y - vista.y) * k}; dibujar();
+}
+const centro = f => { const r = cv.getBoundingClientRect(); zoom(f, r.width / 2, r.height / 2); };
+const loc = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+const norm = ([x, y]) => [Math.min(1, Math.max(0, (x - vista.x) / vista.s / foto().w)), Math.min(1, Math.max(0, (y - vista.y) / vista.s / foto().h))].map(v => +v.toFixed(5));
+
+cv.addEventListener("pointerdown", e => {
+  cv.setPointerCapture(e.pointerId); dedos.set(e.pointerId, loc(e));
+  if (dedos.size === 2) { trazo = null; gesto = null; dibujar(); return; }
+  if (dedos.size > 2) return;
+  if (mover || e.button === 1 || e.button === 2) { gesto = loc(e); return; }
+  const s = resp().estado;
+  if (s === "no_delimitable" || s === "sin_lesion") { $("aviso").textContent = "Para dibujar, elija «Sí puedo contornear»."; return; }
+  trazo = {tipo: document.querySelector("[name=tipo]:checked").value, pts: [norm(loc(e))]}; dibujar();
+});
+cv.addEventListener("pointermove", e => {
+  if (!dedos.has(e.pointerId)) return;
+  const p = loc(e);
+  if (dedos.size === 2) {
+    const [a, b] = [...dedos.values()], d0 = Math.hypot(a[0] - b[0], a[1] - b[1]), m0 = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+    dedos.set(e.pointerId, p);
+    const [c, d] = [...dedos.values()], d1 = Math.hypot(c[0] - d[0], c[1] - d[1]), m1 = [(c[0] + d[0]) / 2, (c[1] + d[1]) / 2];
+    vista.x += m1[0] - m0[0]; vista.y += m1[1] - m0[1]; zoom(d1 / Math.max(d0, 1), m1[0], m1[1]); return;
+  }
+  dedos.set(e.pointerId, p);
+  if (gesto) { vista.x += p[0] - gesto[0]; vista.y += p[1] - gesto[1]; gesto = p; dibujar(); return; }
+  if (!trazo) return;
+  for (const q of e.getCoalescedEvents?.() ?? [e]) trazo.pts.push(norm(loc(q)));
+  dibujar();
+});
+function soltar(e) {
+  dedos.delete(e.pointerId); gesto = null;
+  if (!trazo) return;
+  const t = trazo; trazo = null;
+  let a = 0; t.pts.forEach(([x, y], i) => { const [u, v] = t.pts[(i + 1) % t.pts.length]; a += x * v - u * y; });
+  if (e.type === "pointerup" && t.pts.length >= 8 && Math.abs(a) / 2 > 2e-5) { resp().regiones.push(t); $("aviso").textContent = ""; estado(); }
+  else { $("aviso").textContent = "Ese trazo es muy corto. Rodee la lesión sin levantar."; dibujar(); }
+}
+cv.addEventListener("pointerup", soltar); cv.addEventListener("pointercancel", soltar);
+cv.addEventListener("contextmenu", e => e.preventDefault());
+cv.addEventListener("wheel", e => { e.preventDefault(); zoom(Math.exp(-e.deltaY * .0015), ...loc(e)); }, {passive: false});
+
+$("mas").onclick = () => centro(1.4); $("menos").onclick = () => centro(1 / 1.4); $("ajustar").onclick = encajar;
+$("mover").onclick = () => { mover = !mover; $("mover").setAttribute("aria-pressed", mover); $("mover").classList.toggle("fuerte", mover); cv.classList.toggle("mover", mover); };
+$("borde").onchange = e => { resp().borde = e.target.value; $("aviso").textContent = ""; estado(); };
+$("sin").onchange = e => { const r = resp(); r.estado = e.target.value; $("aviso").textContent = ""; estado(); };
+$("nota").oninput = e => { resp().nota = e.target.value; persistir(); };
+$("ant").onclick = () => { tiempo(); abrir(E.actual - 1); };
+$("sig").onclick = () => {
+  const r = resp();
+  if (!r.estado) { $("aviso").textContent = "Falta el contorno de la lesión, o indicar que no puede hacerlo."; return; }
+  if (!lista(r)) { $("aviso").textContent = "Falta indicar si el borde se ve claro o dudoso."; return; }
+  tiempo(); persistir();
+  if (E.actual < F.length - 1) { abrir(E.actual + 1); return; }
+  const k = F.findIndex(f => !lista(E.fotos[f.id]));
+  if (k >= 0) { abrir(k); $("aviso").textContent = "Esta foto quedó sin responder."; } else $("fin").showModal();
+};
+function descargar() {
+  tiempo(); persistir();
+  const u = URL.createObjectURL(new Blob([JSON.stringify({...E, guardado: new Date().toISOString()})], {type: "application/json"}));
+  const a = document.createElement("a"); a.href = u; a.download = `contornos-${(E.anotador.codigo || "sin-codigo").replace(/[^\w-]/g, "_")}.json`; a.click();
+  setTimeout(() => URL.revokeObjectURL(u), 10000);
+}
+$("guardar").onclick = descargar;
+$("fin").addEventListener("close", () => { if ($("fin").returnValue === "guardar") descargar(); $("fin").returnValue = ""; });
+$("ayuda").onclick = () => $("inicio").showModal();
+$("inicio").addEventListener("cancel", e => { if (!E.anotador.codigo) { e.preventDefault(); $("errcarga").textContent = "Escriba el código y elija el perfil para empezar."; } });
+$("datos").addEventListener("submit", () => { E.anotador = {codigo: $("codigo").value.trim(), perfil: $("perfil").value}; persistir(); });
+$("inicio").addEventListener("close", () => { if (!E.anotador.codigo) $("inicio").showModal(); });
+$("cargar").onclick = () => $("archivo").click();
+$("archivo").onchange = async e => {
+  try {
+    const p = JSON.parse(await e.target.files[0].text());
+    if (p.paquete !== DATOS.paquete || !p.fotos) throw 0;
+    E = p; delete E.guardado; $("codigo").value = E.anotador.codigo; $("perfil").value = E.anotador.perfil;
+    abrir(E.actual); $("errcarga").textContent = "Avance cargado. Oprima «Empezar» para seguir.";
+  } catch { $("errcarga").textContent = "Ese archivo no corresponde a estas fotos."; }
+  e.target.value = "";
+};
+new ResizeObserver(() => { if (img.naturalWidth) encajar(); }).observe(cv.parentElement);
+document.addEventListener("visibilitychange", () => { if (document.hidden) { tiempo(); persistir(); t0 = 0; } else t0 = performance.now(); });
+
+abrir(Math.min(E.actual, F.length - 1));
+$("codigo").value = E.anotador.codigo; $("perfil").value = E.anotador.perfil;
+if (!E.anotador.codigo) $("inicio").showModal();
+</script>
+</body>
+</html>

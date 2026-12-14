@@ -189,3 +189,39 @@ contrastes del documento 66.
 **Consecuencia para P2.** La muestra para dermatología debe ser aleatoria y estratificada (mitad ACK),
 porque elegir solo las sospechosas inflaría el error atribuido a la referencia. Las 21 se agregan
 aparte, identificadas como grupo dirigido, y se mezclan sin avisar a quien anota.
+
+## 8. P2: reanotación a ciegas (diseño fijado el 2026-12-14, antes de tener anotaciones)
+
+**Muestra**, toda de la validación de PAD (semilla 20261215):
+
+- *Grupo aleatorio:* 25 fotos de ACK y 25 de otros diagnósticos, al azar, una por paciente. Es el único
+  grupo que sostiene conclusiones generales; las medias se ponderan por el peso real de ACK (73/295).
+- *Grupo dirigido:* las 21 fotos de la sección 7. Las que también salgan al azar cuentan en los dos. Se
+  informa aparte porque está elegido por sospecha.
+- *Repeticiones:* 4 de ACK y 4 de otras del grupo aleatorio vuelven al final, sin aviso, para medir
+  cuánto varía una misma persona.
+
+**Cegamiento.** Quien anota no ve diagnóstico, zona, máscara, predicciones, grupo ni identificador, y
+no sabe que hay repeticiones hasta terminar. Una foto de práctica queda fuera del análisis.
+
+**Qué se marca.** Contorno a mano alzada de la lesión principal, de otras lesiones si las hay y,
+aparte, del halo inflamatorio si se considera reacción y no lesión. También puede responder «no puedo
+delimitarla» o «no veo lesión», y en cada foto indica si el borde es claro o dudoso.
+
+**Análisis** (`tools/reanotacion/analizar.py`). Contorno clínico = lesión principal más otras, sin halo.
+
+- *Primario:* en el grupo aleatorio, Dice del DPT contra el contorno clínico menos Dice del DPT contra
+  la máscara actual, IC95 por paciente. Mayor que cero indica que la referencia actual subestima al
+  modelo; menor, que lo favorece.
+- *Techo:* Dice entre el contorno clínico y la máscara actual, y Dice entre repeticiones.
+- *Secundarios:* lo mismo con nnU-Net, solo con la lesión principal, en ACK y en el grupo dirigido. Con
+  dos personas, Dice entre ellas.
+- Las fotos sin contorno se cuentan y se informan; no entran al Dice.
+
+No se corrige ninguna cifra publicada con estos contornos: se informa el resultado al lado.
+
+**Paquete construido (2026-12-14).** Identificador `7d3d6718fe88`: 1 foto de práctica, 67 fotos distintas
+(50 aleatorias, 21 dirigidas, 4 en ambos grupos) y 8 repeticiones. El HTML y la clave no se versionan
+(`reanotacion-pad/`); se reconstruyen con `tools/reanotacion/construir.py`. Prueba con un anotador
+simulado que calcó las máscaras actuales: Dice de 0,996 contra la máscara y de 1,0 entre repeticiones.
+Las fotos se muestran con un lado mayor de 1.280 px.
