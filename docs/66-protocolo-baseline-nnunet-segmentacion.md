@@ -567,3 +567,18 @@ Sobre 212 recortes de piel sin lesión, nnU-Net marca al menos 0,5 % del área e
 y el DPT en el 22,2 %. Ninguno vio imágenes sin lesión al entrenar.
 
 Archivos: `resultados/segmentacion/v8/ddi_external_20261214/summary.json` y `nnunet_upscaled.json`.
+
+### 13f. Métrica de contorno (fijada el 2026-12-15, antes de calcularla)
+
+Resuelve la limitación de la sección 5: se vuelven a generar las máscaras del DPT unificado (ONNX del
+artículo, semillas 42 a 44) sobre el test, con el mismo preprocesado. Las de nnU-Net ya estaban guardadas:
+las tres repeticiones en clínica y solo la primera en ISIC 2018.
+
+- **Principal:** NSD (Maier-Hein et al., 2024), con una tolerancia del 10 % del radio equivalente de la
+  lesión de referencia (√(área/π)). Se usa una tolerancia relativa porque las fotos tienen resoluciones y
+  tamaños de lesión muy distintos.
+- **Secundarias:** NSD con tolerancia del 5 % y HD95 dividido por el mismo radio. Una predicción vacía vale
+  NSD 0 y no entra en el HD95; se informa cuántas hay.
+- **Contraste:** DPT − nnU-Net (N-FULL), promediando semillas y repeticiones por imagen. Bootstrap por
+  paciente en clínica y por imagen en ISIC 2018 (10.000, semilla 20261212). Es descriptivo: no entra en
+  Holm. En ISIC, nnU-Net aporta una sola repetición.
