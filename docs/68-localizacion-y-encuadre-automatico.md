@@ -311,3 +311,39 @@ porque el flujo ya recortó la región que más se parece a una lesión y E1 la 
 el flujo con localizador marca algo en el 38 % de las fotos simuladas sin lesión. Resolver la presencia en
 fotos alejadas requiere un detector de presencia a nivel de foto, entrenado con fotos alejadas sin lesión, y
 no un filtro sobre el recorte. Las fotos simuladas no reemplazan a las reales.
+
+## 13. Detector de presencia sobre la foto entera (fijado el 2026-12-15, antes de entrenar)
+
+**Problema.** El flujo L1 → V3 marca algo en el 38 % de las fotos alejadas simuladas sin lesión, y E1 sobre el
+recorte no lo corrige (sección 12).
+
+**Modelo P1.** Usa el mismo codificador DINOv2 congelado del segmentador. Un cabezal chico puntúa cada parche con
+las capas 5 y 11, y la foto recibe el promedio de los ocho parches más altos, para que una lesión chica no
+se diluya. Tres semillas, 15 épocas, se usa la última sin elegir. Código: `cluster/localizer/presence.py`.
+
+**Datos, solo pacientes de entrenamiento de PAD, sin DDI.** 4.000 imágenes, mitad con lesión:
+
+- *Con lesión:* fotos alejadas simuladas (sección 7), fotos de PAD completas y acercamientos con lesión.
+- *Sin lesión:* fotos alejadas simuladas sin lesión pegada, con señuelos, y recortes reales de piel limpia.
+
+Los acercamientos con lesión se incluyen para que el recorte o la falta de nitidez no delaten la respuesta.
+El 20 % de los pacientes de entrenamiento se aparta para **calibrar el umbral**: el que conserva el 99 % de las
+imágenes con lesión. El umbral queda fijo antes de mirar validación.
+
+**Uso.** Si la puntuación de la foto entera queda bajo el umbral, la salida del flujo se vacía.
+
+**Evaluación, pacientes de validación:** las 300 simuladas sin lesión, las 300 con lesión y las 295 fotos de
+PAD de la sección 12. Además, 172 recortes reales de piel limpia, solo descriptivos.
+
+**Regla.** Queda como candidato para el segundo banco si se cumplen las tres:
+
+1. *Beneficio útil:* en las simuladas sin lesión, la proporción con alguna salida baja **al menos 10 puntos** y
+   el límite superior del intervalo de la diferencia queda bajo cero.
+2. *Seguridad:* fotos con lesión vaciadas en al menos una semilla, con límite superior exacto (unilateral
+   95 %) de hasta 3 %, por separado en simuladas y en PAD.
+3. *Calidad:* el límite inferior de la diferencia de Dice no baja de −0,01, en las dos.
+
+Referencia descriptiva **P0**, sin entrenar nada nuevo: la probabilidad máxima del localizador L1, con el umbral
+calibrado igual. Su calibración es optimista, porque L1 ya vio a esos pacientes.
+
+**Límite.** Un resultado positivo solo habilita a probarlo en fotos reales alejadas. No se adopta con esto.
