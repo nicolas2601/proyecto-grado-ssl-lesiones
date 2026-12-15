@@ -1,0 +1,15 @@
+{
+ "cuda": {
+  "dpt_only": 30.2,
+  "v3": 44.6,
+  "l1_v3": 36.0,
+  "n": 40
+ },
+ "cpu": {
+  "dpt_only": 566.2,
+  "v3": 652.6,
+  "l1_v3": 716.8,
+  "n": 12
+ },
+ "note": "median ms per photo, Xeon w7-2495X (4 threads) and RTX PRO 4000; includes resizing, excludes disk reads"
+}

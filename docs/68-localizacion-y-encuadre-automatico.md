@@ -254,3 +254,17 @@ con licencia, con el mismo paquete de reanotación de P2.
 **Al encontrarlo:** correr una sola vez, con la regla fijada antes, el flujo completo (localizador L1 →
 V3) contra la foto completa y contra V3 sin localizador, con el piso de la elipse y la lectura por
 tamaño y por fototipo.
+
+## 11. Costo por foto (2026-12-15)
+
+Mediana en milisegundos sobre fotos de validación de PAD, en UNABIA (Xeon w7-2495X con 4 hilos; RTX PRO
+4000). Incluye el redimensionado y excluye la lectura de disco. Código: `cluster/localizer/latency.py`.
+
+| | GPU (n = 40) | CPU (n = 12) |
+|---|---|---|
+| Solo el DPT del artículo | 30 | 566 |
+| V3 | 45 | 653 |
+| Localizador L1 + V3 | 36 | 717 |
+
+En PAD casi nunca hace falta recortar, así que estas cifras son un piso. En fotos alejadas el flujo
+completo llega a unas cuatro inferencias por foto.

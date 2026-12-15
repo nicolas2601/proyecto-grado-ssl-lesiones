@@ -53,24 +53,31 @@ def predict():
             print(dom, s, flush=True)
 
 
-def measure():
+def one(job):
+    """Rows for one test image: every DPT seed and every available nnU-Net repetition."""
     sys.path.insert(0, str(B / "repo/src"))
     from dermssl.segmentation_baselines.nnunet_protocol import load_binary_mask
-    rows = []
-    for dom, reps in (("clinical", (1, 2, 3)), ("isic2018", (1,))):
-        for r in json.loads((B / f"work/test_images/{dom}/case_map.json").read_text()):
-            g = load_binary_mask(Path(r["mask_path"]))
-            k = r["case_key"] + ".png"
-            for model, srcs in (("DPT", [OUT / f"dpt_{s}/{dom}/{k}" for s in SEEDS]),
-                                ("NN", [B / f"out/Dataset702/rep{i}/masks_{dom}/{k}" for i in reps])):
-                for j, p in enumerate(srcs):
-                    m = np.asarray(Image.open(p).convert("L")) > 127
-                    assert m.shape == g.shape, (p, m.shape, g.shape)
-                    rows.append(dict(dom=dom, img_id=r["img_id"], group=r.get("patient_id", r["group_id"]), model=model, run=j,
-                                     area=g.mean(), dice=2 * (m & g).sum() / max(1, m.sum() + g.sum()), **contour(m, g)))
-        print(dom, "measured", flush=True)
+    dom, reps, r = job
+    g = load_binary_mask(Path(r["mask_path"]))
+    k, rows = r["case_key"] + ".png", []
+    for model, srcs in (("DPT", [OUT / f"dpt_{s}/{dom}/{k}" for s in SEEDS]),
+                        ("NN", [B / f"out/Dataset702/rep{i}/masks_{dom}/{k}" for i in reps])):
+        for j, p in enumerate(srcs):
+            m = np.asarray(Image.open(p).convert("L")) > 127
+            assert m.shape == g.shape, (p, m.shape, g.shape)
+            rows.append(dict(dom=dom, img_id=r["img_id"], group=r.get("patient_id", r["group_id"]), model=model, run=j,
+                             area=g.mean(), dice=2 * (m & g).sum() / max(1, m.sum() + g.sum()), **contour(m, g)))
+    return rows
+
+
+def measure():
+    from multiprocessing import Pool
+    jobs = [(dom, reps, r) for dom, reps in (("clinical", (1, 2, 3)), ("isic2018", (1,)))
+            for r in json.loads((B / f"work/test_images/{dom}/case_map.json").read_text())]
+    with Pool(6) as pool:
+        rows = [x for part in pool.imap(one, jobs, chunksize=8) for x in part]
     d = pd.DataFrame(rows)
-    d.to_csv(OUT / "contour.csv", index=False)
+    d.to_csv(OUT / "contour_parallel.csv", index=False)
     for dom in ("clinical", "isic2018"):
         x = d[d.dom == dom]
         print(f"\n{dom}: empty predictions", x.groupby("model").empty.sum().to_dict())

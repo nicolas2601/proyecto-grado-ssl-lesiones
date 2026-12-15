@@ -541,7 +541,7 @@ el test clínico y en ISIC 2018, y la ventaja es mayor con pocas etiquetas.
   margen de ±0,02 fijado para equivalencia. La diferencia existe; su tamaño puede ser modesto.
 - *Ventaja en lesiones pequeñas con todas las etiquetas* ni en melanoma (9 imágenes).
 - Los resultados del lado A se conocían antes de escribir el protocolo; lo preregistrado es el
-  baseline y la regla de comparación. Faltan el test externo (DDI) y la métrica de contorno.
+  baseline y la regla de comparación. El test externo (DDI) quedó en la sección 13e y la métrica de contorno en la 13f.
 
 ### 13e. Prueba externa en DDI (sección 4f, descriptiva)
 
@@ -582,3 +582,26 @@ las tres repeticiones en clínica y solo la primera en ISIC 2018.
 - **Contraste:** DPT − nnU-Net (N-FULL), promediando semillas y repeticiones por imagen. Bootstrap por
   paciente en clínica y por imagen en ISIC 2018 (10.000, semilla 20261212). Es descriptivo: no entra en
   Holm. En ISIC, nnU-Net aporta una sola repetición.
+
+**Resultados (2026-12-15).** Datos por imagen en UNABIA, `audit/contour/contour_parallel.csv`, sha256
+`9891ed8852759bed27242634b6b94713b755b6af6ca59b362dfe8f4895de57a6`. El Dice recalculado sobre las máscaras
+regeneradas reproduce C1 (+0,030) y S3 (+0,025), lo que confirma que el DPT se regeneró igual que en el
+lado A. El primer cálculo, en un solo núcleo, no se pudo detener; se repitió en paralelo con el mismo código.
+
+| Test | Métrica | DPT | nnU-Net | DPT − nnU-Net [IC95] |
+|---|---|---|---|---|
+| Clínico (n = 313) | **NSD 10 %** | 0,451 | 0,398 | **+0,053 [+0,032; +0,074]** |
+| | NSD 5 % | 0,263 | 0,222 | +0,041 [+0,026; +0,057] |
+| | HD95 / radio | 1,16 | 1,26 | −0,09 [−0,24; +0,05] |
+| ISIC 2018 (n = 2.594) | **NSD 10 %** | 0,603 | 0,583 | **+0,020 [+0,011; +0,029]** |
+| | NSD 5 % | 0,395 | 0,376 | +0,019 [+0,011; +0,028] |
+| | HD95 / radio | 0,58 | 0,76 | −0,17 [−0,23; −0,11] |
+
+Predicciones vacías: en clínica, 2 del DPT (entre las tres semillas) y 1 de nnU-Net; en ISIC, ninguna.
+
+- **El contorno del DPT está más cerca del de referencia en los dos bancos.** Confirma lo que mostraba el
+  Dice con una métrica que no depende solo del solapamiento.
+- La ventaja se concentra en las lesiones grandes: NSD +0,111 en clínica y +0,070 en ISIC. En las chicas
+  es nula (+0,005 y −0,002).
+- En clínica el contorno se mide contra anotaciones de estudiantes (sección 3), y la ventaja en HD95 no es
+  concluyente.
