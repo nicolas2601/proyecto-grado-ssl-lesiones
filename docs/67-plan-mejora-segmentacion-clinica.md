@@ -409,8 +409,8 @@ por tercil de tamaño, en el test (las tres corridas de cada modelo promediadas)
 | DPT, PAD test (máscaras de estudiantes, n = 313) | 1,38 | 1,09 | 0,90 |
 | nnU-Net, PAD test | 1,43 | 1,07 | 0,85 |
 
-- **Quedarse cortos en lesiones grandes aparece también con máscaras expertas.** Es un comportamiento de
-  los modelos, no un artefacto de la referencia de PAD.
+- **Quedarse cortos en lesiones grandes aparece también con máscaras expertas**, así que no es propio
+  de PAD. No prueba que sea un defecto de los modelos: ver la sección 13b.
 - **Agrandar las chicas aparece solo en PAD.** Puede venir de que los estudiantes trazaron ajustado en
   lesiones chicas o de que la foto clínica es más difícil. Con estos datos no se puede separar; los
   terciles tampoco son comparables, porque las lesiones de ISIC son mucho más grandes.
@@ -478,3 +478,24 @@ para que su lado mayor mida 392, con giros, relleno ignorado y la fotometría su
 4. En PH2 validación, la media no baja más de 0,005.
 
 Se informa además la razón de área por tercil. Ningún resultado de test interviene en la decisión.
+
+**Resultado de F (2026-12-15): no se adopta, y la causa propuesta queda refutada.** Tres entrenamientos
+completos (sha256 de los puntos de control: `158ef585…220f`, `f917c1d8…870e`, `b822c5af…325b`).
+
+| Validación PAD | C | F | F − C [IC95] |
+|---|---|---|---|
+| Total | 0,775 | 0,774 | −0,001 [−0,004; +0,003] |
+| **Tercil grande** | 0,783 | 0,777 | **−0,006 [−0,010; −0,002]** |
+| Tercil chico | 0,717 | 0,723 | +0,006 [−0,001; +0,014] |
+| Razón de área en las grandes | 0,865 | 0,869 | — |
+| PH2 validación | — | — | −0,001 |
+
+Ver la lesión grande entera al entrenar no corrige la razón de área (0,865 frente a 0,869) y empeora un poco
+el Dice de las grandes. El faltante no viene de la diferencia de escala entre entrenamiento y uso.
+
+**Lectura corregida de la sección 12.** Que aparezca también en ISIC 2018 no prueba que sea un defecto de los
+modelos: indica que no es propio de PAD. La otra explicación posible es que los anotadores, también los
+expertos, tracen holgado el contorno de las lesiones grandes. El faltante es justamente una franja delgada
+junto al contorno, con probabilidad intermedia. Para separarlo, el paso siguiente es medir cuánto difieren
+entre sí los anotadores de IMA++ en el área de lesiones grandes: si difieren un 15 %, el sesgo cabe dentro de
+la variación humana. No se recomienda seguir reentrenando hasta medir eso.
