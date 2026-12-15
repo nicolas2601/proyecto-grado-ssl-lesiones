@@ -268,3 +268,32 @@ Mediana en milisegundos sobre fotos de validación de PAD, en UNABIA (Xeon w7-24
 
 En PAD casi nunca hace falta recortar, así que estas cifras son un piso. En fotos alejadas el flujo
 completo llega a unas cuatro inferencias por foto.
+
+## 12. Filtro de presencia E1 sobre el flujo con localizador (fijado el 2026-12-15, antes de correrlo)
+
+**Pregunta.** ¿Puede E1 vaciar la salida cuando no hay lesión, una vez que el flujo L1 → V3 ya eligió una
+región? En DDI el filtro solo quedó confirmado con encuadre asistido (doc 67, sección 11).
+
+**Regla del filtro, sin umbral.** Se toma el cuadrado alrededor de la máscara final, con el mismo tamaño
+que usa V3, o la foto entera si ese cuadrado no se aplica. Si E1, con la misma semilla, no marca ningún
+píxel ahí, la salida queda vacía.
+
+**Datos, sin DDI.**
+
+- *Simuladas sin lesión:* 300 fotos alejadas, construidas como en la sección 7 con piel y señuelos de
+  pacientes de validación, sin lesión pegada. Llevan reglas, marcas y bandas de fondo.
+- *Simuladas con lesión:* las 300 de la sección 9.
+- *Validación de PAD:* 295 fotos clínicas reales.
+
+**Criterios.** Semillas 42 a 44 de L1, del DPT del artículo y de E1, apareadas; bootstrap por paciente,
+10.000 remuestreos, semilla 20261215.
+
+1. *Beneficio:* baja la proporción de simuladas sin lesión con alguna salida, y el límite superior del
+   intervalo queda por debajo de cero.
+2. *Seguridad:* fotos con lesión que el flujo marcaba y el filtro vacía en al menos una semilla. Se
+   evalúa por separado en simuladas con lesión y en PAD, y el límite superior exacto (Clopper-Pearson,
+   unilateral 95 %) no puede pasar el 3 % en ninguna de las dos.
+3. *Calidad:* el límite inferior de la diferencia de Dice no baja de −0,01, en las dos.
+
+Si pasan los tres, el filtro queda como **candidato** para el segundo banco: las fotos simuladas no
+alcanzan para adoptarlo. Si falla alguno, se descarta sobre este flujo.
