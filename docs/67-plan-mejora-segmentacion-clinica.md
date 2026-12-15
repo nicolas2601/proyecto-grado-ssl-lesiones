@@ -419,3 +419,35 @@ por tercil de tamaño, en el test (las tres corridas de cada modelo promediadas)
 esa convención de trazado. P2, la reanotación a ciegas por dermatología, es la prueba que separa un error
 del modelo de una referencia dudosa. Si dermatología traza como el modelo, el borde ya está bien. Si
 traza como la referencia, se justifica entrenar con una pérdida de contorno, con P2 como evaluación.
+
+## 13. Lesiones grandes que quedan cortas (2026-12-15)
+
+Pedido de María Paula: corregir que el modelo se quede corto en las lesiones grandes, porque ese sesgo
+también aparece con las máscaras expertas de ISIC 2018 (sección 12).
+
+**Diagnóstico, en validación** (DPT del artículo, medianas por foto; código `cluster/localizer/large_diag.py`):
+
+| | PAD, tercil grande (n = 98) | PH2 validación, tercil grande (n = 13) |
+|---|---|---|
+| Área predicha / real | 0,85 | 1,00 |
+| Faltante en una franja del 15 % del radio, junto al contorno | 82 % | casi todo |
+| Faltante en huecos internos | 0 % | 0 % |
+| Probabilidad media en el faltante | 0,20 | 0,23 |
+| Lesiones que tocan el borde de la foto | 19 % | 77 % |
+| Dice si la tocan / si no la tocan | 0,62 / 0,82 | 0,95 / 0,98 |
+
+En PAD el faltante es un contorno que se queda corto hacia adentro, con probabilidad intermedia, y empeora
+mucho cuando la lesión toca el borde de la foto. En PH2 validación, que es pequeño, no hay sesgo. El ISIC 2018
+de la sección 12 es test y no se usa para decidir.
+
+**Arreglos sin entrenar, fijados antes de probarlos:**
+
+- **A, dilatación según tamaño:** si el área predicha es al menos *t* (con *t* entre 0,10 y 0,15 de la foto),
+  la máscara se dilata en *k* veces su radio equivalente (con *k* entre 0,03, 0,06 y 0,10).
+- **B, contexto en los bordes:** antes de predecir se agrega a la foto un borde espejado del 15 % o del
+  30 % de cada lado, y después se recorta. B1 lo aplica siempre; B2, solo si la primera máscara toca el borde.
+
+**Regla.** Validación cruzada por paciente en las dos mitades de PAD validación (295 fotos, tres semillas): la
+configuración se elige en una mitad y se mide en la otra. Para adoptarla, el tercil grande debe mejorar con un
+límite inferior mayor que cero y el Dice total no puede bajar (límite inferior ≥ −0,005). En PH2 validación
+no puede bajar más de 0,005 de media. Si nada pasa, se propone un reentrenamiento.
