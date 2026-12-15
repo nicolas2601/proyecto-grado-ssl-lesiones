@@ -69,9 +69,9 @@ class Head(nn.Module):
         return self.net(x.float())[..., 0].topk(TOPK, 1).values.mean(1)
 
 
-def features(T, backbone, images, dev):
+def features(T, backbone, images, dev, store="cuda"):
     """Frozen patch tokens for a list of RGB arrays, letterboxed exactly as the segmenter does at inference."""
-    out = []
+    out = torch.empty((len(images), 1024, 1536), dtype=torch.float16, device=store)  # preallocated: cat would need twice the memory
     for i in range(0, len(images), 16):
         xs = []
         for a in images[i:i + 16]:
@@ -82,8 +82,8 @@ def features(T, backbone, images, dev):
             f = backbone.get_intermediate_layers(torch.stack(xs).to(dev), LAYERS)
         f = torch.cat([t[0] if isinstance(t, tuple) else t for t in f], -1)
         assert f.shape[1:] == (1024, 1536), f.shape
-        out.append(f.to(torch.float16))
-    return torch.cat(out)
+        out[i:i + 16] = f.to(torch.float16)
+    return out
 
 
 def auc(score, y):
@@ -121,7 +121,7 @@ def main():
                       np.zeros((r.side, r.side), bool)) for r in nv[nv.clean].itertuples()]}
     if SMOKE:
         sets = {k: v[:6] for k, v in sets.items()}
-    xv = {k: features(T, loc.backbone, [c[2] for c in v], dev) for k, v in sets.items()}
+    xv = {k: features(T, loc.backbone, [c[2] for c in v], dev, "cpu") for k, v in sets.items()}
     kinds, rows = np.array([j[0] for j in jc]), []
     for s in SEEDS:
         torch.manual_seed(s)
@@ -138,7 +138,7 @@ def main():
 
         def score(x):
             with torch.no_grad():
-                return torch.cat([head(b) for b in x.split(64)]).cpu().numpy()
+                return torch.cat([head(b.to(dev)) for b in x.split(64)]).cpu().numpy()
         loc.head.load_state_dict(torch.load(B / f"dpt/loc/runs/L/seed_{s}/best.pt", map_location="cpu", weights_only=True)["head"])
         loc.eval()
 
