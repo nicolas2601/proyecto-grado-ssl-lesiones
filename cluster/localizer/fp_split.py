@@ -1,5 +1,5 @@
 """Where do wrongly marked pixels live: separate regions or the lesion border? Validation and DDI masks."""
-import json,glob,numpy as np,pandas as pd
+import numpy as np,pandas as pd
 from pathlib import Path
 from PIL import Image
 from scipy import ndimage

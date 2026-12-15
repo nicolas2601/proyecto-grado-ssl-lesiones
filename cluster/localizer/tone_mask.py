@@ -1,5 +1,5 @@
 """How much does the mask change the skin-tone estimate, and how much lesion would be recoloured as skin? No test rows."""
-import json,sys,numpy as np,pandas as pd,torch
+import json,sys,numpy as np,pandas as pd
 from pathlib import Path
 from PIL import Image
 B=Path("/home/jovyan/work/nnunet_baseline_v1");sys.path[:0]=[str(B/"repo/src"),str(B/"dpt/models")]

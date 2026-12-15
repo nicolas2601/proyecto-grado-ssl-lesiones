@@ -223,3 +223,24 @@ clínicas alejadas con máscara.
 **Flujo resultante, sin máscara de referencia:** localizador sobre la foto completa → recorte de la región
 principal → DPT del artículo → segundo recorte → DPT del artículo. Son unas cuatro inferencias por foto. El
 filtro de presencia E1 no se probó sobre este flujo.
+
+## 10. Pendiente: segundo banco externo (anotado el 2026-12-14, a pedido de María Paula)
+
+Sin un segundo banco no se puede citar en el artículo la mejora del encuadre automático ni la del
+localizador: DDI ya se usó para desarrollarlos. Se posterga para trabajar primero el borde de la
+segmentación.
+
+**Requisitos del banco:**
+
+- Fotos clínicas tomadas de lejos, no dermatoscopia, en las que la lesión ocupe poco de la imagen.
+- Máscara de lesión por imagen, idealmente hecha por dermatología.
+- Sin solapamiento con PAD, ISIC ni DDI; agrupación por paciente si existe.
+- Licencia que permita evaluar y publicar cifras. Fototipo anotado, si es posible, para seguir la lectura
+  por tono.
+
+**Estado conocido, sin verificar todavía:** Dermofit es pago (memoria del proyecto); FEDD solo anota DDI.
+No se buscaron otras fuentes.
+
+**Al encontrarlo:** correr una sola vez, con la regla fijada antes, el flujo completo (localizador L1 →
+V3) contra la foto completa y contra V3 sin localizador, con el piso de la elipse y la lectura por
+tamaño y por fototipo.
