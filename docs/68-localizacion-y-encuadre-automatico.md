@@ -170,3 +170,56 @@ foto clínica corresponde usar las máscaras del DPT.
 
 Códigos: `cluster/localizer/fp_split.py` y `tone_mask.py`. Datos por foto en UNABIA, `audit/tone_mask.csv`,
 sha256 `6e157252314566be9f10a1d68cbe22890bafc009bff14ab46f2a05be0c0d7d78`.
+
+## 9. Resultado del localizador (2026-12-14)
+
+Tres entrenamientos completos (semillas 42, 43 y 44; 15 épocas; unos 12 minutos cada uno). Puntos de control,
+sha256: `c22af19c…3923`, `52b8448e…c0c7`, `31f660ac…d5d5`. Datos por foto en UNABIA, `dpt/loc/eval_*.csv`:
+simuladas `f31faf29…69cd`, PAD `e6dc0a3e…2a42`, DDI `9b60b851…ff02d21`.
+
+**Elección sin DDI (regla 1).** Dice tras V3 con cada primera pasada; L0 es el localizador solo, sin recortar:
+
+| | Simuladas, validación (n = 300) | PAD validación (n = 295), contra V3 |
+|---|---|---|
+| V3 (DPT del artículo) | 0,465 | — |
+| **L1** | **0,778** | +0,003 [−0,003; +0,009] |
+| L2 | 0,753 | +0,004 [+0,001; +0,008] |
+| L0, descriptivo | 0,810 | +0,000 |
+
+Se eligió L1: supera a V3 en las simuladas por más de 0,005 sobre L2 y no daña PAD.
+
+**DDI, una sola corrida (regla 2), 333 fotos completas:**
+
+| | Foto completa | V3 | **L1** | L0 | Encuadre asistido |
+|---|---|---|---|---|---|
+| **Dice** | 0,585 | 0,737 | **0,763** | 0,654 | 0,823 |
+| Lesiones chicas | 0,332 | 0,571 | 0,645 | 0,464 | — |
+| Medianas | 0,619 | 0,785 | 0,788 | 0,681 | — |
+| Grandes | 0,804 | 0,856 | 0,856 | 0,817 | — |
+| Fototipo I–II | 0,563 | 0,709 | 0,721 | 0,598 | 0,784 |
+| Fototipo III–IV | 0,588 | 0,765 | 0,796 | 0,672 | 0,845 |
+| Fototipo V–VI | 0,603 | 0,732 | 0,765 | 0,689 | 0,834 |
+| Malignas (n = 53) | 0,650 | 0,744 | 0,743 | 0,661 | — |
+| Lesiones sin tocar en las tres semillas | 10 | 14 | **8** | 3 | — |
+
+L1 − V3: **+0,026 [+0,010; +0,042]**, y las lesiones sin tocar bajan de 14 a 8. **Pasa: se adopta L1.** Con
+L1, el encuadre automático recupera el 75 % de la distancia entre la foto completa y el encuadre asistido.
+El V3 de esta corrida (0,737) reproduce el promedio ponderado de las dos mitades de la sección 6.
+
+**Lecturas.**
+
+- La mejora está en las lesiones chicas (+0,074); en las grandes no cambia.
+- En las malignas no mejora (0,743 contra 0,744). Con 53 casos no se puede descartar ni confirmar un efecto.
+- El localizador solo (L0) acierta dónde está la lesión, con apenas 3 sin tocar, pero delimita mal en
+  fotos reales: 0,654. En las simuladas daba 0,810. La simulación enseña a encontrar; el contorno lo sigue
+  haciendo bien el DPT del artículo sobre el recorte.
+- La diferencia entre simuladas y reales (0,810 contra 0,654 para L0) muestra que la simulación todavía no
+  reproduce bien una foto alejada real.
+
+**Límite principal.** DDI ya se había usado para elegir V3 y motivó este localizador. Es evidencia de
+desarrollo avanzado, no una confirmación independiente. Para el artículo hace falta otra fuente de fotos
+clínicas alejadas con máscara.
+
+**Flujo resultante, sin máscara de referencia:** localizador sobre la foto completa → recorte de la región
+principal → DPT del artículo → segundo recorte → DPT del artículo. Son unas cuatro inferencias por foto. El
+filtro de presencia E1 no se probó sobre este flujo.
