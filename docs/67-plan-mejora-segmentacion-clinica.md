@@ -451,3 +451,30 @@ de la sección 12 es test y no se usa para decidir.
 configuración se elige en una mitad y se mide en la otra. Para adoptarla, el tercil grande debe mejorar con un
 límite inferior mayor que cero y el Dice total no puede bajar (límite inferior ≥ −0,005). En PH2 validación
 no puede bajar más de 0,005 de media. Si nada pasa, se propone un reentrenamiento.
+
+**Resultado de A y B: ninguno pasa** (`cluster/localizer/large_fix.py`). La mejor configuración, elegida en
+ambas mitades, fue A con t = 0,15 y k = 0,03. Con validación cruzada da −0,001 [−0,002; −0,000] en el total y
++0,000 [−0,003; +0,003] en el tercil grande. El espejado hace mucho daño (B1: 0,601 contra 0,774), porque
+duplica la lesión. Dilatar tampoco sirve: entre las máscaras grandes hay muchas que ya se pasan de tamaño.
+
+### 13b. Reentrenamiento con vistas completas (fijado el 2026-12-15, antes de entrenar)
+
+**Causa probable.** El entrenamiento agranda cada foto con un lado mayor de 336 a 605 px, elegido al azar, y
+recorta 392 × 392. El recorte cubre la foto entera solo cuando el lado mayor queda en 392 o menos, es decir, en
+el 21 % de los casos. Al predecir, en cambio, la foto entra completa. El modelo casi nunca ve una lesión
+grande con todo su contorno a la escala con la que se usa.
+
+**Brazo F.** Es el brazo C (mismo lote base, semillas 42 a 44, duración y elección de punto de control),
+más dos vistas completas por paso con peso 0,5. Cada vista es una foto clínica de entrenamiento escalada
+para que su lado mayor mida 392, con giros, relleno ignorado y la fotometría suave de siempre. Código:
+`cluster/localizer/train_fullview.py`.
+
+**Regla.** Contraste pareado F − C en validación, promediando las tres semillas, con bootstrap por paciente
+(10.000, semilla 20261215). Se adopta si se cumplen las cuatro condiciones:
+
+1. En el tercil grande de PAD, el límite inferior de la diferencia es mayor que 0.
+2. En el Dice total de PAD, el límite inferior es al menos −0,005.
+3. En el tercil chico, la media no baja más de 0,01.
+4. En PH2 validación, la media no baja más de 0,005.
+
+Se informa además la razón de área por tercil. Ningún resultado de test interviene en la decisión.
