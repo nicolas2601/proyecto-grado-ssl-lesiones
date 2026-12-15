@@ -297,3 +297,17 @@ píxel ahí, la salida queda vacía.
 
 Si pasan los tres, el filtro queda como **candidato** para el segundo banco: las fotos simuladas no
 alcanzan para adoptarlo. Si falla alguno, se descarta sobre este flujo.
+
+**Resultado (2026-12-15).** Datos por foto en UNABIA, `dpt/loc/gate_pipeline.csv`, sha256 `b12324c9d5f57149172be6e7e2d2ec2842ba49fca5ac8946cc9c604a7a109a0d`.
+
+| Conjunto | Sin filtro | Con filtro | Diferencia [IC95] |
+|---|---|---|---|
+| Simuladas sin lesión, con alguna salida | 37,7 % | 37,1 % | −0,6 [−1,0; −0,1] puntos |
+| Simuladas con lesión, vaciadas | — | 1 de 300 (límite 1,6 %) | Dice −0,0001 |
+| PAD validación, vaciadas | — | 0 de 295 (límite 1,0 %) | Dice 0,0000 |
+
+**Pasa la regla, pero el efecto es despreciable: no se lleva al segundo banco.** El filtro casi no actúa,
+porque el flujo ya recortó la región que más se parece a una lesión y E1 la confirma. El problema real es otro:
+el flujo con localizador marca algo en el 38 % de las fotos simuladas sin lesión. Resolver la presencia en
+fotos alejadas requiere un detector de presencia a nivel de foto, entrenado con fotos alejadas sin lesión, y
+no un filtro sobre el recorte. Las fotos simuladas no reemplazan a las reales.
