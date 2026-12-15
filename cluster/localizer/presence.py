@@ -1,6 +1,7 @@
 """Photo-level lesion presence detector on frozen DINOv2 patches (docs/68 section 13). No DDI, no test rows."""
 import random
 import sys
+from concurrent.futures import ProcessPoolExecutor
 from multiprocessing import get_context
 from pathlib import Path
 
@@ -109,8 +110,8 @@ def main():
     jt, yt = jobs(part(tr, False), part(negs, False), n_tr, 1)
     jc, yc = jobs(part(tr, True), part(negs, True), n_cal, 2)
     assert not {r["patient_id"] for r in part(tr, False)} & set(va.patient_id)
-    with get_context("spawn").Pool(6) as pool:
-        it, ic = pool.map(render, jt, chunksize=8), pool.map(render, jc, chunksize=8)
+    with ProcessPoolExecutor(6, mp_context=get_context("spawn")) as pool:  # Pool needs signals, denied on UNABIA
+        it, ic = list(pool.map(render, jt, chunksize=8)), list(pool.map(render, jc, chunksize=8))
     print("rendered", len(it), len(ic), "positives", yt.mean().item(), yc.mean().item(), flush=True)
     loc = T.build_tisage_dpt(Path(a.tisage), Path(a.weights), dev)
     loc.eval()
