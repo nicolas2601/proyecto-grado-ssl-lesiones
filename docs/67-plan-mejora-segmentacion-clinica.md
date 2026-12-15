@@ -361,6 +361,9 @@ DPT del artículo, tres semillas, 295 fotos. Códigos: `cluster/localizer/border
 Parte de las probabilidades se calculó en CPU porque un primer intento sin CUDA no se pudo detener; CPU
 y GPU difieren en menos de 0,0002 de Dice.
 
+**Corrección (2026-12-15): los terciles de esta sección se armaron con el área de la referencia, y eso exagera
+el sesgo por tamaño. Ver la sección 13c antes de citar estas cifras.**
+
 **Dónde está el error (medianas por tercil de tamaño real):**
 
 | | Chicas | Medianas | Grandes |
@@ -524,3 +527,48 @@ generadas en la sección 13f del doc 66. Es una lectura descriptiva sobre test: 
 2. *E2.* Razón área predicha / referencia en ISIC 2018 y en PAD validación, con los terciles armados de dos
    formas: por el área de la referencia (como hasta ahora) y por la media geométrica de predicción y
    referencia, que no favorece a ninguna. Si la tendencia desaparece con la segunda, era un artefacto.
+
+**Resultado (2026-12-15).** 2.250 imágenes de IMA++ con dos o más anotadores y 4.822 máscaras humanas; 998 están
+también en ISIC 2018. Código: `cluster/localizer/annotators.py`. Datos en UNABIA, `audit/annotators.csv`, sha256
+`1da942a01396d6172d44ce2dc3ad48a29aecc51538822a406c515d48870c5402`.
+
+**E2. En PAD el sesgo por tamaño era sobre todo un artefacto de cómo se agruparon las lesiones.** Razón mediana
+entre área predicha y referencia:
+
+| Banco | Terciles armados por | Chicas | Medianas | Grandes |
+|---|---|---|---|---|
+| PAD validación | la referencia (como en la sección 12) | 1,26 | 1,01 | 0,87 |
+| PAD validación | media geométrica | 1,10 | 1,01 | 0,95 |
+| PAD validación | la predicción | 0,99 | 1,04 | 1,03 |
+| ISIC 2018 | la referencia | 1,05 | 0,89 | 0,83 |
+| ISIC 2018 | media geométrica | 1,02 | 0,89 | 0,85 |
+| ISIC 2018 | la predicción | 1,00 | 0,89 | 0,88 |
+
+En PAD la tendencia casi desaparece con una agrupación neutral: queda cerca de un 10 % de más en las chicas y
+un 5 % de menos en las grandes. Las secciones 12 y 13 leyeron como error del modelo algo que en su mayor parte
+era error de la referencia, seleccionado por la forma de agrupar. En ISIC 2018, en cambio, el faltante persiste con
+las tres agrupaciones: es real, de 11 a 15 % en las medianas y grandes.
+
+**E1. Variación humana en las lesiones grandes de IMA++.** Área de cada uno contra la mediana de los demás:
+
+| | P25 | Mediana | P75 |
+|---|---|---|---|
+| Anotadores, todas las imágenes | 0,82 | 1,00 | 1,23 |
+| Anotadores, solo las imágenes de ISIC 2018 | 0,86 | 1,00 | 1,17 |
+| Máscara oficial de ISIC 2018 | 0,95 | 1,09 | 1,25 |
+| DPT | 0,73 | **0,86** | 0,95 |
+
+Según la regla fijada, el DPT **cae dentro** de la variación humana (0,86 en [0,82; 1,23]). Pero el margen es
+mínimo: en las mismas imágenes de ISIC 2018 queda justo en el borde (0,857 contra 0,862). Además, la dirección es
+sistemática: en el 64 % de las grandes el DPT marca menos que todos los anotadores. El tamaño de la
+diferencia es humano; su dirección constante, no.
+
+**De dónde puede venir en ISIC.** La herramienta de trazado cambia el área: contra los demás anotadores, el
+trazado manual (T1) da 1,14, el relleno semiautomático (T2) 0,86 y el automático aceptado por un experto (T3)
+0,95. La máscara oficial de ISIC 2018 tira a holgada (1,09). El DPT aprendió dermatoscopia con PH2, donde no
+tiene sesgo (1,00, sección 13). Es coherente con que haya aprendido un criterio de contorno más ajustado que el
+de ISIC 2018, pero no se probó.
+
+**Decisión: no se corrige el modelo por las lesiones grandes.** En foto clínica casi no hay sesgo que
+corregir. En ISIC 2018 el desajuste tiene tamaño de convención de trazado; llevar el modelo hacia ese banco
+sería ajustarlo al test.
