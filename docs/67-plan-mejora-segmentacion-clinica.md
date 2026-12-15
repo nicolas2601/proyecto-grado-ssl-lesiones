@@ -499,3 +499,28 @@ expertos, tracen holgado el contorno de las lesiones grandes. El faltante es jus
 junto al contorno, con probabilidad intermedia. Para separarlo, el paso siguiente es medir cuánto difieren
 entre sí los anotadores de IMA++ en el área de lesiones grandes: si difieren un 15 %, el sesgo cabe dentro de
 la variación humana. No se recomienda seguir reentrenando hasta medir eso.
+
+### 13c. ¿El faltante cabe en la variación entre anotadores? (fijado el 2026-12-15, antes de calcular)
+
+**Dos explicaciones a medir**, además de un defecto del modelo:
+
+- **E1, variación humana.** Los anotadores difieren entre sí en el área de las lesiones grandes tanto como el
+  modelo difiere de la referencia.
+- **E2, artefacto de agrupar por la referencia.** Los terciles se armaron con el área de la propia referencia.
+  Si esa área tiene error, en el tercil grande se acumulan las trazadas de más y en el chico las trazadas de
+  menos (regresión a la media). Eso solo produce una razón menor que 1 en las grandes y mayor que 1 en
+  las chicas, sin ningún defecto del modelo.
+
+**Datos.** Máscaras humanas de IMA++ (se excluyen los consensos automáticos `ST` y `MV`) en imágenes con dos o
+más anotadores. Para el modelo, las imágenes que también están en ISIC 2018, con las máscaras del DPT ya
+generadas en la sección 13f del doc 66. Es una lectura descriptiva sobre test: no elige ni ajusta nada.
+
+**Medidas.**
+
+1. *E1.* Razón entre el área de cada anotador y la mediana de los **otros** anotadores de esa imagen, en el
+   tercil de mayor área mediana. La misma razón para el DPT contra la mediana de todos los humanos. El
+   sesgo cabe en la variación humana si la mediana del DPT cae dentro del rango intercuartílico de los
+   anotadores.
+2. *E2.* Razón área predicha / referencia en ISIC 2018 y en PAD validación, con los terciles armados de dos
+   formas: por el área de la referencia (como hasta ahora) y por la media geométrica de predicción y
+   referencia, que no favorece a ninguna. Si la tendencia desaparece con la segunda, era un artefacto.
