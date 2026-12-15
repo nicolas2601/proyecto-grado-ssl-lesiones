@@ -238,8 +238,18 @@ segmentación.
 - Licencia que permita evaluar y publicar cifras. Fototipo anotado, si es posible, para seguir la lectura
   por tono.
 
-**Estado conocido, sin verificar todavía:** Dermofit es pago (memoria del proyecto); FEDD solo anota DDI.
-No se buscaron otras fuentes.
+**Búsqueda inicial (2026-12-15).** Ninguna cumple todo todavía:
+
+| Candidato | Qué tiene | Problema |
+|---|---|---|
+| Waterloo VIP (DermIS y DermQuest) | Fotos clínicas de cámara común con segmentación manual | Los dos enlaces de descarga de la página del grupo redirigen a HTML: no se pudieron bajar. Hay que buscar un espejo o escribir al grupo. Licencia de las imágenes sin aclarar |
+| Dermofit | 1.300 fotos con máscara | Pago; condiciones de toma estandarizadas |
+| MED-NODE (Groningen) | 170 fotos clínicas | No se confirmó que traiga máscaras |
+| Psoriasis de seis atlas (arXiv 2510.06655) | 754 fotos con máscara revisada por dermatología y fototipo | Placas difusas, otra tarea; publicación de los datos sin confirmar |
+| Fitzpatrick17k, SCIN, SLICE-3D | Muchas fotos clínicas | Sin máscaras |
+
+Opción realista si no aparece un banco: anotar nosotros un conjunto chico de fotos alejadas de una fuente
+con licencia, con el mismo paquete de reanotación de P2.
 
 **Al encontrarlo:** correr una sola vez, con la regla fijada antes, el flujo completo (localizador L1 →
 V3) contra la foto completa y contra V3 sin localizador, con el piso de la elipse y la lectura por

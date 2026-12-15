@@ -354,3 +354,43 @@ el 3 %. No se usa el filtro sobre fotos sin encuadrar.
 - Ninguna silenciada fue maligna (0 de 53), pero con 53 casos el error real podría llegar al 5,5 %.
 - La mayoría de las silenciadas son nevos (6 de 10 en C y 7 de 11 en el DPT del artículo).
 - Los recortes sin lesión los revisó una sola persona no dermatóloga (el asistente), antes de predecir.
+
+## 12. Diagnóstico del borde (2026-12-15, solo validación de PAD, sin entrenar)
+
+DPT del artículo, tres semillas, 295 fotos. Códigos: `cluster/localizer/border_diag.py` y `border_fix.py`.
+Parte de las probabilidades se calculó en CPU porque un primer intento sin CUDA no se pudo detener; CPU
+y GPU difieren en menos de 0,0002 de Dice.
+
+**Dónde está el error (medianas por tercil de tamaño real):**
+
+| | Chicas | Medianas | Grandes |
+|---|---|---|---|
+| Dice | 0,790 | 0,858 | 0,835 |
+| Área predicha / área real | **1,24** | 1,01 | **0,85** |
+| Exceso, como fracción de la lesión | 0,31 | 0,10 | 0,04 |
+| Faltante, como fracción de la lesión | 0,03 | 0,11 | 0,19 |
+| Contorno dentro del 10 % del radio (NSD) | 0,34 | 0,50 | 0,47 |
+
+Son dos errores opuestos: las chicas se marcan más grandes, con el exceso casi todo a menos de un 30 % del
+radio, y las grandes quedan cortas.
+
+**Arreglos sin entrenar, validación cruzada por paciente en dos mitades:**
+
+| Arreglo | Ganancia [IC95] |
+|---|---|
+| Umbral global y promedio con la foto espejada | +0,001 [−0,000; +0,003] |
+| Umbral distinto según el área predicha | −0,002 [−0,006; +0,001] |
+| Mayor resolución de entrada (560 o 672 px) | −0,001 [−0,004; +0,001] |
+
+Ninguno sirve. Con los anteriores (dos pasos, región mayor y LCC), se agotan los arreglos de posproceso.
+
+**El mismo sesgo aparece en nnU-Net** (N-FULL, tres repeticiones), con otra arquitectura y otro
+entrenamiento: chicas 1,17, medianas 1,01 y grandes 0,85. Foto por foto, la razón de área de los dos
+modelos correlaciona 0,79 (Spearman). El sesgo no es propio del DPT. Viene de los datos de entrenamiento o
+de cómo se trazaron las máscaras de referencia: por ejemplo, contornos ajustados en lesiones chicas y
+holgados en las grandes.
+
+**Decisión: no se reentrena por el borde todavía.** Ajustar el modelo a estas máscaras podría solo copiar
+esa convención de trazado. P2, la reanotación a ciegas por dermatología, es la prueba que separa un error
+del modelo de una referencia dudosa. Si dermatología traza como el modelo, el borde ya está bien. Si
+traza como la referencia, se justifica entrenar con una pérdida de contorno, con P2 como evaluación.
