@@ -1,0 +1,130 @@
+{
+ "MED": {
+  "n": 170,
+  "base_per_seed": [
+   170,
+   170,
+   170
+  ],
+  "post_per_seed": [
+   170,
+   170,
+   170
+  ],
+  "rejected_per_seed": [
+   0,
+   0,
+   0
+  ],
+  "any_reject": 0,
+  "base_empty_any": 0,
+  "post_empty_any": 0,
+  "base_empty_all": 0,
+  "post_empty_all": 0,
+  "lost_any": 0,
+  "lost_upper95": 0.017467595939292715,
+  "before": 1.0,
+  "after": 1.0,
+  "delta": 0.0,
+  "ci": [
+   0.0,
+   0.0
+  ]
+ },
+ "melanoma": {
+  "n": 70,
+  "base_per_seed": [
+   70,
+   70,
+   70
+  ],
+  "post_per_seed": [
+   70,
+   70,
+   70
+  ],
+  "rejected_per_seed": [
+   0,
+   0,
+   0
+  ],
+  "any_reject": 0,
+  "base_empty_any": 0,
+  "post_empty_any": 0,
+  "base_empty_all": 0,
+  "post_empty_all": 0,
+  "lost_any": 0,
+  "lost_upper95": 0.04189334406688858,
+  "before": 1.0,
+  "after": 1.0,
+  "delta": 0.0,
+  "ci": [
+   0.0,
+   0.0
+  ]
+ },
+ "naevus": {
+  "n": 100,
+  "base_per_seed": [
+   100,
+   100,
+   100
+  ],
+  "post_per_seed": [
+   100,
+   100,
+   100
+  ],
+  "rejected_per_seed": [
+   0,
+   0,
+   0
+  ],
+  "any_reject": 0,
+  "base_empty_any": 0,
+  "post_empty_any": 0,
+  "base_empty_all": 0,
+  "post_empty_all": 0,
+  "lost_any": 0,
+  "lost_upper95": 0.029513049607039925,
+  "before": 1.0,
+  "after": 1.0,
+  "delta": 0.0,
+  "ci": [
+   0.0,
+   0.0
+  ]
+ },
+ "normal": {
+  "n": 99,
+  "base_per_seed": [
+   23,
+   23,
+   27
+  ],
+  "post_per_seed": [
+   19,
+   22,
+   23
+  ],
+  "rejected_per_seed": [
+   46,
+   42,
+   51
+  ],
+  "any_reject": 61,
+  "base_empty_any": 82,
+  "post_empty_any": 83,
+  "base_empty_all": 68,
+  "post_empty_all": 72,
+  "lost_any": 7,
+  "lost_upper95": 0.12870460304827241,
+  "before": 0.24579124579124578,
+  "after": 0.21548821548821548,
+  "delta": -0.030303030303030297,
+  "ci": [
+   -0.05387205387205388,
+   -0.010101010101010102
+  ]
+ }
+}

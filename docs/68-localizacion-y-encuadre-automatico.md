@@ -426,3 +426,58 @@ Descriptivo: V3, NSD con tolerancia del 10 % del radio, melanoma y no melanoma, 
 
 **Qué no puede probar.** Si las lesiones ocupan mucho de la foto, no confirma el encuadre en fotos alejadas. Son
 fotos de atlas, sin paciente ni fototipo, y la ficha no dice quién trazó las máscaras. Se corre una sola vez.
+
+**Waterloo: no se usa (2026-12-15).** El archivo llegó íntegro y trae 206 pares, pero **las fotos tienen el
+contorno de referencia dibujado encima en azul** y no incluye las originales. El modelo vería la respuesta. Borrar
+la línea tampoco sirve, porque deja una marca justo en el borde que se quiere medir. No se corrió ninguna
+predicción. Se retoma solo si aparecen las fotos originales.
+
+## 16. Detector P1 en fotos reales: MED-NODE y MCSI (2026-12-15)
+
+Protocolo y código de ChatGPT, fijados antes de predecir (`p1-externo-20261215`; sha256 del código
+`1393d0a2…4c71`, del protocolo `19f32bea…1d8e`) y corridos sin cambios en UNABIA. Copia en
+`cluster/localizer/presence_external.py`, con dos retoques de lint que no cambian el cálculo. Resumen en
+`resultados/segmentacion/v8/presence_external_20261215/summary.json`. Sin coincidencias con PAD, PH2, ISIC 2018 ni DDI por huella exacta o
+perceptual; se excluyó un duplicado interno de MCSI.
+
+| Banco | Fotos | Con salida, sin P1 | Con salida, con P1 | Lectura |
+|---|---|---|---|---|
+| **MED-NODE, todas con lesión** | 170 | 100 % | 100 % | **0 borradas** (límite 1,7 %) |
+| — melanoma | 70 | 100 % | 100 % | 0 borradas (límite 4,2 %) |
+| — nevo | 100 | 100 % | 100 % | 0 borradas (límite 3,0 %) |
+| **MCSI, recortes de piel sana** | 99 | 24,6 % | 21,5 % | −3,0 puntos [−5,4; −1,0] |
+
+- **Es seguro en estas fotos:** no vació ninguna lesión. Son fotos cercanas, donde detectar es fácil.
+- **El beneficio real es chico:** quita cerca de una de cada ocho salidas falsas. Es menos que en las simuladas.
+- Una salida no vacía no prueba que marque la lesión correcta: ninguno de los dos bancos trae máscara.
+- El umbral no se tocó. P1 sigue sin adoptarse.
+
+## 17. MoleMapper: regla (fijada el 2026-12-15, antes de bajar fotos)
+
+Solo se vieron la descripción de las tablas y los nombres de algunos archivos. Acceso concedido a la cuenta de
+María Paula. Los términos prohíben redistribuir los datos y piden medidas de seguridad, así que **se procesan en
+su portátil**, no en UNABIA, y en el repositorio solo entran cifras agregadas. Cita obligatoria: Petrie et al.,
+doi 10.7303/syn51520810.
+
+**Datos.** Las fotos de zona disponibles (cerca de 1.000) que tengan al menos un lunar registrado con coordenadas
+válidas, y 1.000 recortes de piel cercana, elegidos al azar (semilla 20261215) antes de mirarlos. Agrupación por
+participante. Primero se verifica en 20 fotos, sin predecir, que las coordenadas caigan sobre lunares; esas 20 no
+entran en el análisis. Si las coordenadas no calzan, se informa solo la parte de presencia.
+
+**Modelos congelados**, semillas 42 a 44: DPT del artículo, V3, L1 → V3 y P1 con su umbral original.
+
+**Preguntas.**
+
+1. *Seguridad de P1:* fotos de zona con lunar cuya salida P1 vacía en al menos una semilla. Pasa si el límite
+   superior exacto (unilateral 95 %) no supera el 3 %, por foto y por participante.
+2. *Beneficio de P1:* recortes de piel con alguna salida, antes y después. Pasa si baja al menos 10 puntos y el
+   límite superior del intervalo es menor que cero, la misma exigencia de la sección 13.
+3. *Localización:* fotos donde la salida toca el cuadro de al menos un lunar registrado. Se confirma L1 si
+   (L1 → V3) − V3 tiene límite inferior mayor que cero. Como una máscara enorme acertaría siempre, se informa
+   también el área marcada y el acierto por azar, calculado con la misma máscara espejada.
+
+Bootstrap por participante, 10.000 remuestreos, semilla 20261215. Una sola corrida.
+
+**Límites.** Los lunares los marcó cada usuario: puede haber otros sin registrar, y marcar uno de esos no es un
+error demostrado. Los recortes de piel no están certificados como sanos. No hay contornos, así que no se calcula
+Dice, ni diagnóstico para evaluar malignidad.
