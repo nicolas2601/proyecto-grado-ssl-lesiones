@@ -390,6 +390,31 @@ modelos correlaciona 0,79 (Spearman). El sesgo no es propio del DPT. Viene de lo
 de cómo se trazaron las máscaras de referencia: por ejemplo, contornos ajustados en lesiones chicas y
 holgados en las grandes.
 
+**Origen de las máscaras de PAD (verificado el 2026-12-15).** Hay dos juegos distintos y no hay que mezclarlos:
+
+| Juego | Quién lo hizo | Para qué se usa | Evidencia |
+|---|---|---|---|
+| Zenodo 16535327 | Estudiantes de primer año de ciencia de datos de la Universidad IT de Copenhague, a mano y con supervisión docente (Pedersen et al., 2025; CC BY 4.0) | **Referencia** del DPT unificado y de nnU-Net: entrenamiento, validación y test clínico | API de Zenodo; MD5 del ZIP `d7b5458e…`; la columna `mask_path` de `pad_ufes_full_audit.csv` apunta a `zenodo_masks/lesion_masks` |
+| Teacher 026 | Nuestro segmentador semisupervisado | Máscaras del brazo tonal (`pad_adapt`), no la referencia de segmentación | `masks.pad_adapt.jsonl`, `producer = dermlip_slic_v8:abl026…` |
+
+El Dice clínico se mide contra anotaciones humanas no expertas, no contra la salida de nuestro segmentador.
+
+**¿El sesgo por tamaño aparece con máscaras de expertos?** Razón mediana entre el área predicha y la real,
+por tercil de tamaño, en el test (las tres corridas de cada modelo promediadas):
+
+| | Chicas | Medianas | Grandes |
+|---|---|---|---|
+| DPT, ISIC 2018 (máscaras expertas, n = 2.594) | 1,05 | 0,89 | 0,83 |
+| nnU-Net, ISIC 2018 | 0,99 | 0,90 | 0,77 |
+| DPT, PAD test (máscaras de estudiantes, n = 313) | 1,38 | 1,09 | 0,90 |
+| nnU-Net, PAD test | 1,43 | 1,07 | 0,85 |
+
+- **Quedarse cortos en lesiones grandes aparece también con máscaras expertas.** Es un comportamiento de
+  los modelos, no un artefacto de la referencia de PAD.
+- **Agrandar las chicas aparece solo en PAD.** Puede venir de que los estudiantes trazaron ajustado en
+  lesiones chicas o de que la foto clínica es más difícil. Con estos datos no se puede separar; los
+  terciles tampoco son comparables, porque las lesiones de ISIC son mucho más grandes.
+
 **Decisión: no se reentrena por el borde todavía.** Ajustar el modelo a estas máscaras podría solo copiar
 esa convención de trazado. P2, la reanotación a ciegas por dermatología, es la prueba que separa un error
 del modelo de una referencia dudosa. Si dermatología traza como el modelo, el borde ya está bien. Si
