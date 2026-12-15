@@ -373,3 +373,27 @@ hayan participado.
 **Decisión.** Se deja de ajustar con fotos simuladas. Cada vuelta más sobre las mismas 300 fotos vale menos, y
 la sección 9 ya mostró que la simulación no reproduce una foto alejada real. El detector queda guardado para
 evaluarlo en el segundo banco, con el umbral fijado antes de abrirlo.
+
+## 14. Segundo banco: candidatos verificados (2026-12-15)
+
+Reemplaza la tabla de la sección 10. Reúne lo que encontró ChatGPT y lo que se verificó hoy en cada fuente. No se
+descargó ninguna imagen ni se corrió ninguna predicción.
+
+| Banco | Qué trae | Máscaras | Acceso | Para qué sirve |
+|---|---|---|---|---|
+| **DermaVQA-DAS** (Microsoft y Universidad de Washington, arXiv 2512.24340) | 2.945 fotos de 998 consultas, tomadas por pacientes | 8.864, tres por foto, de anotadores médicos | Fotos en OSF `72rp3` (1,1 GB, CC BY 4.0). Las máscaras **no** aparecen en OSF: la página de la tarea remite a AI4MediaBench, competencia 62 | **Encuadre automático y localizador.** Es el que más se parece al uso real |
+| **Waterloo** (DermIS y DermQuest) | 206 fotos clínicas: 69 y 137 | Sí, de referencia, según la ficha | Copia en Mendeley `bfmpbx432k`, 63 MB, CC BY 4.0, sha256 `a53525511cae…2513`. La licencia advierte sobre contenido de terceros | Segmentación clínica externa. Es probable que sean encuadres cercanos: falta medirlo |
+| MoleMapper (OHSU, Synapse `syn51520810`) | 1.000 fotos de contexto, 27.499 recortes de lunares y 7.305 de piel | No, solo el centro y el lado del recorte | Cuenta certificada y solicitud de uso | Localización y presencia, sin Dice |
+| MED-NODE (Groningen) | 170 fotos clínicas, 70 de melanoma | No | Público | Detector de presencia, solo el lado de la seguridad |
+| MCSI v2, clase sana (Zenodo 8360076) | 100 recortes de piel | No | CC BY 4.0 | Detector de presencia, solo el lado de las salidas falsas |
+| Dermofit (Edimburgo) | 1.300 fotos | Sí | 75 libras y aprobación institucional | Borde; encuadre focal |
+| MCR-SL v2 (Noruega, Zenodo 17306338) | 779 fotos clínicas de 60 personas | Sin verificar | Sin verificar | Pares de foto clínica y dermatoscopia |
+
+**Orden recomendado:** DermaVQA-DAS para el encuadre y Waterloo como segundo respaldo con máscara. En DermaVQA hay
+erupciones extensas y fotos con varias zonas, que no son el problema de una lesión focal. El subconjunto focal se
+fija con las máscaras, antes de predecir, y se informa también el total. Un banco abierto sin mirar sirve una sola
+vez: la regla se escribe antes de la primera predicción.
+
+**Piloto del detector P1 en fotos reales.** ChatGPT dejó fijado un protocolo con MED-NODE y MCSI, sin cambiar
+umbrales. A las 16:20 no había salidas ni procesos de ese piloto en UNABIA. No se repite desde esta sesión.
+

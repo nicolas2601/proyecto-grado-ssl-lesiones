@@ -572,3 +572,19 @@ de ISIC 2018, pero no se probó.
 **Decisión: no se corrige el modelo por las lesiones grandes.** En foto clínica casi no hay sesgo que
 corregir. En ISIC 2018 el desajuste tiene tamaño de convención de trazado; llevar el modelo hacia ese banco
 sería ajustarlo al test.
+
+**Correcciones tras una revisión independiente (2026-12-15).** Las señaló ChatGPT y se comprobaron sobre
+`audit/annotators.csv`:
+
+- **La mediana humana incluía una copia de la máscara oficial.** En las 389 imágenes grandes comunes con ISIC
+  2018, una de las máscaras de IMA++ es la misma que la oficial. Al sacarla, la razón del DPT contra los demás
+  anotadores pasa de 0,857 a **0,919**: el faltante frente a otros lectores es cercano al 8 %, no al 14 %.
+- **Había anotadores repetidos:** 74 pares de imagen y anotador, con 76 filas de más. Al resumirlos quedan 387
+  imágenes, con mediana 0,862 y 248 por debajo de todos los lectores. No cambia la lectura.
+- **Quedar dentro del rango entre anotadores no prueba equivalencia**, y la mayoría de esas imágenes tiene solo
+  dos lectores.
+- **La agrupación por media geométrica atenúa la tendencia de PAD, pero no demuestra que no haya sesgo**, porque
+  también depende de la predicción. Lo correcto es decir que los terciles por referencia lo exageran, no que
+  era un artefacto. Hace falta un tamaño medido por un lector independiente.
+
+La decisión no cambia: no se corrige el modelo por las lesiones grandes.
