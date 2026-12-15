@@ -397,3 +397,32 @@ vez: la regla se escribe antes de la primera predicción.
 **Piloto del detector P1 en fotos reales.** ChatGPT dejó fijado un protocolo con MED-NODE y MCSI, sin cambiar
 umbrales. A las 16:20 no había salidas ni procesos de ese piloto en UNABIA. No se repite desde esta sesión.
 
+
+## 15. Waterloo como banco externo: regla (fijada el 2026-12-15, antes de abrir el archivo)
+
+No se vio ninguna foto, máscara ni predicción de este banco. La descarga desde UNABIA falló porque Mendeley
+exige una verificación de navegador; la baja María Paula y se acepta solo si el sha256 es `a53525511cae…2513`.
+
+**Controles antes de predecir.** Contar fotos y máscaras (se esperan 206), verificar que cada máscara tenga el
+tamaño de su foto y lesión no vacía, y confirmar que sea la referencia y no la salida del método de la ficha
+(Filali). Buscar duplicados entre sí y contra PAD, PH2, ISIC 2018 y DDI, por huella exacta y perceptual. Los
+duplicados y las máscaras inválidas se excluyen y se informan. Si no se puede distinguir la referencia de la
+salida del método, el banco no se usa.
+
+**Modelos, sin cambios ni ajustes.** DPT del artículo (tres semillas) sobre la foto completa; V3; L1 → V3; y
+nnU-Net N-FULL (tres repeticiones) con las fotos chicas agrandadas a 512 px, como en la sección 13e del doc 66.
+Se agrega el piso de la elipse.
+
+**Preguntas, en orden.** Dice por foto, promedio de las corridas y bootstrap por foto (10.000, semilla
+20261215), porque no hay paciente:
+
+1. *Principal:* DPT − nnU-Net sobre la foto completa. Se confirma la ventaja externa si el límite inferior es
+   mayor que cero.
+2. *Encuadre, solo si se cumple la 1 o como lectura descriptiva:* (L1 → V3) − DPT sobre la foto completa. No daña
+   si el límite inferior es al menos −0,01; mejora si es mayor que cero.
+
+Descriptivo: V3, NSD con tolerancia del 10 % del radio, melanoma y no melanoma, DermIS y DermQuest por separado,
+área relativa de la lesión, y fotos con lesión que el detector P1 vaciaría con su umbral ya fijado.
+
+**Qué no puede probar.** Si las lesiones ocupan mucho de la foto, no confirma el encuadre en fotos alejadas. Son
+fotos de atlas, sin paciente ni fototipo, y la ficha no dice quién trazó las máscaras. Se corre una sola vez.
