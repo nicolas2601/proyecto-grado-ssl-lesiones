@@ -347,3 +347,29 @@ Referencia descriptiva **P0**, sin entrenar nada nuevo: la probabilidad máxima 
 calibrado igual. Su calibración es optimista, porque L1 ya vio a esos pacientes.
 
 **Límite.** Un resultado positivo solo habilita a probarlo en fotos reales alejadas. No se adopta con esto.
+
+**Resultado (2026-12-15): P1 no cumple la regla y no queda como candidato.** Tres semillas. Datos en UNABIA,
+`dpt/presence/presence.csv`, sha256 `2b6acb4ea90a068ddd845f19c7d44e42661988170072b974f6fa4c2e0f48fda1`.
+
+| Validación | Sin detector | Con P1 | Diferencia [IC95] |
+|---|---|---|---|
+| **Simuladas sin lesión, con alguna salida (n = 300)** | 37,7 % | 28,8 % | **−8,9 [−11,6; −6,2] puntos** |
+| Piel limpia real, con alguna salida (n = 172) | 19,6 % | 17,2 % | −2,3 [−4,0; −0,8] puntos |
+| Simuladas con lesión, vaciadas (n = 300) | — | 0 (límite 1,0 %) | Dice sin cambio |
+| PAD, vaciadas (n = 295) | — | 0 (límite 1,0 %) | Dice sin cambio |
+
+Pasan seguridad y calidad. Falla el beneficio: se exigían 10 puntos y bajó 8,9. P0, el localizador con umbral, no
+cambia nada (0,0 puntos).
+
+**Por qué quedó corto.** El detector separa bien (AUC de 0,98 entre simuladas con y sin lesión y de 0,99 entre PAD
+y piel limpia; P0 da de 0,91 a 0,93 y de 0,97 a 0,98). Lo que limita es el umbral: al conservar el 99 % en
+calibración, quedó fijado por las pocas lesiones más difíciles, y en validación conservó el 100 %.
+
+**Hipótesis para datos nuevos, no un resultado.** Con un umbral elegido mirando validación para conservar el
+98 % de las simuladas con lesión, las falsas salidas bajarían de 37,7 % a 16,6 %, conservando el 99,9 % de PAD.
+Esa cifra es optimista porque el umbral se eligió sobre los mismos datos. Para probarla hacen falta fotos que no
+hayan participado.
+
+**Decisión.** Se deja de ajustar con fotos simuladas. Cada vuelta más sobre las mismas 300 fotos vale menos, y
+la sección 9 ya mostró que la simulación no reproduce una foto alejada real. El detector queda guardado para
+evaluarlo en el segundo banco, con el umbral fijado antes de abrirlo.
