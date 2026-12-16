@@ -1,0 +1,10 @@
+seed 42
+seed 43
+seed 44
+simobj dice: L1 0.5332 LO 0.7375 diff +0.2043 [+0.1664; +0.2415] n=300
+simobj hit: L1 0.6578 LO 0.9144 diff +0.2567 [+0.2083; +0.3041] n=300
+simold dice: L1 0.7781 LO 0.7710 diff -0.0071 [-0.0216; +0.0063] n=300
+simold hit: L1 0.9567 LO 0.9544 diff -0.0022 [-0.0190; +0.0135] n=300
+pad dice: L1 0.7753 LO 0.7764 diff +0.0011 [-0.0027; +0.0052] n=295
+pad hit: L1 0.9887 LO 0.9898 diff +0.0011 [-0.0024; +0.0051] n=295
+LO2 rule 1 {'simobj': True, 'simold': True, 'pad': True} PASS

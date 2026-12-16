@@ -1,6 +1,6 @@
 # 68 — Localización y encuadre automático de la lesión: protocolo de prueba
 
-**Estado:** lo más reciente está en la sección 17b. Protocolo fijado el 2026-12-14, antes de probar las variantes (commit `cf69daf`). Corrido el
+**Estado:** lo más reciente está en la sección 18c: se adopta LO2. Protocolo fijado el 2026-12-14, antes de probar las variantes (commit `cf69daf`). Corrido el
 mismo día; V3 confirmada (sección 6).
 
 ## 1. Problema
@@ -578,3 +578,47 @@ evalúa con las mismas tres reglas y umbrales de la sección 18. Si LO2 no pasa 
 **Desvío declarado.** Las reglas iban en orden y LO se detuvo en la primera. Aun así se corre LO en la mitad de
 **desarrollo** de MoleMapper, solo como diagnóstico, para saber si la idea se traslada a fotos reales. No habilita a LO
 ni cambia LO2, que queda fijado aquí antes de ver ese número. La mitad de confirmación sigue cerrada.
+
+### 18c. LO2 pasa las tres reglas: se adopta (2026-12-16)
+
+Puntos de control, sha256: `f80e3d6c…76a5`, `145519c1…9d8b`, `e984c5ba…aa14`. Agregados en
+`resultados/segmentacion/v8/molemapper_20261215/` (`lo2_rule1.txt`, `lo2_dev.txt`, `lo2_confirm.txt`).
+
+**Regla 1, simuladas y PAD: pasa.** LO2 − L1 en Dice: +0,204 [+0,166; +0,242] con objetos; −0,007 [−0,022; +0,006] en
+las simuladas anteriores; +0,001 [−0,003; +0,005] en PAD.
+
+**Reglas 2 y 3, MoleMapper.** Fotos donde la salida toca al menos un lunar registrado:
+
+| | Desarrollo (430 fotos, 247 personas) | **Confirmación (405 fotos, 248 personas)** |
+|---|---|---|
+| Foto completa | 36,4 % | 36,7 % |
+| V3 | 33,7 % | 35,8 % |
+| L1 → V3 | 43,7 % | 39,7 % |
+| **LO2 → V3** | **68,7 %** | **64,8 %** |
+| Azar, con la máscara de LO2 espejada | 29,1 % | 28,9 % |
+| **LO2 − L1** | +25,0 [+20,0; +29,7] | **+25,1 [+19,9; +30,7] puntos** |
+| Cubre el centro de un lunar, LO2 − L1 | +28,0 [+23,3; +32,6] | +26,1 [+21,3; +31,2] |
+
+**Confirmado.** En la mitad de confirmación, el área marcada baja de 1,7 % a 0,5 % y la parte de lo marcado que cae en
+lunares registrados sube de 25 % a 61 %: no acierta por marcar más. Mejora en lunares chicos (16 % a 41 %),
+medianos (39 % a 69 %) y grandes (64 % a 85 %).
+
+LO, la versión que no pasó la regla 1, dio 68,8 % en desarrollo, casi igual que LO2. La regla 1 no anticipó el
+resultado en fotos reales; sí evitó adoptar una versión que perdía lesiones simuladas.
+
+**Lo que falta.**
+
+- En el 18,6 % de las fotos la salida queda vacía (L1: 3,8 %) y en el 16,6 % marca algo que no toca ningún lunar
+  registrado. LO2 es más selectivo y por eso también calla más.
+- MoleMapper no tiene contornos ni diagnóstico: esto mide **localización**, no calidad del borde ni sensibilidad
+  para melanoma.
+- La confirmación es más débil que una prueba en un banco nunca visto: los promedios de L1 en todo MoleMapper ya
+  se conocían cuando se diseñó LO2.
+- P1 se calibró con L1. No se probó sobre LO2, que ya reduce por sí solo las marcas falsas.
+
+**Incidente.** La primera corrida de confirmación se cortó a las 23:50 por un reinicio del portátil, en la segunda
+semilla y sin guardar resultados. Se repitió completa, con el mismo código y los mismos pesos, tras comprobar de
+nuevo que reproduce a UNABIA.
+
+**Flujo vigente:** LO2 sobre la foto completa → recorte de la región principal → DPT del artículo → segundo recorte →
+DPT del artículo.
