@@ -525,3 +525,35 @@ contornos ni diagnósticos. P1 no distingue una moneda de un lunar: solo decide 
 entrenar L1. Para probarlo sin engañarse, MoleMapper se divide por participante: una parte para desarrollo y otra
 que se usa una sola vez. Como ya se vieron los promedios de todo el banco, esa confirmación será más débil que la
 de hoy.
+
+## 18. Localizador LO, con objetos reales en la simulación (fijado el 2026-12-15, antes de entrenar)
+
+**Motivo.** L1 marca monedas en fotos reales (sección 17b). María Paula propuso no limitarse a monedas: si el modelo
+aprende solo ese objeto, fallará con el siguiente. Se le enseña que *un objeto llamativo no es una lesión*.
+
+**Simulación** (`cluster/localizer/obj_sim.py`). Cambia un solo paso respecto de L1: los objetos. Lesión, señuelos y
+mezcla quedan igual. El 85 % de las fotos alejadas lleva de uno a tres objetos del 3 % al 35 % del lado, con sombra:
+
+- Recortes reales de COCO val2017, 80 tipos, personas incluidas (7.648 para entrenar y 2.384 para validar, separados
+  por foto de origen).
+- Monedas metálicas con relieve tomado de fotos reales, y piezas redondas de cualquier material.
+- En el 40 %, una parte del cuadro es una escena real en lugar de piel.
+- El 15 % restante conserva la simulación anterior.
+
+Ningún objeto tapa la lesión ni lleva etiqueta. Se revisó a ojo una hoja de 40. **No se usa ninguna foto de
+MoleMapper ni de DDI.** El entrenamiento es el de L1: mismo lote base, semillas 42 a 44, 15 épocas.
+
+**Reglas, en orden.** LO reemplaza a L1 como primera pasada de V3. Bootstrap por paciente o participante, 10.000
+remuestreos, semilla 20261215.
+
+1. *Sin MoleMapper, pacientes y objetos de validación:* en 300 simuladas con objetos, LO − L1 en Dice con límite
+   inferior mayor que cero; en las 300 simuladas de la sección 9, la media no baja más de 0,02; en PAD
+   validación, la media no baja más de 0,005.
+2. *MoleMapper, desarrollo:* la mitad de los participantes, elegida al azar (semilla 20261219). Si LO no toca lunares
+   en más fotos que L1, se detiene y no se abre la otra mitad.
+3. *MoleMapper, confirmación:* la otra mitad, una sola vez. Se adopta LO si la diferencia de fotos donde toca un lunar
+   registrado tiene límite inferior mayor que cero.
+
+**Límites.** La idea salió de mirar 20 fotos apartadas de MoleMapper y ya se conocen los promedios de L1 en todo el
+banco, así que la confirmación será más débil que la de la sección 17b. Ombligos, pezones y pliegues siguen casi
+sin representación: solo aparecen si están en los recortes de personas.
