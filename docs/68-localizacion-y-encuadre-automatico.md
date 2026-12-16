@@ -1,6 +1,6 @@
 # 68 — Localización y encuadre automático de la lesión: protocolo de prueba
 
-**Estado:** protocolo fijado el 2026-12-14, antes de probar las variantes (commit `cf69daf`). Corrido el
+**Estado:** lo más reciente está en la sección 17b. Protocolo fijado el 2026-12-14, antes de probar las variantes (commit `cf69daf`). Corrido el
 mismo día; V3 confirmada (sección 6).
 
 ## 1. Problema
@@ -481,3 +481,47 @@ Bootstrap por participante, 10.000 remuestreos, semilla 20261215. Una sola corri
 **Límites.** Los lunares los marcó cada usuario: puede haber otros sin registrar, y marcar uno de esos no es un
 error demostrado. Los recortes de piel no están certificados como sanos. No hay contornos, así que no se calcula
 Dice, ni diagnóstico para evaluar malignidad.
+
+### 17b. Resultado en MoleMapper (2026-12-15)
+
+Corrida única y completa en el portátil de María Paula: 835 fotos de zona de 495 participantes y 1.000 recortes de
+piel de 499. Agregados en `resultados/segmentacion/v8/molemapper_20261215/report.txt`; las fotos y los datos por
+foto no salen de la carpeta privada. Antes de empezar, el portátil reprodujo las salidas de UNABIA en seis fotos de
+PAD por semilla (diferencia máxima de 0,001 en la puntuación de P1 y de 0,0002 en Dice). Las fotos se rotaron
+según su marca EXIF; con eso, el 100 % de los lunares cae dentro de la imagen.
+
+**1. Seguridad de P1: pasa.** Vació 0 de 835 fotos (límite superior 0,4 %) y 0 de 495 participantes (0,6 %).
+
+**2. Beneficio de P1: no pasa.** En los recortes de piel, las salidas bajan de 23,0 % a 17,2 %: −5,8 puntos [−7,0;
+−4,6], y se exigían 10.
+
+**3. Localización: L1 se confirma contra V3.** Salida que toca el cuadro de al menos un lunar registrado:
+
+| | Foto completa | V3 | **L1 → V3** |
+|---|---|---|---|
+| **Toca un lunar registrado** | 36,5 % | 34,7 % | **41,8 %** |
+| Por azar, con la máscara espejada | 33,2 % | 30,7 % | 32,6 % |
+| Cubre el centro de un lunar | 30,5 % | 30,8 % | 37,2 % |
+| Fotos con alguna salida | 81,8 % | 81,3 % | 96,1 % |
+| Área marcada | 1,7 % | 1,6 % | 1,6 % |
+
+- **L1 − V3: +7,0 puntos [+5,0; +9,1].** También supera a la foto completa: +5,2 [+2,0; +8,5].
+- Es la primera confirmación del localizador en un banco que no intervino en su desarrollo.
+- V3 sin localizador no mejora a la foto completa en localización: −1,8 [−4,2; +0,6].
+- La mejora está en los lunares chicos y medianos (21 % contra 13 % y 43 % contra 32 %), no en los grandes.
+
+**El nivel absoluto es bajo.** En casi seis de cada diez fotos no toca ningún lunar registrado, y supera al azar por
+solo 9,1 puntos [5,4; 13,0]. No se puede presentar como un localizador resuelto.
+
+**Por qué falla (exploratorio).** En las 20 fotos apartadas, revisadas a ojo con la semilla 42, lo que marca de más son
+sobre todo **monedas**, que el usuario pone como escala, y también un ombligo y un pezón. Cuando acierta, el
+contorno sigue bien al lunar. La simulación de la sección 7 incluía reglas, lapicera y fondos, pero no monedas ni
+anatomía. El flujo además elige una sola región, así que si gana la moneda, el lunar se pierde.
+
+**Límites.** Marcar un lunar que el usuario no registró cuenta como fallo, y hay fotos con varios. No hay
+contornos ni diagnósticos. P1 no distingue una moneda de un lunar: solo decide si hay algo.
+
+**Siguiente paso propuesto.** Agregar a la simulación monedas y otros objetos redondos, sin lesión, y volver a
+entrenar L1. Para probarlo sin engañarse, MoleMapper se divide por participante: una parte para desarrollo y otra
+que se usa una sola vez. Como ya se vieron los promedios de todo el banco, esa confirmación será más débil que la
+de hoy.
