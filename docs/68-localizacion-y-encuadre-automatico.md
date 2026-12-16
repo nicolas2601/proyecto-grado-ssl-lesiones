@@ -557,3 +557,24 @@ remuestreos, semilla 20261215.
 **Límites.** La idea salió de mirar 20 fotos apartadas de MoleMapper y ya se conocen los promedios de L1 en todo el
 banco, así que la confirmación será más débil que la de la sección 17b. Ombligos, pezones y pliegues siguen casi
 sin representación: solo aparecen si están en los recortes de personas.
+
+### 18b. LO no pasa la regla 1; se fija LO2 (2026-12-15)
+
+Tres entrenamientos completos. LO − L1 en Dice tras V3, con pacientes de validación:
+
+| | L1 | LO | Diferencia [IC95] | Exigido | ¿Pasa? |
+|---|---|---|---|---|---|
+| Simuladas con objetos (n = 300) | 0,533 | 0,731 | +0,197 [+0,162; +0,233] | límite > 0 | Sí |
+| **Simuladas de la sección 9 (n = 300)** | 0,778 | 0,752 | **−0,027 [−0,043; −0,012]** | media ≥ −0,02 | **No** |
+| PAD (n = 295) | 0,775 | 0,777 | +0,002 [−0,002; +0,007] | media ≥ −0,005 | Sí |
+
+**LO no se adopta.** Aprende a descartar objetos, pero pierde lesiones que L1 encontraba: en las simuladas anteriores
+toca la lesión en el 93,1 % contra el 95,7 %.
+
+**LO2, fijado antes de entrenar.** LO reemplazó las fotos anteriores por las nuevas. LO2 usa las dos: cada paso lleva
+las mismas dos fotos alejadas de L1 **más** dos con objetos, con el mismo peso total. No cambia nada más. Se
+evalúa con las mismas tres reglas y umbrales de la sección 18. Si LO2 no pasa la regla 1, se cierra esta línea.
+
+**Desvío declarado.** Las reglas iban en orden y LO se detuvo en la primera. Aun así se corre LO en la mitad de
+**desarrollo** de MoleMapper, solo como diagnóstico, para saber si la idea se traslada a fotos reales. No habilita a LO
+ni cambia LO2, que queda fijado aquí antes de ver ese número. La mitad de confirmación sigue cerrada.

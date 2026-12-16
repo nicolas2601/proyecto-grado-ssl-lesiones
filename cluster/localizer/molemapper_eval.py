@@ -1,6 +1,6 @@
 """Frozen evaluation of docs/68 section 17 on the account holder's laptop. Only aggregate numbers leave the folder.
 
-Usage: molemapper_eval.py <private folder> gate | smoke | shard <i> <n> | report
+Usage: molemapper_eval.py <private folder> gate | smoke | shard <i> <n> | report | arm <LO|LO2> <dev|confirm> <i> <n> | compare <arm> <half>
 """
 import sys
 import time
@@ -37,7 +37,7 @@ def tables():
 
 
 class Models:
-    def __init__(self, seed, threads):
+    def __init__(self, seed, threads, loc="loc"):
         import onnxruntime as ort
         import torch
         import unified_seg_preprocess as U
@@ -50,7 +50,7 @@ class Models:
         so.intra_op_num_threads = threads
         self.T, self.PR, self.dev = T, PR, torch.device("cuda" if torch.cuda.is_available() else "cpu")
         self.loc = T.build_tisage_dpt(M / "tisage", M / "dinov2_vitb14_pretrain.pth", self.dev)
-        self.loc.head.load_state_dict(torch.load(M / f"loc_{seed}.pt", map_location="cpu", weights_only=True)["head"])
+        self.loc.head.load_state_dict(torch.load(M / f"{loc}_{seed}.pt", map_location="cpu", weights_only=True)["head"])
         self.loc.eval()
         h = torch.load(M / f"head_{seed}.pt", map_location="cpu", weights_only=True)
         self.head, self.thr = PR.Head(1536).to(self.dev), float(h["threshold"])
@@ -85,16 +85,17 @@ def squares(sq, shape):
     return g
 
 
-def evaluate(items, out, threads=4):
+def evaluate(items, out, threads=4, arm=None):
     rows, t0 = [], time.time()
     for seed in SEEDS:
-        mod = Models(seed, threads)
+        mod = Models(seed, threads, arm or "loc")
         for n, (kind, k, who, path, sq) in enumerate(items):
             im = ImageOps.exif_transpose(Image.open(path)).convert("RGB")
             s = mod.score(im)
             base = dict(kind=kind, k=k, who=who, seed=seed, keep=s >= mod.thr, score=s)
             g = None if sq is None else squares(sq, im.size[::-1])
-            for v, m in mod.masks(im, base=sq is not None).items():
+            for v, m in mod.masks(im, base=sq is not None and arm is None).items():
+                v = arm or v
                 r = dict(base, v=v, any=bool(m.any()), area=float(m.mean()))
                 if g is not None:
                     c = [bool(m[min(int(y), m.shape[0] - 1), min(int(x), m.shape[1] - 1)]) for x, y, _ in sq]
@@ -159,6 +160,31 @@ def report():
     print("per seed hit", z.groupby(["v", "seed"]).hit.mean().unstack().round(4).to_dict("index"))
 
 
+def half(name):
+    return set(pd.read_csv(P / "data/lo_split.csv").query("half == @name").k)
+
+
+def compare(arm, name):
+    """Rules 2 and 3 of docs/68 section 18 against the stored L1 run."""
+    old = pd.concat([pd.read_csv(f) for f in sorted((P / "out").glob("shard_*.csv"))])
+    new = pd.concat([pd.read_csv(f) for f in sorted((P / "out").glob(f"{arm}_{name}_*.csv"))])
+    ks = half(name)
+    assert set(new.k) == ks and (new.groupby("k").seed.nunique() == 3).all()
+    d = pd.concat([old[(old.kind == "zone") & old.k.isin(ks)], new])
+    m = d.groupby(["v", "k", "who"])[["any", "hit", "mirror", "center", "area", "inside"]].mean().reset_index()
+    print(arm, name, "photos", len(ks), "participants", m.who.nunique())
+    print(m.groupby("v")[["any", "hit", "mirror", "center", "area", "inside"]].mean().round(4).to_string())
+    w, rng = m.pivot(index=["k", "who"], columns="v", values=["hit", "center", "mirror"]).reset_index(), np.random.default_rng(SEED)
+
+    def ci(v):
+        t = pd.Series(np.asarray(v, float)).groupby(w.who.to_numpy()).agg(["sum", "count"]).to_numpy()
+        b = t[rng.integers(0, len(t), (10000, len(t)))].sum(1)
+        return "%+.4f [%+.4f; %+.4f]" % (np.mean(v), *np.percentile(b[:, 0] / b[:, 1], [2.5, 97.5]))
+    for c in ("hit", "center"):
+        print(c, f"{arm}-L1", ci(w[c][arm] - w[c]["L1"]), f"| {arm}-V3", ci(w[c][arm] - w[c]["V3"]))
+    print("hit minus mirrored", ci(w["hit"][arm] - w["mirror"][arm]), "| per seed hit", new.groupby("seed").hit.mean().round(4).to_dict())
+
+
 if __name__ == "__main__":
     mode = sys.argv[2]
     (P / "out").mkdir(exist_ok=True)
@@ -169,5 +195,12 @@ if __name__ == "__main__":
     elif mode == "shard":
         i, n = int(sys.argv[3]), int(sys.argv[4])
         evaluate(tables()[0][i::n], P / f"out/shard_{i}.csv", 4)
+    elif mode == "arm":
+        a, h, i, n = sys.argv[3], sys.argv[4], int(sys.argv[5]), int(sys.argv[6])
+        out, ks = P / f"out/{a}_{h}_{i}.csv", half(h)
+        assert h == "dev" or not out.exists(), "confirmation runs once"
+        evaluate([x for x in tables()[0] if x[1] in ks][i::n], out, 4, a)
+    elif mode == "compare":
+        compare(sys.argv[3], sys.argv[4])
     else:
         report()

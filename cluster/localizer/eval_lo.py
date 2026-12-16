@@ -25,6 +25,7 @@ def sim_objects(n=300):
 
 
 def main():
+    arm = sys.argv[1]
     torch.set_num_threads(2)
     F.ort.preload_dlls()
     sets = {"simobj": list(sim_objects())}
@@ -36,7 +37,7 @@ def main():
         sess = F.ort.InferenceSession(str(B / f"dpt/models/unified_dpt_seed{s}.onnx"), providers=["CUDAExecutionProvider"])
         assert sess.get_providers()[0] == "CUDAExecutionProvider"
         fr = F.Framer(lambda im: np.asarray(F.U.predict_image(sess, im)[0], np.float32), None)
-        for v, run in (("L1", "loc/runs/L"), ("LO", "locobj/runs/LO")):
+        for v, run in (("L1", "loc/runs/L"), ("LO", f"locobj/runs/{arm}")):
             loc.head.load_state_dict(torch.load(B / f"dpt/{run}/seed_{s}/best.pt", map_location="cpu", weights_only=True)["head"])
             loc.eval()
             for name, data in sets.items():
@@ -45,7 +46,7 @@ def main():
                     rows.append(dict(set=name, seed=s, v=v, k=k, group=g, dice=T.seg_metrics(m, gt)["dice"], hit=bool((m & gt).any())))
         print("seed", s, flush=True)
     d = pd.DataFrame(rows)
-    d.to_csv(B / "dpt/locobj/eval.csv", index=False)
+    d.to_csv(B / f"dpt/locobj/eval_{arm}.csv", index=False)
     rng, ok = np.random.default_rng(20261215), {}
     for name in sets:
         m = d[d.set == name].groupby(["k", "group", "v"])[["dice", "hit"]].mean().unstack("v")
@@ -57,7 +58,7 @@ def main():
             print(f"{name} {c}: L1 {m[c].L1.mean():.4f} LO {m[c].LO.mean():.4f} diff {mean:+.4f} [{lo:+.4f}; {hi:+.4f}] n={len(m)}")
             if c == "dice":
                 ok[name] = bool(lo > 0 if name == "simobj" else mean >= (-.02 if name == "simold" else -.005))
-    print("rule 1", ok, "PASS" if all(ok.values()) else "STOP")
+    print(arm, "rule 1", ok, "PASS" if all(ok.values()) else "STOP")
 
 
 if __name__ == "__main__":
