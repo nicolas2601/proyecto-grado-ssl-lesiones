@@ -588,3 +588,83 @@ sería ajustarlo al test.
   era un artefacto. Hace falta un tamaño medido por un lector independiente.
 
 La decisión no cambia: no se corrige el modelo por las lesiones grandes.
+
+### 13d. Entrenar contra el faltante en lesiones grandes (fijado el 2026-12-18, antes de entrenar)
+
+**Cambio de decisión.** La sección 13c decidió no corregir el modelo. María Paula la revisó el 2026-12-18: el
+faltante de ISIC 2018 persiste con las tres agrupaciones (11 a 15 %), y la sección 12 ya agotó el posproceso.
+Se pasa a entrenar. **Que el faltante sea un defecto del modelo es una inferencia, no un hecho demostrado.** Puede
+ser una convención de trazado de las referencias, y por eso el protocolo termina con una prueba en máscaras
+expertas.
+
+**Diagnóstico de partida, verificado en las salidas del 2026-12-15 (`large_diag.py`).** En el tercil grande de PAD
+validación el borde se encoge hacia adentro: no hay huecos, el 82 % del faltante está en la franja del 15 % del
+radio y su probabilidad media es 0,20. El 19 % de esas lesiones toca el borde de la foto, con razón de área 0,664
+contra 0,861 en las que no lo tocan. En PH2 validación la razón de las grandes es 0,995. El entrenamiento usa PH2 y
+PAD; ISIC 2018 es cero-shot.
+
+**Duración actual.** 15 épocas de 200 pasos con lote 6 son 18.000 muestras sobre 1.641 imágenes de entrenamiento:
+unas 11 pasadas en total, pero 6,1 sobre las 1.485 fotos clínicas y 58 sobre las 156 dermatoscopias de PH2, por el
+lote 50/50.
+
+**Base común.** El brazo C de la sección 9 (`cluster/dpt_negatives/train_arms.py`): DPT unificado 50/50, mismas
+particiones (1.485 / 295 clínicas y 156 / 39 dermatoscopias, sin pacientes compartidos), semillas 42, 43 y 44,
+tasa 2e-4, EMA, evaluación cada 3 épocas y punto de control elegido solo por el Dice conjunto de validación. **C se
+reutiliza** porque la receta es idéntica. Antes de usarlo se comprueba que el `train_arms.py` del clúster tenga el
+mismo sha256 que el del repositorio. Ningún brazo carga test: `train_arms.load` verifica los conteos y que no haya
+pacientes compartidos.
+
+**Brazos** (código: `cluster/large_lesions/train_large.py`; cambia solo lo indicado):
+
+| Brazo | Cambio | Base en la literatura |
+|---|---|---|
+| CE | Solo entropía cruzada | Sesgo de volumen del Dice suave (Bertels et al., 2019 y 2021) |
+| BD | `(1 − α)·(0,5 CE + 0,5 Dice) + α·contorno`, con α lineal por paso de 0,01 a 0,5. La distancia con signo se mide en píxeles del recorte: negativa dentro, positiva fuera, cero en el relleno y en recortes sin lesión | Pérdida de contorno de Kervadec et al. (2019 y 2021) |
+| EC | Cada foto clínica del lote, con p = 0,3, se recorta antes del aumento para que un borde de la foto corte la lesión. Se quita entre el 10 % y el 50 % de su extensión, desde un lado al azar | El 19 % de las grandes toca el borde, con razón de 0,66 |
+| L45 | La receta de C con 45 épocas | Posible subentrenamiento |
+| K | Combinación, solo si pasan dos o más brazos | — |
+
+**Regla para K, fijada ahora.** Entran los componentes de los brazos que pasan. Si pasan CE y BD, que son
+excluyentes, se queda el de mayor diferencia media en el tercil grande. Si pasan EC o L45, se suman al recorte o a
+las 45 épocas. Si pasa un solo brazo, no hay K.
+
+**Orden en las dos GPU.** GPU 0: CE y luego EC. GPU 1: BD y luego L45. Después, K si corresponde.
+
+**Evaluación en validación** (`eval_large.py`, `analyze_large.py`). Se usan las 295 fotos de PAD y las 39 de PH2. La
+predicción es la misma de siempre: aspecto nativo, lado mayor 448 y umbral 0,5. Por foto se registran el Dice, el
+NSD con tolerancia del 10 % del radio equivalente (como en el doc 66, sección 13f) y la razón de área. Se promedian
+las tres semillas y se calcula un bootstrap pareado por paciente, con 10.000 remuestreos y semilla 20261218.
+
+- **Gate R0:** la evaluación de C con este código debe reproducir el Dice de `val_clinical.csv` de la sección 9.
+  Si no lo reproduce, se para.
+- **Terciles** por el área de la referencia, igual que en las secciones 13 y 13b. La sección 13c mostró que esta
+  agrupación exagera la razón de área absoluta. El contraste no se afecta, porque compara las mismas fotos en los
+  dos brazos. Como sensibilidad se informan terciles por la media geométrica de la predicción de C y la
+  referencia, fijados desde C.
+- **Primario:** Dice del tercil grande de PAD, brazo − C, con un IC95 entero por encima de cero.
+- **Secundarios:** NSD 10 % y razón de área del tercil grande.
+- **Condiciones para adoptar:** la razón del tercil chico no se aleja de 1 más de 0,02 que la de C. El Dice
+  clínico total y el de PH2 validación no bajan, en media, más de 0,01.
+- **Elección:** entre los brazos que cumplen todo, el de mayor diferencia media en el tercil grande. Se elige uno
+  solo. **Multiplicidad:** hasta cinco contrastes (CE, BD, EC, L45 y K). Se informa también el IC99, que equivale
+  a Bonferroni para cinco, pero no decide. La elección queda en `dpt/large/selection.json`, con el sha256 del
+  resumen, antes de abrir test.
+
+**Confirmación, una sola vez y solo con el elegido.** Se compara contra C en test de PAD (313 fotos, bootstrap por
+paciente) y en ISIC 2018 (2.594, bootstrap por imagen). Se informan Dice, NSD 10 % y razón por tercil.
+
+- Mejora en los dos: el arreglo generaliza a máscaras expertas.
+- Mejora en PAD y no en ISIC: copia la convención de trazado de los estudiantes, y se informa igual.
+- No mejora en PAD: no se confirma.
+
+Si ningún brazo pasa en validación, no hay confirmación y se informa el negativo.
+
+**Límites declarados.**
+
+- ISIC 2018 no está intacto para esta pregunta: el sesgo se encontró mirando su test (sección 12). Aquí no ajusta
+  nada.
+- Los terciles chicos de PAD tienen referencias de estudiantes.
+- nnU-Net no se reentrena todavía.
+
+**Paradas.** Se para si el hash de C no coincide, si el gate R0 falla, si un entrenamiento da pérdida no finita o
+si algo choca con este protocolo. Cada brazo se informa con su IC95 y el sha256 de su CSV por foto.
